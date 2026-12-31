@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import path from "node:path";
 import { saveBankSource } from "@job-finder/database/bank-source-queries";
 import type { Database } from "@job-finder/database/database-connection";
@@ -86,7 +87,7 @@ async function scoringPrompt(): Promise<string> {
     createClaudeClient: claude.createClaudeClient,
     dailyCapDollars: DAILY_CAP_DOLLARS,
   })(database, NOW, { postingId: readPosting(database) });
-  return String(claude.create.mock.calls[0][0].messages[0].content);
+  return joinedText(claude.create.mock.calls[0][0].messages[0].content);
 }
 
 describe("the location check's home", () => {

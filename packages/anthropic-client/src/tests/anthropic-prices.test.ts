@@ -51,6 +51,28 @@ describe("callCostMicrodollars", () => {
     );
   });
 
+  test.each([
+    ["claude-haiku-5-5", 125_000, 10_000, 625],
+    ["claude-sonnet-5-6", 2_500_000, 100_000, 12_000],
+    ["claude-opus-5-6", 5_000_000, 200_000, 24_000],
+  ])(
+    "on %s charges a million cache write tokens %d and a million cache read tokens %d, and adds them to the other two counts",
+    (model, write, read, all) => {
+      expect(callCostMicrodollars(model, 0, 0, 1_000_000, 0)).toBe(write);
+      expect(callCostMicrodollars(model, 0, 0, 0, 1_000_000)).toBe(read);
+      expect(callCostMicrodollars(model, 1000, 200, 3000, 5000)).toBe(all);
+    },
+  );
+
+  test("rounds up once, after the four parts are added", () => {
+    // 0.1, 0.5, 0.125 and 0.01 of a microdollar.
+    expect(callCostMicrodollars("claude-haiku-5-5", 1, 1, 1, 1)).toBe(1);
+    // 2, 10, 2.5 and 0.1.
+    expect(callCostMicrodollars("claude-sonnet-5-6", 1, 1, 1, 1)).toBe(15);
+    // 4, 20, 5 and 0.2.
+    expect(callCostMicrodollars("claude-opus-5-6", 1, 1, 1, 1)).toBe(30);
+  });
+
   test("has no price for claude-opus-5-5", () => {
     expect(() => callCostMicrodollars("claude-opus-5-5", 1, 1)).toThrow(
       /claude-opus-5-5/,

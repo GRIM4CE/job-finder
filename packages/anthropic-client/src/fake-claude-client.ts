@@ -6,6 +6,7 @@ import type {
   ClaudeClient,
   ClaudeMessage,
 } from "./claude-client.ts";
+import { joinedText } from "./message-content.ts";
 
 export const FAKE_LISTING_DESCRIPTION = [
   "A hand-made job description for tests.",
@@ -405,6 +406,14 @@ function fakeAnswerOf(
     : answer;
 }
 
+// The usage of a request with cached text, unlike any answer's own, so that a
+// test can tell the two apart.
+const CACHED_USAGE = {
+  input_tokens: 500,
+  cache_creation_input_tokens: 0,
+  cache_read_input_tokens: 2500,
+};
+
 // For tests and local development. It never calls Anthropic and needs no key,
 // and it throws for a feature it has no answer for.
 export function createFakeClaudeClient(
@@ -414,7 +423,9 @@ export function createFakeClaudeClient(
     context,
     messages: {
       create(params, { feature }) {
-        const fake = fakeAnswerOf(feature, params.messages[0].content);
+        const { content } = params.messages[0];
+        const isCached = typeof content !== "string";
+        const fake = fakeAnswerOf(feature, joinedText(content));
         if (fake === undefined) {
           return Promise.reject(
             new Error(
@@ -426,7 +437,7 @@ export function createFakeClaudeClient(
           stop_reason: "end_turn",
           content: [{ type: "text", text: JSON.stringify(fake.answer) }],
           usage: {
-            input_tokens: fake.inputTokens,
+            ...(isCached ? CACHED_USAGE : { input_tokens: fake.inputTokens }),
             output_tokens: fake.outputTokens,
           },
         } satisfies ClaudeMessage);

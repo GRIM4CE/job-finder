@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const KNOCKOUT_CHECK_MIGRATION = "0028-create-knockout-check.sql";
@@ -42,7 +43,7 @@ describe("the knockout check migration", () => {
     migrateFully(database);
 
     expect(before).toHaveLength(5);
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     insertCall(database, "knockout_check");
     expect(callsOf(database).at(-1)).toMatchObject({
       id: 6,

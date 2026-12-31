@@ -17,6 +17,9 @@ export type ClaudeRequest = {
   readonly effort: ClaudeEffort;
   readonly maxTokens: number;
   readonly system: string;
+  // The start of the user's text, which Anthropic stores in its prompt cache.
+  // userText follows it.
+  readonly cachedText?: string;
   readonly userText: string;
   readonly schema: Readonly<Record<string, unknown>>;
 };
@@ -29,12 +32,28 @@ export class UnusableAnswerError extends Error {
   }
 }
 
+function contentOf({
+  cachedText,
+  userText,
+}: ClaudeRequest): ClaudeMessageParams["messages"][number]["content"] {
+  return cachedText === undefined
+    ? userText
+    : [
+        {
+          type: "text",
+          text: cachedText,
+          cache_control: { type: "ephemeral" },
+        },
+        { type: "text", text: userText },
+      ];
+}
+
 function paramsOf(request: ClaudeRequest): ClaudeMessageParams {
   return {
     model: request.model,
     max_tokens: request.maxTokens,
     system: request.system,
-    messages: [{ role: "user", content: request.userText }],
+    messages: [{ role: "user", content: contentOf(request) }],
     output_config: {
       effort: request.effort,
       format: { type: "json_schema", schema: request.schema },
@@ -63,6 +82,35 @@ function parsedAnswer(message: ClaudeMessage): unknown {
   }
 }
 
+function recordCall(
+  { context }: ClaudeClient,
+  { feature, model }: ClaudeRequest,
+  usage: ClaudeMessage["usage"],
+): void {
+  const inputTokens = usage.input_tokens;
+  const outputTokens = usage.output_tokens;
+  const cacheWriteTokens = usage.cache_creation_input_tokens ?? undefined;
+  const cacheReadTokens = usage.cache_read_input_tokens ?? undefined;
+  recordModelCall(context.database, {
+    feature,
+    provider: "anthropic",
+    model,
+    inputTokens,
+    outputTokens,
+    cacheWriteTokens,
+    cacheReadTokens,
+    costMicrodollars: callCostMicrodollars(
+      model,
+      inputTokens,
+      outputTokens,
+      cacheWriteTokens,
+      cacheReadTokens,
+    ),
+    postingId: context.postingId,
+    createdAt: context.now.toISOString(),
+  });
+}
+
 // An answer that cannot be used still records its model_call row. An error the
 // SDK throws records none, because no usage came back. A model with no price
 // throws before anything is sent.
@@ -74,21 +122,6 @@ export async function askClaude(
   const message = await client.messages.create(paramsOf(request), {
     feature: request.feature,
   });
-  const { input_tokens: inputTokens, output_tokens: outputTokens } =
-    message.usage;
-  recordModelCall(client.context.database, {
-    feature: request.feature,
-    provider: "anthropic",
-    model: request.model,
-    inputTokens,
-    outputTokens,
-    costMicrodollars: callCostMicrodollars(
-      request.model,
-      inputTokens,
-      outputTokens,
-    ),
-    postingId: client.context.postingId,
-    createdAt: client.context.now.toISOString(),
-  });
+  recordCall(client, request, message.usage);
   return parsedAnswer(message);
 }

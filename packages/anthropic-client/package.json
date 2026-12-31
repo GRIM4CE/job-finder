@@ -6,6 +6,7 @@
     "./ask-claude": "./src/ask-claude.ts",
     "./claude-client": "./src/claude-client.ts",
     "./fake-claude-client": "./src/fake-claude-client.ts",
+    "./message-content": "./src/message-content.ts",
     "./anthropic-prices": "./src/anthropic-prices.ts",
     "./anthropic-settings": "./src/anthropic-settings.ts",
     "./prompt-tags": "./src/prompt-tags.ts",

@@ -33,6 +33,7 @@ const INPUT = {
   home: FULL_HOME,
   bank: undefined,
   read: undefined,
+  isCached: false,
 };
 
 describe("scorePosting, the summary", () => {

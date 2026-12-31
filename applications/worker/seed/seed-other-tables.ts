@@ -80,6 +80,8 @@ type ModelSpend = {
     "agency_check" | "listing_reading" | "location_check" | "scoring";
   readonly provider: "anthropic" | "typesafe";
   readonly model: string;
+  readonly cacheWriteTokens?: number;
+  readonly cacheReadTokens?: number;
   readonly costMicrodollars: number;
   readonly daysAgo: number;
 };
@@ -138,7 +140,9 @@ const MODEL_SPEND: readonly ModelSpend[] = [
     feature: "scoring",
     provider: "anthropic",
     model: "claude-opus-5-6",
-    costMicrodollars: 32_000,
+    cacheWriteTokens: 2500,
+    cacheReadTokens: 0,
+    costMicrodollars: 34_500,
     daysAgo: 3,
   },
   {
@@ -152,7 +156,9 @@ const MODEL_SPEND: readonly ModelSpend[] = [
     feature: "scoring",
     provider: "anthropic",
     model: "claude-opus-5-6",
-    costMicrodollars: 32_000,
+    cacheWriteTokens: 0,
+    cacheReadTokens: 2500,
+    costMicrodollars: 22_500,
     daysAgo: 1,
   },
 ];
@@ -174,6 +180,8 @@ function seedModelSpend(database: Database): void {
       model: spend.model,
       inputTokens: undefined,
       outputTokens: undefined,
+      cacheWriteTokens: spend.cacheWriteTokens,
+      cacheReadTokens: spend.cacheReadTokens,
       costMicrodollars: spend.costMicrodollars,
       postingId: undefined,
       createdAt: daysAgo(spend.daysAgo),
