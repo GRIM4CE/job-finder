@@ -193,7 +193,10 @@ function technologyRatingOf(
 ): SkillRating {
   const ask = technologyAskOf(name);
   const context = { asks: [ask], rules, graded: new Map() };
-  const judged = bankOrderedBulletsOf(bank).map((bullet): JudgedBullet => {
+  const tagged = bankOrderedBulletsOf(bank).filter(
+    (bullet) => matchTechnology(tagsOf(bullet), name, rules) !== "none",
+  );
+  const judged = tagged.map((bullet): JudgedBullet => {
     const words = shownWordsOf(bullet, [ask], rules);
     const found = matchesOf(bullet, words, context).at(0);
     const { id, year } = bullet;
