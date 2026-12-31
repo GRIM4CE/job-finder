@@ -9,6 +9,7 @@
   "dependencies": {
     "@job-finder/database": "workspace:*",
     "@job-finder/gmail-client": "workspace:*",
+    "@job-finder/hacker-news-client": "workspace:*",
     "@job-finder/himalayas-client": "workspace:*",
     "@job-finder/job-posting-client": "workspace:*",
     "@job-finder/portfolio-client": "workspace:*",

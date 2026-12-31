@@ -56,7 +56,7 @@ RUN cp -R ../static applications/web/.next/static \
     && cp /repository/packages/database/migrations/*.sql packages/database/migrations/ \
     && mkdir -p applications/worker/node_modules/@job-finder \
     && cp /repository/applications/worker/package.json /repository/applications/worker/*.ts applications/worker/ \
-    && for package in database gmail-client himalayas-client http-client job-posting-client anthropic-client portfolio-client posting-filter posting-reading posting-scoring posting-sorting resume-building resume-pdf sign-in typesafe-client utilities; do \
+    && for package in database gmail-client hacker-news-client himalayas-client http-client job-posting-client anthropic-client portfolio-client posting-filter posting-reading posting-scoring posting-sorting resume-building resume-pdf sign-in typesafe-client utilities; do \
          mkdir -p "packages/$package/node_modules/@job-finder" \
          && cp "/repository/packages/$package/package.json" "packages/$package/" \
          && cp -R "/repository/packages/$package/src" "packages/$package/" \
@@ -64,6 +64,7 @@ RUN cp -R ../static applications/web/.next/static \
        done \
     && ln -s ../../../../packages/database applications/worker/node_modules/@job-finder/database \
     && ln -s ../../../../packages/gmail-client applications/worker/node_modules/@job-finder/gmail-client \
+    && ln -s ../../../../packages/hacker-news-client applications/worker/node_modules/@job-finder/hacker-news-client \
     && ln -s ../../../../packages/himalayas-client applications/worker/node_modules/@job-finder/himalayas-client \
     && ln -s ../../../../packages/job-posting-client applications/worker/node_modules/@job-finder/job-posting-client \
     && ln -s ../../../../packages/portfolio-client applications/worker/node_modules/@job-finder/portfolio-client \
@@ -135,6 +136,9 @@ RUN cp -R ../static applications/web/.next/static \
     && ln -s ../../../sign-in packages/gmail-client/node_modules/@job-finder/sign-in \
     && ln -s ../../../utilities packages/gmail-client/node_modules/@job-finder/utilities \
     && ln -s ../../../http-client packages/gmail-client/node_modules/@job-finder/http-client \
+    && ln -s ../../../http-client packages/hacker-news-client/node_modules/@job-finder/http-client \
+    && ln -s ../../../job-posting-client packages/hacker-news-client/node_modules/@job-finder/job-posting-client \
+    && ln -s ../../../utilities packages/hacker-news-client/node_modules/@job-finder/utilities \
     && ln -s ../../../database packages/himalayas-client/node_modules/@job-finder/database \
     && ln -s ../../../http-client packages/himalayas-client/node_modules/@job-finder/http-client \
     && ln -s ../../../job-posting-client packages/himalayas-client/node_modules/@job-finder/job-posting-client \

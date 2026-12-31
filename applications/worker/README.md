@@ -13,6 +13,8 @@ flowchart TD
   clock -- "once a week" --> names["suggest_skill_names"]
   clock -- "every 4 hours" --> check["check_himalayas"]
   check -- "each new job the free rules keep" --> sortJob["sort_board_job"]
+  clock -- "every 4 hours" --> thread["check_hacker_news"]
+  thread -- "each new post with a wanted word, and each still unsorted" --> sortJob
   sortJob -- "added: a posting with its listing read" --> filter
   sortJob -- "left out" --> leftOut(["Not added"])
   start(["Worker starts"]) -- "stuck postings" --> read
@@ -56,9 +58,15 @@ flowchart TD
 
 ## Jobs from a board
 
-A board is a source of jobs other than alert email. Himalayas is the only one. `check_himalayas` searches it for the roles and then the technologies wanted, narrowed to the home country of the resume bank. With no picks or no bank copy it asks nothing. It drops a job that is old, volunteer work, of an unwanted title, paid too little or one the app has, and stores each other one in `board_job`, which keeps it from being sorted twice. A search that fails keeps what was found and is tried again.
+A board is a source of jobs other than alert email: Himalayas, and the monthly hiring thread on Hacker News. `check_himalayas` searches it for the roles and then the technologies wanted, narrowed to the home country of the resume bank. With no picks or no bank copy it asks nothing. It drops a job that is old, volunteer work, of an unwanted title, paid too little or one the app has, and stores each other one in `board_job`, which keeps it from being sorted twice. A search that fails keeps what was found and is tried again.
 
-`sort_board_job` has Claude Haiku 5.5 sort one job, in one call, after asking whether the job's page is gone. A job sorted in becomes a posting with its board and a listing already read, so the filter and the score take it as they take any other. Over the budget, and after the last failed try, it is added unsorted. Both tasks come after every task of a job from an alert, so no job from an alert waits behind them. `JOB_BOARD_CLIENT` set to `fake` asks no board: the fake reads what `JOB_BOARD_FAKE_PATH` holds.
+`check_hacker_news` reads the newest thread titled "Ask HN: Who is hiring?" and keeps each top-level post of the last 7 days that holds a wanted word of the title rules, as `board_job` with its text alone. It asks nothing with no picks or no bank copy. It then queues a new sort for every post of the last 7 days that is still waiting or failed and has no sort queued. A read that fails, or a search with no hiring thread, stores nothing and is tried again.
+
+`sort_board_job` has Claude Haiku 5.5 sort one job, in one call, after asking whether the job's page is gone. A job sorted in becomes a posting with its board and a listing already read, so the filter and the score take it as they take any other. Over the budget, and after the last failed try, it is added unsorted.
+
+A Hacker News post can name several roles, so its one call splits it into them and sorts each. The title and pay rules then run on each role, and each role that passes, and that the app does not have, becomes a posting with the post's link and text. Only the model knows the roles, so over the budget the post stays waiting and after the last failed try it is failed, both for the next check to queue again.
+
+Every board's tasks come after every task of a job from an alert, so no job from an alert waits behind them. `JOB_BOARD_CLIENT` set to `fake` asks no board: the fake reads what `JOB_BOARD_FAKE_PATH` holds.
 
 ## The profile a score reads
 
@@ -122,7 +130,8 @@ The order is the order in which due tasks are taken, set in [`worker.ts`](worker
 | `read_listing`              | [`read-listing-handler.ts`](read-listing-handler.ts), with [`listing-retries.ts`](listing-retries.ts)                                                                              | `job-posting-client`, `anthropic-client` when Claude reads the page                        | `record-parsed-postings.ts` in `gmail-client` for a new posting; the web app's Retry; the worker at start for a stuck posting |
 | `read_posted_time`          | [`read-posted-time-handler.ts`](read-posted-time-handler.ts)                                                                                                                       | `job-posting-client`                                                                       | The worker at start, for a posting whose posted time is not known                                                             |
 | `check_himalayas`           | [`check-himalayas-handler.ts`](check-himalayas-handler.ts)                                                                                                                         | `himalayas-client`, `posting-sorting`, `posting-filter`, `portfolio-client`                | [`tick.ts`](tick.ts), every 4 hours                                                                                           |
-| `sort_board_job`            | [`sort-board-job-handler.ts`](sort-board-job-handler.ts)                                                                                                                           | `posting-sorting`, `anthropic-client`, `himalayas-client`, `portfolio-client`              | `board-job-queries.ts` in the database, when the check stores a job                                                           |
+| `check_hacker_news`         | [`check-hacker-news-handler.ts`](check-hacker-news-handler.ts)                                                                                                                     | `hacker-news-client`, `posting-sorting`, `portfolio-client`                                | [`tick.ts`](tick.ts), every 4 hours                                                                                           |
+| `sort_board_job`            | [`sort-board-job-handler.ts`](sort-board-job-handler.ts)                                                                                                                           | `posting-sorting`, `anthropic-client`, `himalayas-client`, `portfolio-client`              | `board-job-queries.ts` in the database, when a check stores a job or queues a post again                                      |
 | `close_silent_applications` | [`close-silent-applications-handler.ts`](close-silent-applications-handler.ts)                                                                                                     | The database only                                                                          | [`tick.ts`](tick.ts), once a day                                                                                              |
 | `suggest_skill_names`       | [`suggest-skill-names-handler.ts`](suggest-skill-names-handler.ts)                                                                                                                 | `posting-reading`, `anthropic-client`                                                      | [`tick.ts`](tick.ts), once a week                                                                                             |
 
@@ -130,21 +139,22 @@ A task that throws is tried again later, and after its last try it fails. Eight 
 
 ## Other files
 
-| File                                               | Holds                                                                                          |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`worker.ts`](worker.ts)                           | The entry point: settings, the handlers in order, and `run`, `once` or `until-idle`            |
-| [`reset-sign-in.ts`](reset-sign-in.ts)             | The command for a lost passkey: deletes every passkey and session                              |
-| [`score-cache.ts`](score-cache.ts)                 | When a score stores the start of its prompt in Anthropic's prompt cache                        |
-| [`worker-loop.ts`](worker-loop.ts)                 | The loop of ticks, and stopping between two tasks on a signal                                  |
-| [`tick.ts`](tick.ts)                               | One tick: schedule the timed tasks, take the next due one, run it, record how it ended         |
-| [`worker-settings.ts`](worker-settings.ts)         | Reading and checking the environment variables                                                 |
-| [`site-gap.ts`](site-gap.ts)                       | The gap between two reads of one site, and the pause after a refusal, kept in memory           |
-| [`posting-text.ts`](posting-text.ts)               | The text the filter, the read and the score take: what the owner typed, else the listing's     |
-| [`listing-row-details.ts`](listing-row-details.ts) | Turning a stored listing back into the details the filter and the score read                   |
-| [`posting-read-step.ts`](posting-read-step.ts)     | What the first read and the save read do the same: the text they take and the row each ends in |
-| [`posting-task.ts`](posting-task.ts)               | Reading the posting id and the budget flag from a task's payload, the flag for others too      |
-| [`resume-task.ts`](resume-task.ts)                 | Reading the resume id and the budget flag from a task's payload, for the tasks of a resume     |
-| [`seed/`](seed)                                    | `pnpm seed`: a database of invented data, made by putting fixture emails through the handlers  |
+| File                                               | Holds                                                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [`worker.ts`](worker.ts)                           | The entry point: settings, the handlers in order, and `run`, `once` or `until-idle`                        |
+| [`reset-sign-in.ts`](reset-sign-in.ts)             | The command for a lost passkey: deletes every passkey and session                                          |
+| [`board-rules.ts`](board-rules.ts)                 | What the boards' tasks share: whether there is anyone to check for, and the pay rule before a job is added |
+| [`score-cache.ts`](score-cache.ts)                 | When a score stores the start of its prompt in Anthropic's prompt cache                                    |
+| [`worker-loop.ts`](worker-loop.ts)                 | The loop of ticks, and stopping between two tasks on a signal                                              |
+| [`tick.ts`](tick.ts)                               | One tick: schedule the timed tasks, take the next due one, run it, record how it ended                     |
+| [`worker-settings.ts`](worker-settings.ts)         | Reading and checking the environment variables                                                             |
+| [`site-gap.ts`](site-gap.ts)                       | The gap between two reads of one site, and the pause after a refusal, kept in memory                       |
+| [`posting-text.ts`](posting-text.ts)               | The text the filter, the read and the score take: what the owner typed, else the listing's                 |
+| [`listing-row-details.ts`](listing-row-details.ts) | Turning a stored listing back into the details the filter and the score read                               |
+| [`posting-read-step.ts`](posting-read-step.ts)     | What the first read and the save read do the same: the text they take and the row each ends in             |
+| [`posting-task.ts`](posting-task.ts)               | Reading the posting id and the budget flag from a task's payload, the flag for others too                  |
+| [`resume-task.ts`](resume-task.ts)                 | Reading the resume id and the budget flag from a task's payload, for the tasks of a resume                 |
+| [`seed/`](seed)                                    | `pnpm seed`: a database of invented data, made by putting fixture emails through the handlers              |
 
 ## Adding a task
 

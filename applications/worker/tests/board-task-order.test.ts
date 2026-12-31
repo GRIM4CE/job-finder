@@ -29,6 +29,7 @@ function queueBoardTasks(): void {
   const database = openDatabase(worker.databasePath);
   queueTask(database, "sort_board_job", { boardJobId: 1 }, LONG_AGO, LONG_AGO);
   queueTask(database, "check_himalayas", {}, LONG_AGO, LONG_AGO);
+  queueTask(database, "check_hacker_news", {}, LONG_AGO, LONG_AGO);
   database.close();
 }
 
@@ -49,12 +50,12 @@ function once(): unknown[] {
 }
 
 test(
-  "the real worker takes a waiting task of an alert's job before a check and a sort of a board's job",
+  "the real worker takes a waiting task of an alert's job before the checks and a sort of a board's job",
   () => {
     queueBoardTasks();
     queueFilterTasks(worker, 1);
 
-    const taken = [once(), once(), once(), once(), once()].at(-1);
+    const taken = [once(), once(), once(), once(), once(), once()].at(-1);
 
     expect(taken).toEqual([
       "poll_mail",
@@ -62,6 +63,7 @@ test(
       // Queued by the filter, for the alert's job too.
       "read_listing",
       "check_himalayas",
+      "check_hacker_news",
       "sort_board_job",
     ]);
   },

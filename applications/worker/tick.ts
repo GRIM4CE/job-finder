@@ -25,6 +25,10 @@ import {
   CHECK_HIMALAYAS_INTERVAL_MINUTES,
   CHECK_HIMALAYAS_TASK_KIND,
 } from "@job-finder/himalayas-client/himalayas-client";
+import {
+  CHECK_HACKER_NEWS_INTERVAL_MINUTES,
+  CHECK_HACKER_NEWS_TASK_KIND,
+} from "@job-finder/hacker-news-client/hacker-news-client";
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { addressOfRead } from "./read-listing-handler.ts";
 import { addressOfOwnerRead } from "./read-owner-listing-handler.ts";
@@ -38,6 +42,7 @@ const TIMED_TASKS = [
   ],
   [SUGGEST_SKILL_NAMES_TASK_KIND, SUGGEST_SKILL_NAMES_INTERVAL_MINUTES],
   [CHECK_HIMALAYAS_TASK_KIND, CHECK_HIMALAYAS_INTERVAL_MINUTES],
+  [CHECK_HACKER_NEWS_TASK_KIND, CHECK_HACKER_NEWS_INTERVAL_MINUTES],
 ] as const;
 
 // The payload is whatever was queued, parsed but not checked: a handler checks

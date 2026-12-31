@@ -10,6 +10,8 @@ import { chooseGmailClient } from "@job-finder/gmail-client/choose-gmail-client"
 import { SORT_BOARD_JOB_TASK_KIND } from "@job-finder/database/board-job-queries";
 import { chooseHimalayasClient } from "@job-finder/himalayas-client/choose-himalayas-client";
 import { CHECK_HIMALAYAS_TASK_KIND } from "@job-finder/himalayas-client/himalayas-client";
+import { chooseHackerNewsClient } from "@job-finder/hacker-news-client/choose-hacker-news-client";
+import { CHECK_HACKER_NEWS_TASK_KIND } from "@job-finder/hacker-news-client/hacker-news-client";
 import { POLL_MAIL_TASK_KIND } from "@job-finder/gmail-client/gmail-client";
 import {
   FILTER_POSTING_TASK_KIND,
@@ -39,6 +41,7 @@ import { REVIEW_RESUME_TASK_KIND } from "@job-finder/database/review-finding-que
 import { chooseTypeSafeClient } from "@job-finder/typesafe-client/typesafe-client";
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { createBuildResume, failBuildResume } from "./build-resume-handler.ts";
+import { createCheckHackerNews } from "./check-hacker-news-handler.ts";
 import { createCheckHimalayas } from "./check-himalayas-handler.ts";
 import { closeSilentApplicationsTask } from "./close-silent-applications-handler.ts";
 import {
@@ -152,6 +155,9 @@ function boardHandlersOf(models: ReturnType<typeof modelsOf>): TaskHandlers {
   const himalayasClient = chooseHimalayasClient(process.env);
   return {
     [CHECK_HIMALAYAS_TASK_KIND]: createCheckHimalayas({ himalayasClient }),
+    [CHECK_HACKER_NEWS_TASK_KIND]: createCheckHackerNews({
+      hackerNewsClient: chooseHackerNewsClient(process.env),
+    }),
     [SORT_BOARD_JOB_TASK_KIND]: createSortBoardJob({
       himalayasClient,
       ...models,

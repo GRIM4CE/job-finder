@@ -278,6 +278,40 @@ describe("the fake Claude client", () => {
     ]);
   });
 
+  test("splits a post of a job board by its lines that start with Role:", async () => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+    const post = [
+      "Larkspur Labs | Remote",
+      "Role: Frontend Engineer | Toronto",
+      "We also need a Role: in the middle of a line.",
+      "Role: Jester, which fits nobody",
+    ].join("\n");
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "board_sorting",
+      userText: `<person>\nText.\n</person>\n\n<posting>\nDescription: ${post}\n</posting>`,
+    });
+
+    const sorted = { salary: null, isOpenToHome: "yes", ruledOut: "" };
+    expect(answer).toEqual({
+      company: "Larkspur Labs",
+      roles: [
+        { ...sorted, title: "Frontend Engineer", location: "Toronto", fit: 80 },
+        {
+          ...sorted,
+          title: "Jester, which fits nobody",
+          location: "",
+          fit: 10,
+        },
+      ],
+    });
+  });
+
   test("throws for any other feature, and records nothing", async () => {
     const client = createFakeClaudeClient({
       database,

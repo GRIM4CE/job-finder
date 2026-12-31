@@ -15,7 +15,10 @@ import {
   runInTransaction,
 } from "@job-finder/database/database-connection";
 import { picksOf } from "@job-finder/database/profile-picks";
-import { findLatestProfileVersion } from "@job-finder/database/profile-version-queries";
+import {
+  findLatestProfileVersion,
+  type ProfileVersionRow,
+} from "@job-finder/database/profile-version-queries";
 import type { HimalayasClient } from "@job-finder/himalayas-client/himalayas-client";
 import { ownerHomeOf } from "@job-finder/portfolio-client/owner-home";
 import { readNewestBank } from "@job-finder/portfolio-client/stored-bank";
@@ -24,7 +27,14 @@ import {
   type PostingSort,
   sortPosting,
 } from "@job-finder/posting-sorting/sort-posting";
+import {
+  type PostingSplit,
+  type SplitRole,
+  splitPosting,
+} from "@job-finder/posting-sorting/split-posting";
+import { isTitleWanted } from "@job-finder/posting-sorting/title-rules";
 import { isObject } from "@job-finder/utilities/type-checks";
+import { isPaidTooLittle } from "./board-rules.ts";
 
 type SortBoardJobDependencies = {
   readonly himalayasClient: HimalayasClient;
@@ -138,9 +148,106 @@ async function sortAndSettle(
   settleBoardJob(database, boardJobId, "left_out", sort);
 }
 
-// The one look at a job from a board: it is left out when the app has it, its
-// page is gone or the sort says no, and added when not. With nobody to sort it
-// by, it stays waiting.
+async function sortHimalayasJob(
+  database: Database,
+  now: Date,
+  job: BoardJobRow,
+  dependencies: SortBoardJobDependencies,
+): Promise<void> {
+  const posting = boardPostingOf(job);
+  if (posting === undefined) {
+    throw new Error("The board job has no title, company or description.");
+  }
+  if (isKnownBoardJob(database, posting, now)) {
+    settleBoardJob(database, job.id, "left_out");
+    return;
+  }
+  const person = findPerson(database);
+  if (person === undefined) {
+    return;
+  }
+  if (await dependencies.himalayasClient.isJobClosed(job.board_key)) {
+    settleBoardJob(database, job.id, "left_out");
+    return;
+  }
+  await sortAndSettle(database, now, job.id, {
+    ...dependencies,
+    posting,
+    person,
+  });
+}
+
+function rolePostingOf(
+  job: BoardJobRow & { readonly description: string },
+  company: string,
+  role: SplitRole,
+): BoardPosting {
+  return {
+    board: job.board,
+    url: job.url,
+    title: role.title,
+    company,
+    locationText: role.location === "" ? undefined : role.location,
+    salary: role.salary,
+    description: job.description,
+    postedAt: job.posted_at ?? undefined,
+  };
+}
+
+// The roles go in with the post's state in one transaction, so that a task run
+// twice adds none twice. Each is asked about once those before it are in, so of
+// two with the same title only the first is added.
+function addRoles(
+  database: Database,
+  now: Date,
+  job: BoardJobRow & { readonly description: string },
+  split: PostingSplit,
+  profile: ProfileVersionRow,
+): void {
+  const postings = (split.company === "" ? [] : split.roles)
+    .filter((role) => isSortedIn(role) && isTitleWanted(role.title))
+    .map((role) => rolePostingOf(job, split.company, role))
+    .filter((posting) => !isPaidTooLittle(posting, profile));
+  runInTransaction(database, () => {
+    let isAnyAdded = false;
+    for (const posting of postings) {
+      if (!isKnownBoardJob(database, posting, now)) {
+        addBoardPosting(database, posting, now);
+        isAnyAdded = true;
+      }
+    }
+    const state = isAnyAdded ? "added" : "left_out";
+    settleBoardJob(database, job.id, state, split);
+  });
+}
+
+// Only a model knows a post's roles, so over the budget the post stays waiting,
+// for the next check to queue again.
+async function sortHackerNewsPost(
+  database: Database,
+  now: Date,
+  job: BoardJobRow,
+  { createClaudeClient, dailyCapDollars }: SortBoardJobDependencies,
+): Promise<void> {
+  const { description } = job;
+  if (description === null) {
+    throw new Error("The board job has no description.");
+  }
+  const person = findPerson(database);
+  const budget = { isBudgetIgnored: false, dailyCapDollars };
+  if (person === undefined || isCallOverBudget(database, now, budget)) {
+    return;
+  }
+  const split = await splitPosting(
+    createClaudeClient({ database, now, postingId: undefined }),
+    { description, ...person },
+  );
+  addRoles(database, now, { ...job, description }, split, person.profile);
+}
+
+// The one look at what a board listed. A job is left out when the app has it,
+// its page is gone or the sort says no, and added when not. A Hacker News post
+// adds each of its roles that passes. With nobody to sort by, either waits.
 export function createSortBoardJob(dependencies: SortBoardJobDependencies) {
   return async function sortBoardJobTask(
     database: Database,
@@ -151,32 +258,15 @@ export function createSortBoardJob(dependencies: SortBoardJobDependencies) {
     if (job === undefined) {
       return;
     }
-    const posting = boardPostingOf(job);
-    if (posting === undefined) {
-      throw new Error("The board job has no title, company or description.");
-    }
-    if (isKnownBoardJob(database, posting, now)) {
-      settleBoardJob(database, job.id, "left_out");
-      return;
-    }
-    const person = findPerson(database);
-    if (person === undefined) {
-      return;
-    }
-    if (await dependencies.himalayasClient.isJobClosed(job.board_key)) {
-      settleBoardJob(database, job.id, "left_out");
-      return;
-    }
-    await sortAndSettle(database, now, job.id, {
-      ...dependencies,
-      posting,
-      person,
-    });
+    const sort =
+      job.board === "hacker_news" ? sortHackerNewsPost : sortHimalayasJob;
+    await sort(database, now, job, dependencies);
   };
 }
 
-// After the last try the job is not held back: it is added unsorted, unless the
-// app has it by now. It asks nothing of a board or a model.
+// After the last try a job is not held back: it is added unsorted, unless the
+// app has it by now. A Hacker News post, whose roles no model has read, is
+// failed. Nothing is asked of a board or a model.
 export function failSortBoardJob(
   database: Database,
   now: Date,

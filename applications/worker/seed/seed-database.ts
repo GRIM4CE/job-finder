@@ -7,7 +7,7 @@ import {
 } from "@job-finder/database/migration-runner";
 import { validateGmailSettings } from "@job-finder/gmail-client/gmail-settings";
 import { seedBank } from "./seed-bank.ts";
-import { scoreBoardJobLow, writeFakeBoard } from "./seed-board-jobs.ts";
+import { scoreBoardJobLow, writeFakeBoards } from "./seed-board-jobs.ts";
 import { seedContractPostings } from "./seed-contract-postings.ts";
 import { seedDeepReads, seedSkillNames } from "./seed-deep-reads.ts";
 import {
@@ -53,7 +53,7 @@ async function seedBesideMail(
 }
 
 // The folder is deleted first, so a run starts empty. The profile and the bank
-// are stored before the worker reads the mail and checks the board, so its jobs
+// are stored before the worker reads the mail and checks the boards, so their jobs
 // are checked against them. Everything the mail cannot make is added afterward.
 export async function seedDatabase(
   folder: string,
@@ -75,7 +75,7 @@ export async function seedDatabase(
   await seedBank(database);
   connectFakeMailAccount(database, tokenKey);
   copyAlertEmails(messagesFolder);
-  writeFakeBoard(boardFolder, new Date());
+  writeFakeBoards(boardFolder, new Date());
   queueMailCheck(database);
   database.close();
 
