@@ -145,10 +145,10 @@ function hasPair(
   return pairs.some(
     (pair) =>
       pair.strength === strength &&
-      ((isOwned(pair.technology) && isAsked(pair.countsFor)) ||
+      ((isAsked(pair.countsFor) && isOwned(pair.technology)) ||
         (pair.isBothWays &&
-          isOwned(pair.countsFor) &&
-          isAsked(pair.technology))),
+          isAsked(pair.technology) &&
+          isOwned(pair.countsFor))),
   );
 }
 

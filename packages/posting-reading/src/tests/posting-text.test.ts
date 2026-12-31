@@ -28,6 +28,10 @@ describe("comparedText and spacedText", () => {
     expect(comparedText(text)).toBe(`the team's "shared" kit - v2 - new`);
     expect(spacedText(text)).toBe(` The team's "Shared" kit - v2 - new `);
   });
+
+  test("lowers a capital sigma the same way at the end of a word", () => {
+    expect(comparedText("ΟΔΟΣ ΣΑΣ")).toBe("οδοσ σασ");
+  });
 });
 
 describe("findQuote", () => {

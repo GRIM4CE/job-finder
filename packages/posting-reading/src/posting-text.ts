@@ -68,20 +68,23 @@ function placedText(
   return { text, starts, ends };
 }
 
+// Straightening keeps the length, so the places are those of the original too.
 function comparedWithPlaces(original: string): PlacedText {
-  return placedText(original, (character) =>
-    straightened(character).toLowerCase(),
+  return placedText(straightened(original), (character) =>
+    character.toLowerCase(),
   );
 }
 
 // spacedText, with the place each of its characters has in the original.
 export function spacedWithPlaces(original: string): PlacedText {
-  return placedText(original, straightened);
+  return placedText(straightened(original), (character) => character);
 }
 
-// Lowercase, with straight quotes, hyphens and single spaces.
+// Lowercase, with straight quotes, hyphens and single spaces. It runs on every
+// line of every posting, so it does not go character by character. A capital
+// sigma is lowered first, because its lowercase depends on what is around it.
 export function comparedText(text: string): string {
-  return comparedWithPlaces(text).text.trim();
+  return spacedText(text).replaceAll("Σ", "σ").toLowerCase().trim();
 }
 
 type Span = { readonly start: number; readonly end: number };
