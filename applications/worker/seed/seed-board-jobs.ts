@@ -13,7 +13,7 @@ const LOW_SCORED_COMPANY = "Cobalt Kitchen";
 const DUTIES = `<p>You will shape what our customers see each day, from the first screen to the last. The team is small and remote, and each person takes a feature from a rough idea to the people who use it.</p>
 <h3>What you would do</h3>
 <ul>
-<li>Plan and build screens that stay quick on an old phone.</li>
+<li>Plan and build screens in React with TypeScript that stay quick on an old phone.</li>
 <li>Look after the shared parts that every screen is made of.</li>
 <li>Talk with the people who use the product and turn what they say into the next change.</li>
 <li>Read other people's work with care and say plainly what would make it better.</li>
