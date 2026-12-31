@@ -233,3 +233,20 @@ describe("a missed row's brackets", () => {
     ]);
   });
 });
+
+describe("brackets that nothing closes", () => {
+  test("stay as written", () => {
+    expect(settled("Built [a feed.")).toEqual({
+      words: "Built [a feed.",
+      tweaks: [],
+    });
+  });
+
+  test("are passed over fast, however many there are", () => {
+    const text = "[".repeat(60_000);
+    const start = performance.now();
+
+    expect(settled(text)).toEqual({ words: text, tweaks: [] });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});

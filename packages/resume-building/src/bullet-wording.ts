@@ -34,7 +34,6 @@ export type WordingContext = {
   readonly frameworkLead: FrameworkLead | null;
 };
 
-const BRACKET = /\[([^\]]*)\]/g;
 // A comma or a full stop that ends what is before it, not the ".NET" kind.
 const CLOSING_MARK = /^[,.](?![\p{L}\p{N}])/u;
 const SCRIPT_ENDING_AFTER = /^[.\s]js(?![\p{L}\p{N}])/iu;
@@ -180,17 +179,44 @@ function phraseOf(
     : { kind: "bracket_kept", before, after: words, cause: "asked" };
 }
 
+type Bracket = {
+  readonly start: number;
+  readonly end: number;
+  // With its marks.
+  readonly whole: string;
+};
+
+// Each "[" with the first "]" after it. A pattern takes far too long on many
+// "[" that nothing closes.
+function bracketsOf(text: string): Bracket[] {
+  const brackets: Bracket[] = [];
+  let start = text.indexOf("[");
+  while (start !== -1) {
+    const close = text.indexOf("]", start);
+    if (close === -1) {
+      break;
+    }
+    const end = close + 1;
+    brackets.push({ start, end, whole: text.slice(start, end) });
+    start = text.indexOf("[", end);
+  }
+  return brackets;
+}
+
 // One tweak for each bracket of the text, in its order.
 export function settleBrackets(
   text: string,
   tags: readonly string[],
   context: WordingContext,
 ): readonly Tweak[] {
-  return [...text.matchAll(BRACKET)].map(([before, inside]) => {
-    const sides = inside.split("|").map((side) => side.trim());
+  return bracketsOf(text).map(({ whole }) => {
+    const sides = whole
+      .slice(1, -1)
+      .split("|")
+      .map((side) => side.trim());
     return sides.length > 1
-      ? choiceOf(before, sides, tags, context)
-      : phraseOf(before, sides[0], tags, context);
+      ? choiceOf(whole, sides, tags, context)
+      : phraseOf(whole, sides[0], tags, context);
   });
 }
 
@@ -297,10 +323,9 @@ export function wordsOf(
   keptNames: readonly string[] = [],
   spellings: readonly string[] = [],
 ): string {
-  const brackets = [...text.matchAll(BRACKET)];
-  const settled = brackets.reduceRight((words, bracket, index) => {
-    const left = words.slice(0, bracket.index);
-    const right = words.slice(bracket.index + bracket[0].length);
+  const settled = bracketsOf(text).reduceRight((words, bracket, index) => {
+    const left = words.slice(0, bracket.start);
+    const right = words.slice(bracket.end);
     const after = tweaks[index]?.after ?? "";
     return after === "" ? joined(left, right) : `${left}${after}${right}`;
   }, text);
