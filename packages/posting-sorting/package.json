@@ -1,0 +1,23 @@
+{
+  "name": "@job-finder/posting-sorting",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./sort-posting": "./src/sort-posting.ts",
+    "./title-rules": "./src/title-rules.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/database": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/posting-scoring": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

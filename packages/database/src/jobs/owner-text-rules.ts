@@ -24,6 +24,13 @@ export const POSTING_LINK_SQL = `IFNULL(
       WHERE owner_listing.posting_id = posting.id),
     posting.url)`;
 
+// The board whose link POSTING_LINK_SQL gives: null for a posting from alert
+// email, and once the owner gave a link. For a query that has posting.
+export const LINK_BOARD_SQL = `IIF(EXISTS (
+    SELECT 1 FROM owner_listing
+     WHERE owner_listing.posting_id = posting.id
+       AND owner_listing.url IS NOT NULL), NULL, posting.board)`;
+
 // For a query on deep_read: false of a read of another text than the owner's.
 export function isReadOfTextInUseSql(readTable: string): string {
   return `NOT EXISTS (

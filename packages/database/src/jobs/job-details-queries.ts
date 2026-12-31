@@ -13,7 +13,8 @@ import {
   type SummarySections,
 } from "./score-queries.ts";
 import { IS_AGENCY_SQL } from "./agency-queries.ts";
-import { POSTING_LINK_SQL } from "./owner-text-rules.ts";
+import { LINK_BOARD_SQL, POSTING_LINK_SQL } from "./owner-text-rules.ts";
+import type { JobBoard } from "./board-job-queries.ts";
 import { DISMISSED_STATUS } from "./saved-job-statuses.ts";
 import type { SavedJobRow } from "./saved-job-queries.ts";
 import { isUnread } from "./unread-listing.ts";
@@ -27,8 +28,10 @@ import {
 // A text the owner typed is the description, and reads as a read listing.
 export type JobDetails = Pick<
   PostingRow,
-  "id" | "title" | "company" | "location" | "url" | "first_seen_at"
+  "id" | "title" | "company" | "location" | "url" | "first_seen_at" | "board"
 > & {
+  // The board whose link url is, null for any other link.
+  readonly link_board: JobBoard | null;
   readonly read_status: ListingReadStatus | null;
   readonly last_error: string | null;
   // The read that is queued or running, if one is.
@@ -67,7 +70,8 @@ type JobDetailsRow = Omit<JobDetails, "summary_sections" | "savedJob"> & {
 
 const JOB_DETAILS_SELECT = `
   SELECT posting.id, posting.title, posting.company, posting.location,
-         ${POSTING_LINK_SQL} AS url, posting.first_seen_at,
+         ${POSTING_LINK_SQL} AS url, ${LINK_BOARD_SQL} AS link_board,
+         posting.first_seen_at, posting.board,
          IIF(owner_listing.description IS NULL, listing.read_status, 'read')
            AS read_status,
          listing.last_error,

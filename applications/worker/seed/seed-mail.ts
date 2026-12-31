@@ -64,24 +64,31 @@ export function queueMailCheck(database: Database): void {
 type WorkerPaths = {
   readonly databasePath: string;
   readonly messagesFolder: string;
+  readonly boardFolder: string;
   readonly tokenKey: string;
 };
 
-// The worker runs as the end-to-end tests run it, with every client fake.
+// As the end-to-end tests run the worker, with every client fake.
+function fakeEnvironment(paths: WorkerPaths) {
+  return {
+    ...process.env,
+    DATABASE_PATH: paths.databasePath,
+    TOKEN_ENC_KEY: paths.tokenKey,
+    GMAIL_CLIENT: "fake",
+    GMAIL_FAKE_MESSAGES_PATH: paths.messagesFolder,
+    LISTING_CLIENT: "fake",
+    JOB_BOARD_CLIENT: "fake",
+    JOB_BOARD_FAKE_PATH: paths.boardFolder,
+    CLAUDE_CLIENT: "fake",
+    TYPESAFE_CLIENT: "fake",
+    MODEL_DAILY_CAP_DOLLARS: DAILY_CAP_DOLLARS,
+  };
+}
+
 export function runWorkerUntilIdle(paths: WorkerPaths): Promise<void> {
   const child = spawn(process.execPath, [WORKER_FILE, "until-idle"], {
     cwd: REPOSITORY_ROOT,
-    env: {
-      ...process.env,
-      DATABASE_PATH: paths.databasePath,
-      TOKEN_ENC_KEY: paths.tokenKey,
-      GMAIL_CLIENT: "fake",
-      GMAIL_FAKE_MESSAGES_PATH: paths.messagesFolder,
-      LISTING_CLIENT: "fake",
-      CLAUDE_CLIENT: "fake",
-      TYPESAFE_CLIENT: "fake",
-      MODEL_DAILY_CAP_DOLLARS: DAILY_CAP_DOLLARS,
-    },
+    env: fakeEnvironment(paths),
     stdio: ["ignore", "pipe", "pipe"],
     timeout: WORKER_TIMEOUT_MILLISECONDS,
     killSignal: "SIGKILL",

@@ -1,10 +1,15 @@
+import type { JobBoard } from "@job-finder/database/board-job-queries";
 import { Link } from "@job-finder/design-system/link";
 import { Text } from "@job-finder/design-system/text";
 import { useId } from "react";
 import { RouteLink } from "../../../layout/route-link";
 import { ClipboardButton } from "../clipboard/clipboard-button";
 import styles from "./posting-card.module.scss";
-import { companyLineText, postingLinkName } from "./posting-text";
+import {
+  companyLineText,
+  postingLinkName,
+  postingLinkText,
+} from "./posting-text";
 
 type PostingSummaryProps = {
   readonly title: string;
@@ -105,10 +110,12 @@ export function PostingLink({
   url,
   title,
   company,
+  linkBoard,
 }: {
   readonly url: string;
   readonly title: string;
   readonly company: string;
+  readonly linkBoard?: JobBoard | null;
 }) {
   return (
     <Link
@@ -116,9 +123,9 @@ export function PostingLink({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={postingLinkName(title, company)}
+      aria-label={postingLinkName(title, company, linkBoard)}
     >
-      Posting link
+      {postingLinkText(linkBoard)}
     </Link>
   );
 }

@@ -1,12 +1,17 @@
 import type { Database } from "../database-connection.ts";
 import type { TaskStatus } from "../mail/task-queries.ts";
+import type { JobBoard } from "./board-job-queries.ts";
 import {
   LOWEST_NEW_SCORE,
   POSTED_OR_SEEN_AT,
   postingCutoff,
 } from "./posting-limits.ts";
 import { IS_AGENCY_SQL } from "./agency-queries.ts";
-import { hasOwnerTextSql, POSTING_LINK_SQL } from "./owner-text-rules.ts";
+import {
+  hasOwnerTextSql,
+  LINK_BOARD_SQL,
+  POSTING_LINK_SQL,
+} from "./owner-text-rules.ts";
 import {
   AGENCIES_SHOWN_SQL,
   CONTRACTS_SHOWN_SQL,
@@ -32,6 +37,8 @@ export type PostingRow = {
   readonly url: string | null;
   readonly first_seen_at: string;
   readonly last_seen_at: string;
+  // Null for a posting from alert email.
+  readonly board: JobBoard | null;
 };
 
 export type NewPosting = {
@@ -42,6 +49,7 @@ export type NewPosting = {
   readonly url: string | undefined;
   readonly firstSeenAt: string;
   readonly lastSeenAt: string;
+  readonly board?: JobBoard;
 };
 
 export function insertPosting(
@@ -51,8 +59,9 @@ export function insertPosting(
   return database
     .prepare(
       `INSERT INTO posting
-         (canonical_key, title, company, location, url, first_seen_at, last_seen_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
+         (canonical_key, title, company, location, url, first_seen_at,
+          last_seen_at, board)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
        RETURNING *`,
     )
     .get(
@@ -63,10 +72,12 @@ export function insertPosting(
       posting.url ?? null,
       posting.firstSeenAt,
       posting.lastSeenAt,
+      posting.board ?? null,
     ) as PostingRow;
 }
 
 // Times are ISO 8601 UTC text, so comparing them as text compares them in time.
+// A posting from a board keeps its first-seen time, which its age counts from.
 export function recordPostingSeen(
   database: Database,
   postingId: number,
@@ -75,7 +86,7 @@ export function recordPostingSeen(
   database
     .prepare(
       `UPDATE posting
-          SET first_seen_at = min(first_seen_at, ?),
+          SET first_seen_at = IIF(board IS NULL, min(first_seen_at, ?), first_seen_at),
               last_seen_at = max(last_seen_at, ?)
         WHERE id = ?`,
     )
@@ -85,6 +96,8 @@ export function recordPostingSeen(
 // The score's fields are null when the posting has none; summary also when the
 // score predates it.
 export type NewPostingRow = PostingRow & {
+  // The board whose link url is, null for any other link.
+  readonly link_board: JobBoard | null;
   readonly is_agency: 0 | 1;
   readonly industry: string | null;
   readonly posted_at: string | null;
@@ -188,7 +201,8 @@ export function listFeedPostings(
       `SELECT posting.id, posting.canonical_key, posting.company_key,
               posting.title, posting.company, posting.location,
               ${POSTING_LINK_SQL} AS url,
-              posting.first_seen_at, posting.last_seen_at,
+              ${LINK_BOARD_SQL} AS link_board,
+              posting.first_seen_at, posting.last_seen_at, posting.board,
               listing.industry, listing.posted_at,
               ${IS_AGENCY_SQL} AS is_agency,
               score.can_do, score.want_it, score.worth_applying,

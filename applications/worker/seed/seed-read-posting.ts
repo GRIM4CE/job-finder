@@ -22,7 +22,7 @@ import {
   insertScore,
   type SummarySections,
 } from "@job-finder/database/score-queries";
-import { canonicalKey } from "@job-finder/gmail-client/canonical-key";
+import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import { toCents } from "@job-finder/utilities/cents";
 import { hoursAfter } from "@job-finder/utilities/moments";
 import { hoursAgo } from "./seed-time.ts";

@@ -2,6 +2,7 @@ import type { Database } from "../database-connection.ts";
 
 export type ModelCallFeature =
   | "agency_check"
+  | "board_sorting"
   | "bullet_grading"
   | "contract_check"
   | "deep_read"

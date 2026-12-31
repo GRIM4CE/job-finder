@@ -12,8 +12,8 @@ import {
   isJobPostedAgain,
 } from "@job-finder/database/reposted-job-queries";
 import { insertSighting } from "@job-finder/database/sighting-queries";
+import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import type { ParsedPosting } from "./alert-parser.ts";
-import { canonicalKey } from "./canonical-key.ts";
 
 export type ParsedMessage = {
   readonly emailMessageId: number;

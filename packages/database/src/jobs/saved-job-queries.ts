@@ -10,7 +10,8 @@ import {
 } from "./posting-queries.ts";
 import { countUnverifiedPostings } from "./unverified-posting-queries.ts";
 import { IS_AGENCY_SQL } from "./agency-queries.ts";
-import { POSTING_LINK_SQL } from "./owner-text-rules.ts";
+import { LINK_BOARD_SQL, POSTING_LINK_SQL } from "./owner-text-rules.ts";
+import type { JobBoard } from "./board-job-queries.ts";
 import {
   POSTING_READ_SQL,
   type PostingReadFields,
@@ -50,6 +51,8 @@ export type SavedJobWithPosting = SavedJobRow & {
   readonly company: string;
   readonly location: string | null;
   readonly url: string | null;
+  // The board whose link url is, null for any other link.
+  readonly link_board: JobBoard | null;
   // When the job reached its status.
   readonly status_event_at: string;
   // The latest move to Applied; null when there is none.
@@ -296,7 +299,8 @@ export const MOVE_DATES_SQL = `
 
 const SAVED_JOB_WITH_POSTING_SELECT = `
   SELECT saved_job.*, posting.title, posting.company, posting.location,
-         ${POSTING_LINK_SQL} AS url, posting.first_seen_at,
+         ${POSTING_LINK_SQL} AS url, ${LINK_BOARD_SQL} AS link_board,
+         posting.first_seen_at,
          listing.industry, listing.posted_at,
          ${IS_AGENCY_SQL} AS is_agency,
          score.can_do, score.want_it, score.worth_applying,

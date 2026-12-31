@@ -51,6 +51,7 @@ export function workerEnvironment(worker: WorkerFolder) {
     GMAIL_CLIENT: "fake",
     GMAIL_FAKE_MESSAGES_PATH: worker.messagesFolder,
     LISTING_CLIENT: "fake",
+    JOB_BOARD_CLIENT: "fake",
     CLAUDE_CLIENT: "fake",
     TYPESAFE_CLIENT: "fake",
   };

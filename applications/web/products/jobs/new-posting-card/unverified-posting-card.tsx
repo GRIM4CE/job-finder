@@ -9,7 +9,11 @@ import styles from "../posting-details/posting-card.module.scss";
 import { JobCard } from "../posting-details/job-card";
 import { jobAddress } from "../views/page-number";
 
-export type UnverifiedCardPosting = Omit<PostingCardPosting, "industry">;
+// A job from a board is read from the start, so no card here has a board's link.
+export type UnverifiedCardPosting = Omit<
+  PostingCardPosting,
+  "industry" | "link_board"
+>;
 
 type UnverifiedPostingCardProps = {
   readonly posting: UnverifiedCardPosting;
