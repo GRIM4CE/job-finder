@@ -57,6 +57,7 @@ import {
   sidebar,
   startSignedIn,
 } from "./screen-actions.ts";
+import { expectWholeInRow } from "./scrolling-row-screen.ts";
 import { leaveSidebar } from "./sidebar-motion.ts";
 import { SERVER_NUMBER } from "./test-server.ts";
 
@@ -360,6 +361,49 @@ test.describe(`Resume material at ${PHONE.width} px wide`, () => {
       await pickPart(page, name);
       await expectNoSidewaysScroll(page, PHONE.width);
     }
+  });
+
+  test("a page opened on the last part shows its chip in the row, and the page stays at its top", async ({
+    page,
+  }) => {
+    await pullAndOpen(page);
+    // Short enough that the page can scroll, so that moving it would be seen.
+    await page.setViewportSize({ width: PHONE.width, height: 200 });
+
+    await page.goto(`${PAGE_PATH}?part=location`);
+
+    await expectWholeInRow(part(page, "Location 1"), parts(page));
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual(
+      [0, 0],
+    );
+  });
+
+  test("a page opened with no part leaves the row at its left end", async ({
+    page,
+  }) => {
+    await pullAndOpen(page);
+    await page.waitForLoadState("networkidle");
+
+    await expect(parts(page)).toHaveJSProperty("scrollLeft", 0);
+  });
+
+  test("picking a part leaves the row where it was scrolled to", async ({
+    page,
+  }) => {
+    await pullAndOpen(page);
+    // The row's own move, on opening, is over once the scripts have run.
+    await page.waitForLoadState("networkidle");
+    const end = await parts(page).evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+      return element.scrollLeft;
+    });
+    expect(end).toBeGreaterThan(0);
+    // Else the click itself would move the row.
+    await expectWholeInRow(part(page, "Skills 17"), parts(page));
+
+    await pickPart(page, "Skills 17");
+
+    await expect(parts(page)).toHaveJSProperty("scrollLeft", end);
   });
 });
 

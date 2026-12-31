@@ -5,11 +5,12 @@ import {
   openDatabase,
 } from "../database-connection.ts";
 import {
-  applyMigrations,
-  MIGRATIONS_FOLDER,
-  readMigrationFiles,
-} from "../migration-runner.ts";
-import { addCalledPosting } from "./model-call-state.ts";
+  addCalledPosting,
+  callsOf,
+  insertCall,
+  migrateBefore,
+  migrateFully,
+} from "./model-call-state.ts";
 
 const DEEP_READ_MIGRATION = "0027-create-deep-read.sql";
 const AT = "2026-12-10T09:30:00.000Z";
@@ -24,24 +25,6 @@ afterEach(() => {
   database.close();
 });
 
-function migrateTo(isDeepReadIncluded: boolean): void {
-  const files = readMigrationFiles(MIGRATIONS_FOLDER).filter(
-    (file) => isDeepReadIncluded || file.fileName < DEEP_READ_MIGRATION,
-  );
-  applyMigrations(database, files);
-}
-
-function insertCall(feature: string): void {
-  database.exec(
-    `INSERT INTO model_call (feature, provider, model, cost_microdollars, posting_id, created_at)
-     VALUES ('${feature}', 'anthropic', 'a-model', 42, 1, '${AT}')`,
-  );
-}
-
-function calls() {
-  return database.prepare("SELECT * FROM model_call ORDER BY id").all();
-}
-
 function insertRead(state: string, textHash = "a-hash"): void {
   database.exec(
     `INSERT INTO deep_read (posting_id, state, model, skill_list_version, text_hash, created_at)
@@ -51,7 +34,7 @@ function insertRead(state: string, textHash = "a-hash"): void {
 
 describe("the deep read migration", () => {
   test("keeps every model_call row and id, the index and the next id", () => {
-    migrateTo(false);
+    migrateBefore(database, DEEP_READ_MIGRATION);
     addCalledPosting(database);
     for (const feature of [
       "agency_check",
@@ -59,17 +42,20 @@ describe("the deep read migration", () => {
       "location_check",
       "scoring",
     ]) {
-      insertCall(feature);
+      insertCall(database, feature);
     }
-    const before = calls();
+    const before = callsOf(database);
 
-    migrateTo(true);
+    migrateFully(database);
 
     expect(before).toHaveLength(4);
-    expect(calls()).toEqual(before);
-    insertCall("deep_read");
-    expect(calls().at(-1)).toMatchObject({ id: 5, feature: "deep_read" });
-    expect(() => insertCall("salary_check")).toThrow(/CHECK/);
+    expect(callsOf(database)).toEqual(before);
+    insertCall(database, "deep_read");
+    expect(callsOf(database).at(-1)).toMatchObject({
+      id: 5,
+      feature: "deep_read",
+    });
+    expect(() => insertCall(database, "salary_check")).toThrow(/CHECK/);
     expect(
       database
         .prepare("PRAGMA index_list(model_call)")
@@ -79,7 +65,7 @@ describe("the deep read migration", () => {
   });
 
   test("allows the four states of a read and refuses any other", () => {
-    migrateTo(true);
+    migrateFully(database);
     addCalledPosting(database);
 
     for (const state of ["done", "too_short", "over_budget", "failed"]) {
@@ -89,7 +75,7 @@ describe("the deep read migration", () => {
   });
 
   test("refuses a second done read and a second too_short read of one text, and allows the other states again", () => {
-    migrateTo(true);
+    migrateFully(database);
     addCalledPosting(database);
 
     for (const state of ["done", "too_short"]) {

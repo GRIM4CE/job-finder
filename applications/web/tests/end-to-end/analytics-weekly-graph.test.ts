@@ -10,10 +10,13 @@ import {
 } from "./analytics-graph-screen.ts";
 import { test } from "./database-state.ts";
 import { boxOf, LAPTOP, PHONE, startSignedIn } from "./screen-actions.ts";
+import { expectWholeInRow } from "./scrolling-row-screen.ts";
 
 const PACIFIC_BLUE = "rgb(70, 177, 201)";
 const JET_BLACK = "rgb(32, 38, 43)";
 const WHITE = "rgb(255, 255, 255)";
+// How far a link's ring reaches past the link.
+const RING_REACH = 2;
 const RANGE_NAMES = ["2 weeks", "Month", "3 months", "6 months", "Year"];
 
 // Applications this week are dated now, which is in this week whenever the
@@ -160,5 +163,64 @@ test.describe(`at ${PHONE.width} px wide`, () => {
 
     await links.last().focus();
     await expect(links.last()).toBeInViewport();
+  });
+
+  test("a range link reached with the Tab key is whole in the row, with room for its ring", async ({
+    page,
+  }) => {
+    seedApplications(1, 0);
+    await startSignedIn(page);
+    await openRange(page, "");
+
+    await rangeLink(page, "2 weeks").focus();
+    for (const name of RANGE_NAMES.slice(1)) {
+      await page.keyboard.press("Tab");
+      await expect(rangeLink(page, name)).toBeFocused();
+    }
+    const row = await boxOf(page.getByRole("navigation", { name: "Range" }));
+    const year = await boxOf(rangeLink(page, "Year"));
+    expect(year.x - RING_REACH).toBeGreaterThanOrEqual(row.x);
+    expect(year.x + year.width + RING_REACH).toBeLessThanOrEqual(
+      row.x + row.width,
+    );
+  });
+
+  test("the Tab key onto a range link that is already whole leaves the row still", async ({
+    page,
+  }) => {
+    seedApplications(1, 0);
+    await startSignedIn(page);
+    await openRange(page, "");
+    const row = page.getByRole("navigation", { name: "Range" });
+    const rowPlace = () => row.evaluate((element) => element.scrollLeft);
+    const press = async (key: string, name: string) => {
+      await page.keyboard.press(key);
+      await expect(rangeLink(page, name)).toBeFocused();
+    };
+
+    await rangeLink(page, "2 weeks").focus();
+    for (const name of RANGE_NAMES.slice(1, -1)) {
+      await press("Tab", name);
+      expect(await rowPlace()).toBe(0);
+    }
+
+    await press("Tab", "Year");
+    const atEnd = await rowPlace();
+    for (const name of RANGE_NAMES.slice(1, -1).reverse()) {
+      await press("Shift+Tab", name);
+      expect(await rowPlace()).toBe(atEnd);
+    }
+  });
+
+  test("a page opened on Year shows its link in the row", async ({ page }) => {
+    seedApplications(1, 0);
+    await startSignedIn(page);
+
+    await openRange(page, "?range=year");
+
+    await expectWholeInRow(
+      rangeLink(page, "Year"),
+      page.getByRole("navigation", { name: "Range" }),
+    );
   });
 });

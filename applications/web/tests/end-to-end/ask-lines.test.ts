@@ -2,7 +2,10 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { test, withDatabase } from "./database-state.ts";
 import { addDeepRead } from "./deep-reads.ts";
 import {
+  askTag,
+  asksCard,
   cardNamed,
+  linesShown,
   openJob,
   seedFullJob,
   settledBoxOf,
@@ -53,21 +56,9 @@ const ASKS = [
 const DESIGN_TAG = "Design systems and component libraries";
 const LINE_COUNT = 40;
 
-function asksCard(page: Page): Locator {
-  return cardNamed(page, "What they ask for");
-}
-
-function tag(page: Page, name: string): Locator {
-  return asksCard(page).getByRole("button", { name, exact: true });
-}
-
 // The one floating card. It is in the page, hidden, while no tag is open.
 function floatingCard(page: Page): Locator {
   return asksCard(page).locator("[popover]");
-}
-
-function linesShown(page: Page): Locator {
-  return floatingCard(page).getByRole("paragraph");
 }
 
 function seedReadWithAsks(): number {
@@ -85,15 +76,15 @@ async function boxesOfPage(page: Page) {
     asksCard(page),
     cardNamed(page, "Summary"),
     cardNamed(page, "Score"),
-    tag(page, DESIGN_TAG),
-    tag(page, "Mentoring"),
+    askTag(page, DESIGN_TAG),
+    askTag(page, "Mentoring"),
   ];
   return Promise.all(parts.map((part) => boxOf(part)));
 }
 
 async function expectClosed(page: Page, name: string): Promise<void> {
   await expect(floatingCard(page)).toBeHidden();
-  await expect(tag(page, name)).toHaveAttribute("aria-expanded", "false");
+  await expect(askTag(page, name)).toHaveAttribute("aria-expanded", "false");
 }
 
 for (const viewport of [PHONE, LAPTOP]) {
@@ -104,7 +95,7 @@ for (const viewport of [PHONE, LAPTOP]) {
     await openJob(page, seedReadWithAsks());
     const before = await boxesOfPage(page);
 
-    await tag(page, DESIGN_TAG).click();
+    await askTag(page, DESIGN_TAG).click();
 
     await expect(linesShown(page)).toHaveText([SERVE_LINE, OWN_LINE]);
     expect(await boxesOfPage(page)).toEqual(before);
@@ -113,7 +104,7 @@ for (const viewport of [PHONE, LAPTOP]) {
     expect(card.x + card.width).toBeLessThanOrEqual(viewport.width - 8);
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.y + card.height).toBeLessThanOrEqual(viewport.height);
-    const opened = await boxOf(tag(page, DESIGN_TAG));
+    const opened = await boxOf(askTag(page, DESIGN_TAG));
     expect(card.y - (opened.y + opened.height)).toBeCloseTo(8, 0);
     await expectNoSidewaysScroll(page, viewport.width);
   });
@@ -123,27 +114,33 @@ test("another tag takes over the one card, which a second tap, a tap elsewhere a
   page,
 }) => {
   await openJob(page, seedReadWithAsks());
-  await tag(page, DESIGN_TAG).click();
+  await askTag(page, DESIGN_TAG).click();
 
-  await tag(page, "Mentoring").click();
+  await askTag(page, "Mentoring").click();
 
   await expect(page.locator("[popover]:popover-open")).toHaveCount(1);
   await expect(linesShown(page)).toHaveText([MENTOR_LINE]);
-  await expect(tag(page, DESIGN_TAG)).toHaveAttribute("aria-expanded", "false");
-  await expect(tag(page, "Mentoring")).toHaveAttribute("aria-expanded", "true");
+  await expect(askTag(page, DESIGN_TAG)).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(askTag(page, "Mentoring")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 
-  await tag(page, "Mentoring").click();
+  await askTag(page, "Mentoring").click();
   await expectClosed(page, "Mentoring");
 
-  await tag(page, "Mentoring").click();
+  await askTag(page, "Mentoring").click();
   await page.getByRole("heading", { name: "What they ask for" }).click();
   await expectClosed(page, "Mentoring");
 
-  await tag(page, "Mentoring").click();
+  await askTag(page, "Mentoring").click();
   await page.getByRole("button", { name: "HTML", exact: true }).focus();
   await page.keyboard.press("Escape");
   await expectClosed(page, "Mentoring");
-  await expect(tag(page, "Mentoring")).toBeFocused();
+  await expect(askTag(page, "Mentoring")).toBeFocused();
 });
 
 test("a tap on the card, a drag that selects its text and a scroll leave it open", async ({
@@ -151,7 +148,7 @@ test("a tap on the card, a drag that selects its text and a scroll leave it open
 }) => {
   await page.setViewportSize(PHONE);
   await openJob(page, seedReadWithAsks());
-  await tag(page, "Mentoring").click();
+  await askTag(page, "Mentoring").click();
 
   await linesShown(page).click();
   const line = await settledBoxOf(linesShown(page));
@@ -165,14 +162,17 @@ test("a tap on the card, a drag that selects its text and a scroll leave it open
     .poll(() => page.evaluate(() => window.scrollY))
     .toBeGreaterThan(0);
   await expect(linesShown(page)).toHaveText([MENTOR_LINE]);
-  await expect(tag(page, "Mentoring")).toHaveAttribute("aria-expanded", "true");
+  await expect(askTag(page, "Mentoring")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 });
 
 test("Enter and Space open and close a tag's card, which describes the tag, and a mentioned name is no button", async ({
   page,
 }) => {
   await openJob(page, seedReadWithAsks());
-  const mentoring = tag(page, "Mentoring");
+  const mentoring = askTag(page, "Mentoring");
 
   await mentoring.press("Enter");
 
@@ -193,13 +193,13 @@ test("Enter and Space open and close a tag's card, which describes the tag, and 
   await expect(
     asksCard(page).getByText("Only mentioned: Postgres", { exact: true }),
   ).toBeVisible();
-  await expect(tag(page, "Postgres")).toHaveCount(0);
+  await expect(askTag(page, "Postgres")).toHaveCount(0);
 });
 
 test("a line that holds HTML is shown as its text", async ({ page }) => {
   await openJob(page, seedReadWithAsks());
 
-  await tag(page, "HTML").click();
+  await askTag(page, "HTML").click();
 
   await expect(linesShown(page)).toHaveText([HTML_LINE]);
   await expect(floatingCard(page).locator("b, img")).toHaveCount(0);
@@ -232,11 +232,11 @@ test("a card taller than the window opens under its tag without scrolling the pa
   await openJob(page, id);
   const scrolled = await page.evaluate(() => window.scrollY);
 
-  await tag(page, "React").click();
+  await askTag(page, "React").click();
 
   await expect(linesShown(page)).toHaveCount(LINE_COUNT);
   const card = await settledBoxOf(floatingCard(page));
-  const opened = await boxOf(tag(page, "React"));
+  const opened = await boxOf(askTag(page, "React"));
   expect(card.height).toBeGreaterThan(PHONE.height);
   expect(card.y - (opened.y + opened.height)).toBeCloseTo(8, 0);
   expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);

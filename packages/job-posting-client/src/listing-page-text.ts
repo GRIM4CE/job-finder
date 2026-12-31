@@ -13,7 +13,16 @@ type HtmlParent = DefaultTreeAdapterMap["parentNode"];
 // price step of Claude Haiku 5.5.
 export const PAGE_TEXT_LIMIT = 100_000;
 
-const SILENT_TAGS = new Set(["script", "style", "noscript", "template", "svg"]);
+const SILENT_TAGS = new Set([
+  "script",
+  "style",
+  "noscript",
+  "template",
+  "svg",
+  "nav",
+]);
+// A footer inside one of these is that part's own, and a listing may end in it.
+const PART_TAGS = new Set(["main", "article", "section"]);
 const WHITE_SPACE = /\s+/g;
 const BLANK_LINE = "\n\n";
 const HIGH_SURROGATES = /[\uD800-\uDBFF]$/;
@@ -37,12 +46,13 @@ function findElement(parent: HtmlParent, tag: string): HtmlElement | undefined {
   return undefined;
 }
 
-function dropSilentElements(parent: HtmlParent): void {
+function dropSilentElements(parent: HtmlParent, isInPart = false): void {
   for (const element of elementsOf(parent)) {
-    if (SILENT_TAGS.has(defaultTreeAdapter.getTagName(element))) {
+    const tag = defaultTreeAdapter.getTagName(element);
+    if (SILENT_TAGS.has(tag) || (tag === "footer" && !isInPart)) {
       defaultTreeAdapter.detachNode(element);
     } else {
-      dropSilentElements(element);
+      dropSilentElements(element, isInPart || PART_TAGS.has(tag));
     }
   }
 }

@@ -21,8 +21,10 @@ import {
   forgetSession,
   jobTab,
   LAPTOP,
+  PHONE,
   pressFromOrigin,
   startSignedIn,
+  statusSelect,
 } from "./screen-actions.ts";
 import { OTHER_SITE_ORIGIN, OUTSIDE_REQUESTS } from "./test-server.ts";
 
@@ -193,6 +195,23 @@ test.describe("the agency choice", () => {
       SAME_PLACE_TOLERANCE,
     );
     expect(box.width).toBeLessThan(60);
+  });
+});
+
+test.describe("the dropdowns of a saved job's page on a phone", () => {
+  test.use({ viewport: PHONE });
+
+  test("have 16px text, so that an iPhone does not zoom, and the status one keeps its size", async ({
+    page,
+  }) => {
+    const { saved } = seedCompany();
+    await openJob(page, saved.id);
+    const status = statusSelect(page);
+
+    await expect(status).toHaveCSS("font-size", "16px");
+    await expect(status).toHaveCSS("width", "144px");
+    await expect(status).toHaveCSS("height", "32px");
+    await expect(agencySelect(page)).toHaveCSS("font-size", "16px");
   });
 });
 

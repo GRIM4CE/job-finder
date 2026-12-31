@@ -96,6 +96,15 @@ type JobContent = {
   readonly sections: SummarySections;
 };
 
+// The company whose built resume proves every ask.
+export const EVERY_ASK_PROVEN_COMPANY = "Orchard Labs";
+
+// Its posting spells React the other way from the bank, so that its resume
+// shows a swap.
+export function spelledAsReactJs(text: string): string {
+  return text.replaceAll("React", "React.js");
+}
+
 // A line of the third description, for the card with many technologies.
 export const PLATFORM_LINE =
   "The platform runs on Vue, Kubernetes, Playwright, Terraform, Webpack and Kafka.";
@@ -211,7 +220,9 @@ function contentFor(company: string): JobContent {
   if (content === undefined) {
     throw new Error("The seed has no job content.");
   }
-  return content;
+  return company === EVERY_ASK_PROVEN_COMPANY
+    ? { ...content, description: spelledAsReactJs(content.description) }
+    : content;
 }
 
 function reasonsFor(score: SeedScore) {

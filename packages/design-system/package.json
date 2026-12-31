@@ -34,6 +34,7 @@
     "./menu-surface": "./styles/menu-surface.scss",
     "./lifted-surface": "./styles/lifted-surface.scss",
     "./scrolling-row": "./styles/scrolling-row.scss",
+    "./scrolling-row-links": "./components/scrolling-row.tsx",
     "./screen-reader-only": "./styles/screen-reader-only.scss",
     "./text-field": "./components/text-field.tsx",
     "./text-area": "./components/text-area.tsx",

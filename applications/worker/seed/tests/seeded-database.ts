@@ -8,7 +8,9 @@ const TOKEN_KEY_BYTES = 32;
 const TOKEN_KEY_BYTE = 5;
 export const SEED_TIMEOUT_MILLISECONDS = 90_000;
 
-// The seed in a folder of its own, open, and what throws it away.
+export type SeededDatabase = Awaited<ReturnType<typeof openSeededDatabase>>;
+
+// The seed in a folder of its own, open, what reads it and what throws it away.
 export async function openSeededDatabase() {
   const folder = mkdtempSync(path.join(tmpdir(), "job-finder-seed-"));
   await seedDatabase(
@@ -20,5 +22,7 @@ export async function openSeededDatabase() {
     database.close();
     rmSync(folder, { recursive: true, force: true });
   };
-  return { database, close };
+  const rowsOf = (sql: string): Record<string, unknown>[] =>
+    database.prepare(sql).all();
+  return { database, close, rowsOf };
 }

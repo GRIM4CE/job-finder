@@ -1,5 +1,6 @@
-# Scratch space, one per worktree. Only the placeholder is tracked.
-tmp/*
+# Scratch space, one per worktree, and any tmp folder below the root.
+# Only the placeholder is tracked.
+**/tmp/*
 !tmp/.gitkeep
 
 # Deployment details and secrets never go in the repo

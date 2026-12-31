@@ -1,7 +1,9 @@
 name: Publish image
 
-# Builds the image from main, signs it and signals the server to deploy it. The
-# secrets sit in the production environment, which only main can use.
+# Builds the image from main and pushes it, tagged with its commit. It then
+# moves `latest` to it, signs it and signals the server to deploy it. The
+# secrets sit in the production environment, which only main can use. It does
+# not wait for the checks: a pull request cannot merge with them failing.
 on:
   push:
     branches: [main]
@@ -16,22 +18,13 @@ permissions:
   contents: read
   packages: write
 
-# Two pushes close together must not race on the latest tag.
-concurrency:
-  group: publish-image-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  publish:
+  # No concurrency here: no later push may cancel a build, so that every commit
+  # built keeps a sha- tag to roll back to.
+  build:
     runs-on: ubuntu-latest
-    environment: production
-    # A step's if: cannot read a secret. Only whether each one is set goes to
-    # the whole job; a value goes only to the step that uses it.
-    env:
-      HAS_SIGNING_KEY: ${{ secrets.COSIGN_PRIVATE_KEY != '' }}
-      HAS_SIGNAL_ADDRESS: ${{ secrets.DEPLOY_SIGNAL_URL != '' }}
-      HAS_TAILSCALE_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID != '' }}
-      HAS_TAILSCALE_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET != '' }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,14 +44,12 @@ jobs:
           docker build --platform linux/amd64
           --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           --label "org.opencontainers.image.revision=${GITHUB_SHA}"
-          --tag "${IMAGE}:latest"
           --tag "${IMAGE}:sha-${SHORT_COMMIT}"
           .
-      - name: Push both tags
+      - name: Push the commit's tag
         id: push
         run: |
-          docker push "${IMAGE}:sha-${SHORT_COMMIT}"
-          pushed="$(docker push "${IMAGE}:latest")"
+          pushed="$(docker push "${IMAGE}:sha-${SHORT_COMMIT}")"
           echo "$pushed"
           digest="$(grep -o 'digest: sha256:[0-9a-f]\{64\}' <<< "$pushed" | cut -d ' ' -f 2)"
           if [ -z "$digest" ]; then
@@ -66,32 +57,95 @@ jobs:
             exit 1
           fi
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    # One release at a time, so two never race on the latest tag. A running one
+    # is not canceled, so it is never cut off between that tag and the signal.
+    concurrency:
+      group: publish-image-${{ github.ref }}
+      cancel-in-progress: false
+    # A step's if: cannot read a secret. Only whether each one is set goes to
+    # the whole job; a value goes only to the step that uses it.
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.COSIGN_PRIVATE_KEY != '' }}
+      HAS_SIGNAL_ADDRESS: ${{ secrets.DEPLOY_SIGNAL_URL != '' }}
+      HAS_TAILSCALE_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID != '' }}
+      HAS_TAILSCALE_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET != '' }}
+    steps:
+      # The whole history, so that a newer commit than this one is known.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Name the image from the workflow's own context
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=${image}" >> "$GITHUB_ENV"
+      - name: Log in to GHCR with the workflow's own token
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+      - name: Read the commit latest was built from
+        id: held
+        run: |
+          revision=""
+          if docker pull --quiet "${IMAGE}:latest"; then
+            revision="$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "${IMAGE}:latest")"
+          fi
+          echo "revision=${revision}" >> "$GITHUB_OUTPUT"
+      # A build that ends late must not move latest back to an older commit.
+      - name: Check whether latest may move to this image
+        env:
+          REVISION: ${{ steps.held.outputs.revision }}
+        run: |
+          answer="$(bash scripts/ci/should-move-tag.sh "$REVISION" "$GITHUB_SHA")"
+          echo "SHOULD_RELEASE=${answer}" >> "$GITHUB_ENV"
+      - name: Say that the release is skipped
+        if: env.SHOULD_RELEASE == 'false'
+        run: |
+          echo "::notice::Release skipped: latest already holds a newer commit"
+      # --prefer-index=false copies the manifest as it is, so latest and the
+      # sha- tag share one digest.
+      - name: Move latest to the image build pushed
+        if: env.SHOULD_RELEASE == 'true'
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          docker buildx imagetools create --prefer-index=false --tag "${IMAGE}:latest" "${IMAGE}@${DIGEST}"
       - name: Install cosign
-        if: env.HAS_SIGNING_KEY == 'true'
+        if: env.SHOULD_RELEASE == 'true' && env.HAS_SIGNING_KEY == 'true'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       # A signing config that names no service: nothing goes to a public
       # transparency log or timestamp authority.
       - name: Sign the image
-        if: env.HAS_SIGNING_KEY == 'true'
+        if: env.SHOULD_RELEASE == 'true' && env.HAS_SIGNING_KEY == 'true'
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          DIGEST: ${{ needs.build.outputs.digest }}
         run: |
           cosign signing-config create --out "${RUNNER_TEMP}/signing-config.json"
           cosign sign --yes --key env://COSIGN_PRIVATE_KEY \
             --signing-config "${RUNNER_TEMP}/signing-config.json" \
             "${IMAGE}@${DIGEST}"
       - name: Verify the signature
-        if: env.HAS_SIGNING_KEY == 'true'
+        if: env.SHOULD_RELEASE == 'true' && env.HAS_SIGNING_KEY == 'true'
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
-          DIGEST: ${{ steps.push.outputs.digest }}
+          DIGEST: ${{ needs.build.outputs.digest }}
         run: |
           cosign public-key --key env://COSIGN_PRIVATE_KEY --outfile "${RUNNER_TEMP}/cosign.pub"
           cosign verify --key "${RUNNER_TEMP}/cosign.pub" --insecure-ignore-tlog=true "${IMAGE}@${DIGEST}"
       - name: Say what is skipped
+        if: env.SHOULD_RELEASE == 'true'
         run: |
           reason=""
           if [ "$HAS_SIGNING_KEY" != "true" ]; then

@@ -2,6 +2,7 @@ import type { JobDetails } from "@job-finder/database/job-details-queries";
 import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { Link } from "@job-finder/design-system/link";
+import { ScrollingRow } from "@job-finder/design-system/scrolling-row-links";
 import { isFilled } from "@job-finder/utilities/text-checks";
 import type { ReactNode } from "react";
 import { RouteLink } from "../../../layout/route-link";
@@ -80,7 +81,7 @@ export function JobTabs({
     : styles.tabs;
   return (
     <TabsInView current={current} className={styles.tabsArea}>
-      <nav aria-label="Job details" className={navigationClassName}>
+      <ScrollingRow label="Job details" className={navigationClassName}>
         {tabs.map((tab) => (
           <Link
             key={tab}
@@ -93,7 +94,7 @@ export function JobTabs({
             {TAB_NAMES[tab]}
           </Link>
         ))}
-      </nav>
+      </ScrollingRow>
       {children}
     </TabsInView>
   );

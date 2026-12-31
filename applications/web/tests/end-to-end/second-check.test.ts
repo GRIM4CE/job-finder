@@ -7,7 +7,12 @@ import {
 import { queueTask } from "@job-finder/database/task-queries";
 import { test, withDatabase } from "./database-state.ts";
 import { addDeepRead } from "./deep-reads.ts";
-import { cardNamed, seedFullJob } from "./job-page-screen.ts";
+import {
+  askTag,
+  asksCard,
+  linesShown,
+  seedFullJob,
+} from "./job-page-screen.ts";
 import { cardOf } from "./score-screen.ts";
 import {
   expectNoSidewaysScroll,
@@ -83,18 +88,6 @@ function seedFailedTask(postingId: number): void {
       )
       .run(now.toISOString(), id);
   });
-}
-
-function asksCard(page: Page): Locator {
-  return cardNamed(page, "What they ask for");
-}
-
-function askTag(page: Page, name: string): Locator {
-  return asksCard(page).getByRole("button", { name, exact: true });
-}
-
-function linesShown(page: Page): Locator {
-  return asksCard(page).locator("[popover]").getByRole("paragraph");
 }
 
 function requiredTags(page: Page): Locator {

@@ -1,12 +1,9 @@
 // What the fields share: the label, the hint, the control and its focus ring,
 // drawn the same way so that they read as one family.
+@use "focus-ring" as *;
+
 $field-block-padding: 0.5rem;
 $field-inline-padding: 0.75rem;
-
-@mixin focus-ring {
-  outline: 2px solid var(--color-control);
-  outline-offset: 2px;
-}
 
 @mixin field {
   display: flex;
@@ -33,6 +30,6 @@ $field-inline-padding: 0.75rem;
   line-height: 1.5;
 
   &:focus-visible {
-    @include focus-ring;
+    @include edge-ring;
   }
 }

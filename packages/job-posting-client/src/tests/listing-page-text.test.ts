@@ -38,6 +38,57 @@ describe("listingPageText", () => {
     }
   });
 
+  test("leaves out the menu above the listing and the page footer below it", () => {
+    const html = `<html><head><title>Platform Engineer</title></head><body>
+      <header><nav><a href="/">Home</a><ul><li>All jobs</li></ul></nav></header>
+      <div><h1>Platform Engineer</h1><p>Build and run things.</p></div>
+      <div><footer><p>Kestrel Works</p><ul><li>Privacy</li></ul></footer></div>
+    </body></html>`;
+
+    expect(listingPageText(html)).toBe(
+      "Platform Engineer\n\nPlatform Engineer\nBuild and run things.",
+    );
+  });
+
+  test("leaves out a nav inside main", () => {
+    const html = `<body><main><nav><p>Back to results</p></nav><p>The job.</p></main></body>`;
+
+    expect(listingPageText(html)).toBe("The job.");
+  });
+
+  test.each(["main", "article", "section"])(
+    "keeps a footer inside %s, however deep it sits",
+    (part) => {
+      const html = `<body><${part}><p>The job.</p><div><footer><p>Apply by Friday.</p></footer></div></${part}></body>`;
+
+      expect(listingPageText(html)).toBe("The job.\nApply by Friday.");
+    },
+  );
+
+  test("keeps a header with the job's title", () => {
+    const html = `<body><header><h1>Platform Engineer</h1></header><main><header><p>Remote</p></header><p>The job.</p></main></body>`;
+
+    expect(listingPageText(html)).toBe("Platform Engineer\nRemote\nThe job.");
+  });
+
+  test("is the title alone when all the text is in a nav and a page footer", () => {
+    const html = `<html><head><title>Platform Engineer</title></head><body>
+      <nav><p>All jobs</p></nav>
+      <footer><p>Privacy</p></footer>
+    </body></html>`;
+
+    expect(listingPageText(html)).toBe("Platform Engineer");
+    expect(listingPageText("<nav>All jobs</nav><footer>Privacy</footer>")).toBe(
+      "",
+    );
+  });
+
+  test("keeps a listing that follows a menu of more than 100,000 characters", () => {
+    const html = `<body><nav><p>${"a".repeat(PAGE_TEXT_LIMIT + 1)}</p></nav><p>The job.</p></body>`;
+
+    expect(listingPageText(html)).toBe("The job.");
+  });
+
   test("starts with the body when the page has no title", () => {
     expect(
       listingPageText("<html><body><p>Only a body.</p></body></html>"),

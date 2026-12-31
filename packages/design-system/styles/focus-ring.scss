@@ -1,0 +1,18 @@
+// The two looks of the focus ring that are not a plain 2px outline around a
+// control.
+
+// One thick ring that covers the edge of an outlined control.
+@mixin edge-ring {
+  outline: 3px solid var(--color-control);
+  outline-offset: -1px;
+}
+
+// A white line inside a filled control. High contrast draws no shadow, and
+// shows the clear outline instead.
+@mixin inner-line($fill) {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  box-shadow:
+    inset 0 0 0 2px $fill,
+    inset 0 0 0 4px var(--color-card);
+}

@@ -1,4 +1,5 @@
 import { Link } from "@job-finder/design-system/link";
+import { ScrollingRow } from "@job-finder/design-system/scrolling-row-links";
 import { Text } from "@job-finder/design-system/text";
 import { RouteLink } from "../../../layout/route-link";
 import {
@@ -26,7 +27,7 @@ type RangeLinksProps = {
 export function RangeLinks({ range, datesText }: RangeLinksProps) {
   return (
     <div className={styles.rangeLinks}>
-      <nav aria-label="Range" className={styles.links}>
+      <ScrollingRow label="Range" className={styles.links}>
         {ANALYTICS_RANGES.map((name) => (
           <Link
             key={name}
@@ -39,7 +40,7 @@ export function RangeLinks({ range, datesText }: RangeLinksProps) {
             {RANGE_NAMES[name]}
           </Link>
         ))}
-      </nav>
+      </ScrollingRow>
       <Text as="p" variant="small-muted" className={styles.dates}>
         {datesText}
       </Text>

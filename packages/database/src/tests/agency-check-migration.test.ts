@@ -4,11 +4,7 @@ import {
   IN_MEMORY_DATABASE,
   openDatabase,
 } from "../database-connection.ts";
-import {
-  applyMigrations,
-  MIGRATIONS_FOLDER,
-  readMigrationFiles,
-} from "../migration-runner.ts";
+import { migrateBefore, migrateFully } from "./model-call-state.ts";
 
 const AGENCY_CHECK_MIGRATION = "0022-create-agency-check.sql";
 const AT = "2026-12-10T09:30:00.000Z";
@@ -22,13 +18,6 @@ beforeEach(() => {
 afterEach(() => {
   database.close();
 });
-
-function migrateTo(isAgencyCheckIncluded: boolean): void {
-  const files = readMigrationFiles(MIGRATIONS_FOLDER).filter(
-    (file) => isAgencyCheckIncluded || file.fileName < AGENCY_CHECK_MIGRATION,
-  );
-  applyMigrations(database, files);
-}
 
 const CALLS = [
   [1, "listing_reading", "anthropic", "claude-haiku-5-5", 2000, 500, 450, 1],
@@ -60,13 +49,13 @@ function insertCall(feature: string): void {
 
 describe("the agency check migration", () => {
   test("keeps every model_call row and id", () => {
-    migrateTo(false);
+    migrateBefore(database, AGENCY_CHECK_MIGRATION);
     seedOldDatabase();
     const before = database
       .prepare("SELECT * FROM model_call ORDER BY id")
       .all();
 
-    migrateTo(true);
+    migrateFully(database);
 
     expect(
       database.prepare("SELECT * FROM model_call ORDER BY id").all(),
@@ -75,10 +64,10 @@ describe("the agency check migration", () => {
   });
 
   test("keeps the index on created_at and the next id", () => {
-    migrateTo(false);
+    migrateBefore(database, AGENCY_CHECK_MIGRATION);
     seedOldDatabase();
 
-    migrateTo(true);
+    migrateFully(database);
     insertCall("agency_check");
 
     const indexes = database
@@ -92,7 +81,7 @@ describe("the agency check migration", () => {
   });
 
   test("takes the feature agency_check and still refuses an unknown one", () => {
-    migrateTo(true);
+    migrateFully(database);
 
     for (const feature of [
       "agency_check",
@@ -106,7 +95,7 @@ describe("the agency check migration", () => {
   });
 
   test("makes agency_check with one row for each posting and a 0 or 1 mark", () => {
-    migrateTo(true);
+    migrateFully(database);
     database.exec(`
       INSERT INTO posting (canonical_key, title, company, first_seen_at, last_seen_at)
         VALUES ('a|b', 'T', 'C', '${AT}', '${AT}');

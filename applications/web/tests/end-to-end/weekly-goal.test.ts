@@ -57,6 +57,20 @@ for (const [name, viewport] of [
   });
 }
 
+test.describe("Settings, Weekly goal, the field on a phone", () => {
+  test.use({ viewport: PHONE });
+
+  test("has 16px text, so that an iPhone does not zoom, and room for two digits", async ({
+    page,
+  }) => {
+    await startSignedIn(page);
+    await page.goto("/settings");
+
+    await expect(field(page, GOAL_LABEL)).toHaveCSS("font-size", "16px");
+    await expect(field(page, GOAL_LABEL)).toHaveCSS("width", "80px");
+  });
+});
+
 test.describe("Settings, Weekly goal, at the laptop width", () => {
   test.use({ viewport: LAPTOP });
 
