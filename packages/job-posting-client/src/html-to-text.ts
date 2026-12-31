@@ -97,7 +97,7 @@ function addChildren(parent: HtmlParent, builder: TextBuilder): void {
   }
 }
 
-// The HTML is only read: nothing in it runs (record 0004).
+// The HTML is only read: nothing in it runs.
 export function htmlToText(html: string): string {
   const builder: TextBuilder = { text: "", isMarkPending: false };
   addChildren(parseFragment(html), builder);

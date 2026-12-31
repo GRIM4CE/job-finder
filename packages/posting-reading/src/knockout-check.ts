@@ -18,7 +18,7 @@ export const KNOCKOUT_MODEL = "jev-1.16.0";
 const YES_FROM = 0.7;
 const NO_BELOW = 0.3;
 
-// The wording is as tested on real postings (record 0085). Do not reword it
+// The wording is as tested on real postings. Do not reword it
 // without testing it again.
 export const ITEM_QUESTIONS = {
   right: {
@@ -175,7 +175,7 @@ async function askItem(
   return (await ask(client, { home, requirement }, ITEM_QUESTIONS)).answers;
 }
 
-// The posting's text and the item's words are untrusted (record 0004): they go
+// The posting's text and the item's words are untrusted: they go
 // to Jev only as state, and code acts only on the numbers.
 export async function checkKnockouts(
   client: TypeSafeClient,

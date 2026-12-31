@@ -20,7 +20,7 @@ type ScoreFields = Pick<
   "can_do" | "want_it" | "worth_applying" | "score_task_status" | "has_profile"
 >;
 
-// A done task with no score was skipped over the model budget (record 0082).
+// A done task with no score was skipped over the model budget.
 function stateOfTask(status: ScoreFields["score_task_status"]): CardScore {
   if (status === "queued" || status === "running") {
     return { kind: "waiting", note: undefined };

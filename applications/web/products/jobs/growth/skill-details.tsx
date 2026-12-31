@@ -17,7 +17,7 @@ type SkillDetailsProps = {
 };
 
 // The line is the posting's own words, and the title and company are from it
-// too (record 0004): text only, never markup.
+// too: text only, never markup.
 function AskingJob({
   kind,
   job,

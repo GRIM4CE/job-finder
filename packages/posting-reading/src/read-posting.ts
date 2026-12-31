@@ -255,7 +255,7 @@ export function postingBlockOf({
   return `<posting>\n${neutralizeTags(text, ["posting"])}\n</posting>`;
 }
 
-// The one call both reads make. The posting is untrusted input (record 0004).
+// The one call both reads make. The posting is untrusted input.
 // Throws UnusableAnswerError when the answer cannot be used.
 export async function askForReading(
   client: ClaudeClient,

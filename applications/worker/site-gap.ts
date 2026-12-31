@@ -1,8 +1,7 @@
 import { readerNameFor } from "@job-finder/job-posting-client/read-listing";
 import { isWebAddress } from "@job-finder/utilities/web-address";
 
-// LinkedIn answers "too many requests" when it is asked too often (record
-// 0080).
+// LinkedIn answers "too many requests" when it is asked too often.
 const SITE_GAP_MILLISECONDS = 30_000;
 
 function siteOf(address: string | null): string | undefined {

@@ -6,8 +6,7 @@ import { READ_LISTING_TASK_KIND } from "./listing-queries.ts";
 import { POSTED_OR_SEEN_AT, postingCutoff } from "./posting-limits.ts";
 import { AGENCIES_SHOWN_SQL } from "./search-setting-queries.ts";
 
-// A waiting listing with no last_error was never tried and is in no view
-// (record 0087).
+// A waiting listing with no last_error was never tried and is in no view.
 export type UnverifiedPostingRow = PostingRow & {
   readonly is_agency: 0 | 1;
   readonly read_status: "waiting" | "missing";

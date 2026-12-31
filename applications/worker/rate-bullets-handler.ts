@@ -1,5 +1,5 @@
 // The ratings of the bank's bullets against the skill list: the task that makes
-// those that are missing, and its queueing at start (record 0178).
+// those that are missing, and its queueing at start.
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";
 import { getNewestBankVersion } from "@job-finder/database/bank-version-queries";

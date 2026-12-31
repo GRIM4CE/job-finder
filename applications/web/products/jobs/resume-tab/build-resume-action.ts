@@ -7,7 +7,7 @@ import { requireSignedInAction } from "../../../request/signed-in-session";
 import { refreshJobsPages } from "../views/refresh-jobs-pages";
 
 // A press while a build is under way adds nothing. The budget is ignored only
-// for "Build anyway", "Rebuild over budget" and their retry (record 0082).
+// for "Build anyway", "Rebuild over budget" and their retry.
 export async function buildResume(formData: FormData): Promise<void> {
   if ((await requireSignedInAction()) === undefined) {
     return;

@@ -1,5 +1,5 @@
 // The ratings of the bank's bullets against the skill list, and the task that
-// makes them (record 0178).
+// makes them.
 import { type Database, runInTransaction } from "../database-connection.ts";
 import { hasOpenTask, queueOneTask } from "../mail/task-queries.ts";
 import type { BankBulletRow } from "./bullet-grade-queries.ts";

@@ -1,6 +1,6 @@
 # Database
 
-The app's one SQLite file, read through Node's built-in `node:sqlite` with no ORM (record 0022). The tables come from the numbered SQL files in [`migrations/`](migrations), which run in order when the web app or the worker starts. The code that reads and writes them is in [`src/`](src), one file per area of data.
+The app's one SQLite file, read through Node's built-in `node:sqlite` with no ORM. The tables come from the numbered SQL files in [`migrations/`](migrations), which run in order when the web app or the worker starts. The code that reads and writes them is in [`src/`](src), one file per area of data.
 
 `pnpm lint` fails when a table in the schema or a file in `src/` is missing from this page.
 
@@ -116,11 +116,11 @@ These read across several tables for one screen or one task, or work on the rows
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [`jobs/change-mark-queries.ts`](src/jobs/change-mark-queries.ts)                             | Reads the mark an open page of jobs compares to know it changed                                |
 | [`jobs/job-details-queries.ts`](src/jobs/job-details-queries.ts)                             | Reads the job page                                                                             |
-| [`jobs/posting-read-columns.ts`](src/jobs/posting-read-columns.ts)                           | Says which read is in use and adds it to the list queries (records 0131, 0136)                 |
+| [`jobs/posting-read-columns.ts`](src/jobs/posting-read-columns.ts)                           | Says which read is in use and adds it to the list queries                                      |
 | [`jobs/save-posting.ts`](src/jobs/save-posting.ts)                                           | Saves a job and starts its resume build, or queues the second read alone (0136)                |
 | [`jobs/posting-text.ts`](src/jobs/posting-text.ts)                                           | The text a posting has to read: the owner's over the listing's (0133)                          |
 | [`jobs/owner-text-rules.ts`](src/jobs/owner-text-rules.ts)                                   | Says in SQL what a description the owner typed changes (0133)                                  |
-| [`jobs/company-application-queries.ts`](src/jobs/company-application-queries.ts)             | Reads earlier applications at the same company (record 0094)                                   |
+| [`jobs/company-application-queries.ts`](src/jobs/company-application-queries.ts)             | Reads earlier applications at the same company                                                 |
 | [`jobs/reposted-job-queries.ts`](src/jobs/reposted-job-queries.ts)                           | Reads whether an alert brings back a job posted again (0094, 0099)                             |
 | [`jobs/silent-applications.ts`](src/jobs/silent-applications.ts)                             | Closes Applied jobs with no answer after 30 days                                               |
 | [`jobs/stuck-posting-queries.ts`](src/jobs/stuck-posting-queries.ts)                         | Queues the missing step for postings that are stuck                                            |

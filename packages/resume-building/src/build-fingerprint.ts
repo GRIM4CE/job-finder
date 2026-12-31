@@ -1,5 +1,5 @@
 // What a build is made from besides the bank copy and the phone number, so that
-// a change can be told (record 0148).
+// a change can be told.
 import { createHash } from "node:crypto";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";
 

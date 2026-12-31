@@ -8,7 +8,7 @@ import styles from "./posting-asks.module.scss";
 
 type ListedAsks = Extract<AsksState, { kind: "asks" }>;
 
-// The names are model output from untrusted posting text (record 0004): text
+// The names are model output from untrusted posting text: text
 // only, never markup.
 function AskRows({ rows, mentioned }: ListedAsks) {
   const mentionedClassName =

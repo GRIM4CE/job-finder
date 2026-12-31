@@ -1,5 +1,5 @@
 // Asks that fit no name when their posting was read, under the names their
-// suggestions led to (record 0182). No database.
+// suggestions led to. No database.
 import type { PostingAsk } from "@job-finder/database/posting-ask-queries";
 import type { SuggestedPostingAsk } from "@job-finder/database/suggested-skill-name-queries";
 import type { Skill } from "./skill-list.ts";

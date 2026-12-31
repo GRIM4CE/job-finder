@@ -1,12 +1,11 @@
-// The names a duty, an experience or a people skill takes (record 0131). The
+// The names a duty, an experience or a people skill takes. The
 // owner approves each new name, and a change raises the version.
 export const SKILL_LIST_VERSION = 1;
 
 export type Skill = {
   readonly name: string;
   readonly meaning: string;
-  // Suggested names it stands for, when the owner words it differently (record
-  // 0182). It goes into no prompt and does not raise the version.
+  // Suggested names it stands for, when the owner words it differently. It goes into no prompt and does not raise the version.
   readonly suggestedAs?: readonly string[];
 };
 

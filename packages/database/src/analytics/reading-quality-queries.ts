@@ -1,6 +1,6 @@
 import type { Database } from "../database-connection.ts";
 
-// How many of the newest saved jobs App quality judges by (record 0139).
+// How many of the newest saved jobs App quality judges by.
 export const JUDGED_JOB_COUNT = 20;
 
 // The first reads that count: those of one model, saved since a moment.

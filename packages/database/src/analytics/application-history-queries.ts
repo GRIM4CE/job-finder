@@ -18,7 +18,7 @@ type AppliedJobRow = Pick<SavedJobRow, "id" | "status"> & {
 };
 
 // A job that went back and forth is one application, dated by its first move
-// to Applied (record 0103). A dismissed job is left out (record 0072).
+// to Applied. A dismissed job is left out.
 export function listApplicationHistories(
   database: Database,
 ): ApplicationHistory[] {

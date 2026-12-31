@@ -1,9 +1,9 @@
 import { neutralizeTags } from "@job-finder/anthropic-client/prompt-tags";
 
-// The tags that hold untrusted text in the score's prompt (record 0004).
+// The tags that hold untrusted text in the score's prompt.
 export const WRAPPER_TAGS = ["profile", "posting", "read"];
 
-// What the read found in the posting, for the score (record 0131). Every entry
+// What the read found in the posting, for the score. Every entry
 // is the model's words from the posting, so it is untrusted.
 export type ScoringRead = {
   // The Critical technologies first.

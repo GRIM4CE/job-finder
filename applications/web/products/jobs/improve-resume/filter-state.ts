@@ -1,5 +1,5 @@
 // What Improve your resume shows of the profile's filters: the rows, from the
-// newest set that is ready, and what is still to work out (record 0180).
+// newest set that is ready, and what is still to work out.
 import type { Database } from "@job-finder/database/database-connection";
 import type { CountedPosting } from "@job-finder/database/posting-ask-queries";
 import {

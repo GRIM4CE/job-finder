@@ -1,5 +1,5 @@
 // The lines of a panel: the postings' own sentences for one skill. No database.
-// They are untrusted text (record 0004), drawn as text only.
+// They are untrusted text, drawn as text only.
 import { quotesOf } from "@job-finder/database/deep-read-queries";
 import type {
   CountedPosting,

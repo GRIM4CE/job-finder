@@ -1,5 +1,5 @@
 // The words for a kind of a review's comment, which the Review card shows and
-// App quality reads too (record 0150).
+// App quality reads too.
 import type { ReviewKind } from "@job-finder/database/review-finding-queries";
 
 const KIND_NAMES: Readonly<Record<ReviewKind, string>> = {

@@ -80,7 +80,7 @@ export function addBankVersionIfNewer(
       }
     }
     const newest = insertBankVersion(database, newVersion);
-    // Its new wordings are rated (record 0178).
+    // Its new wordings are rated.
     queueRatingTask(database, new Date(newVersion.pulledAt), {
       isBudgetIgnored: false,
     });

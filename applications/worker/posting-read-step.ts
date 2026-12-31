@@ -1,4 +1,4 @@
-// What the first read and the save read do the same (records 0131, 0136): the
+// What the first read and the save read do the same: the
 // text they take, and the row each ends in.
 import type { Database } from "@job-finder/database/database-connection";
 import {
@@ -93,7 +93,7 @@ export function lastReadOf(
     : { ...read, state: "failed", lastError: errorMessage };
 }
 
-// The posting is untrusted input to the prompt (record 0004). An answer that
+// The posting is untrusted input to the prompt. An answer that
 // cannot be used is a failed read and is not tried again; any other error is
 // thrown, so the tick tries again. The call is made outside any transaction.
 async function answeredReadOf(

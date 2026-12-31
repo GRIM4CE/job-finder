@@ -1,4 +1,4 @@
-// The Fit step of a build (record 0147), with a PDF step that counts pages from
+// The Fit step of a build, with a PDF step that counts pages from
 // the sheet's bullets.
 import { fakePostingRead } from "@job-finder/anthropic-client/fake-claude-client";
 import { addBankVersionIfNewer } from "@job-finder/database/bank-version-queries";

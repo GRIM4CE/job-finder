@@ -9,7 +9,7 @@ import type {
 export const AGENCY_MODEL = "jev-1.16.0";
 
 // A probability at or above this is Yes. A lower one is No, because a wrong
-// mark costs more than a missed one (record 0095).
+// mark costs more than a missed one.
 export const AGENCY_CUT_OFF = 0.9;
 
 const AGENCY_INDUSTRIES: readonly string[] = [
@@ -62,7 +62,7 @@ export function agencyRequestOf(
   };
 }
 
-// The listing's text is untrusted (record 0004): it goes to Jev only as state.
+// The listing's text is untrusted: it goes to Jev only as state.
 export async function askAgencyQuestion(
   client: TypeSafeClient,
   posting: AgencyPosting,

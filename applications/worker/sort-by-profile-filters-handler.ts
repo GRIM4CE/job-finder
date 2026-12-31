@@ -1,5 +1,5 @@
 // The sorting of the counted jobs under the profile's filters: the task that
-// does it, and its queueing at start (record 0180).
+// does it, and its queueing at start.
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";
 import type { Database } from "@job-finder/database/database-connection";

@@ -1,4 +1,4 @@
-// What the Resume reviews part says, and what Copy copies (records 0150, 0152).
+// What the Resume reviews part says, and what Copy copies.
 // No database.
 import type {
   FeedbackEntry,

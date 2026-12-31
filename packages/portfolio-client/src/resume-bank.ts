@@ -10,7 +10,7 @@ export type ResumeBullet = {
   readonly technology: readonly string[];
   readonly skills: readonly string[];
   readonly canLead: boolean;
-  // The ids of bullets that make the same claim (record 0159).
+  // The ids of bullets that make the same claim.
   readonly notWith?: readonly string[];
 };
 

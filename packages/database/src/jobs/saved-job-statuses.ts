@@ -6,7 +6,7 @@ export type InProgressStatus =
 
 export type EndStatus = "accepted" | "rejected" | "no_response" | "withdrawn";
 
-// No view lists or counts a dismissed job (record 0072).
+// No view lists or counts a dismissed job.
 export type DismissedStatus = "dismissed";
 
 export const DISMISSED_STATUS: DismissedStatus = "dismissed";
@@ -27,8 +27,7 @@ export const END_STATUSES: readonly EndStatus[] = [
   "withdrawn",
 ];
 
-// Applied and every status after it: a job with one is "applied to" (record
-// 0149).
+// Applied and every status after it: a job with one is "applied to".
 export const APPLIED_TO_STATUSES: readonly (InProgressStatus | EndStatus)[] = [
   "applied",
   "interviewing",
@@ -43,8 +42,7 @@ export function isAppliedTo(status: string | null): boolean {
   return APPLIED_TO_STATUSES.some((appliedTo) => appliedTo === status);
 }
 
-// An application that ended without an offer, so the job can be posted again
-// (record 0094). Accepted is not one.
+// An application that ended without an offer, so the job can be posted again. Accepted is not one.
 export const ENDED_APPLICATION_STATUSES: readonly EndStatus[] = [
   "rejected",
   "no_response",

@@ -31,7 +31,7 @@ export type TypeSafeCallContext = {
 };
 
 // Built for each task, because askJev records the cost log row from its
-// context. Tests never call TypeSafe (record 0014): they use the fake client.
+// context. Tests never call TypeSafe: they use the fake client.
 export type TypeSafeClient = {
   readonly context: TypeSafeCallContext;
   readonly systemOne: {

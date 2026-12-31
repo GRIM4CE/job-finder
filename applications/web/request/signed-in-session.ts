@@ -24,8 +24,7 @@ export async function readSession(): Promise<SessionRow | undefined> {
 }
 
 // Every signed-in page, and every component that reads data, calls this before
-// it reads or renders: the request middleware is not the only check (record
-// 0003). One render checks the database once.
+// it reads or renders: the request middleware is not the only check. One render checks the database once.
 export const requireSignedInSession = cache(async (): Promise<SessionRow> => {
   const session = await readSession();
   if (session === undefined) {
@@ -35,7 +34,7 @@ export const requireSignedInSession = cache(async (): Promise<SessionRow> => {
   return session;
 });
 
-// Every server action starts with this (record 0003). Undefined means the
+// Every server action starts with this. Undefined means the
 // Origin header is not APP_ORIGIN, and the action must change nothing.
 export async function requireSignedInAction(): Promise<SessionRow | undefined> {
   const { siteOrigin } = readSiteOriginSettings(process.env);

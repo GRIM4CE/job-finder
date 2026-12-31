@@ -2,7 +2,7 @@ import { type Database, runInTransaction } from "../database-connection.ts";
 import { queueProfileFilterTask } from "./profile-filter-task.ts";
 import type { ProfilePicks } from "./profile-picks.ts";
 
-// Nothing writes or reads the two home columns any more (record 0132).
+// Nothing writes or reads the two home columns any more.
 export type ProfileVersionRow = {
   readonly id: number;
   readonly body: string;
@@ -21,7 +21,7 @@ export type NewProfileVersion = {
   readonly createdAt: string;
 };
 
-// Versions are append-only (record 0011): never add a query that updates or
+// Versions are append-only: never add a query that updates or
 // deletes one. Its filters may have changed, so their sorting is queued.
 export function insertProfileVersion(
   database: Database,

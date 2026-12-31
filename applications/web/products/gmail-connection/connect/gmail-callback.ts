@@ -51,7 +51,7 @@ async function connectAccount(code: string): Promise<boolean> {
 }
 
 // A navigation carries no Origin header, so the single-use state is the
-// protection (record 0055). Never log the code, the state or the tokens.
+// protection. Never log the code, the state or the tokens.
 export async function handleGmailCallback(request: Request): Promise<Response> {
   const url = new URL(request.url);
   if (url.searchParams.get(RETURNED_PARAMETER) !== RETURNED_VALUE) {

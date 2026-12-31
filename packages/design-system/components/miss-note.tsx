@@ -3,7 +3,7 @@ import styles from "./miss-note.module.scss";
 import { Text } from "./text.tsx";
 
 // What is said against one line of a built resume, in a box the screen puts
-// under it: who says it, its kind or day, and the words (record 0151). `action`
+// under it: who says it, its kind or day, and the words. `action`
 // stands at the right of that row.
 export function MissNote({
   label,

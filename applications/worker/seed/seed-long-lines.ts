@@ -1,5 +1,5 @@
 // The fixtures' bullets fit one PDF line each, and other tests share them, so
-// the seed lengthens one built resume's own texts (record 0163).
+// the seed lengthens one built resume's own texts.
 import type { Database } from "@job-finder/database/database-connection";
 import { insertResumeLayout } from "@job-finder/database/resume-layout-queries";
 import {

@@ -45,7 +45,7 @@ export type ClaudeCallContext = {
 };
 
 // Built for each task, because askClaude records the cost log row from its
-// context. Tests never call Anthropic (record 0014): they use the fake client.
+// context. Tests never call Anthropic: they use the fake client.
 export type ClaudeClient = {
   readonly context: ClaudeCallContext;
   readonly messages: {

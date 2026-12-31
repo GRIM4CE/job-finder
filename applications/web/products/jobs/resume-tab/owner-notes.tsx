@@ -88,8 +88,7 @@ export function AddNote({
   );
 }
 
-// The owner's notes on the whole of the resume shown, where it has any
-// (record 0151).
+// The owner's notes on the whole of the resume shown, where it has any.
 export function OwnerNotes({
   notes,
 }: {

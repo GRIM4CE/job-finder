@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import styles from "./highlight.module.scss";
 
 // The last three mark a skill's name: a technology or a skill that is asked for,
-// and one that is not (record 0140).
+// and one that is not.
 export type HighlightTone =
   "found" | "note" | "warning" | "technology" | "skill" | "plain-skill";
 

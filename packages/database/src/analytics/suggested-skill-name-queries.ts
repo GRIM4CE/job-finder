@@ -8,7 +8,7 @@ import {
 import { readInUseIdSql } from "../jobs/posting-read-columns.ts";
 import { DISMISSED_STATUS } from "../jobs/saved-job-statuses.ts";
 
-// The weekly grouping of the asks named "other" (record 0139).
+// The weekly grouping of the asks named "other".
 export const SUGGEST_SKILL_NAMES_TASK_KIND = "suggest_skill_names";
 
 const DAYS_PER_WEEK = 7;
@@ -139,7 +139,7 @@ export type SuggestedPostingAsk = PostingAsk & {
 };
 
 // The "other" asks of the counted postings, once for each suggestion of any run
-// that holds one (record 0182). A posting's asks are in the read's order.
+// that holds one. A posting's asks are in the read's order.
 export function listSuggestedPostingAsks(
   database: Database,
 ): SuggestedPostingAsk[] {

@@ -314,7 +314,7 @@ function userTextOf(input: ScoringInput): string {
   return blocks.join("\n\n");
 }
 
-// The profile, the posting and its read are untrusted input (record 0004).
+// The profile, the posting and its read are untrusted input.
 // Throws UnusableAnswerError when the answer cannot be used.
 export async function scorePosting(
   client: ClaudeClient,

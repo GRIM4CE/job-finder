@@ -256,7 +256,7 @@ export function findDeepRead(
 }
 
 // The read in use with its asks, or, with none, the newest arrival row of any
-// state (record 0136). A read of another text than the owner's does not count.
+// state. A read of another text than the owner's does not count.
 export function findPostingRead(
   database: Database,
   postingId: number,
@@ -344,8 +344,7 @@ export function queueDeepReadForPassedPosting(
   return true;
 }
 
-// The owner replaced the text, so it is read past the monthly allowance (record
-// 0133), whatever the posting's age and earlier tasks.
+// The owner replaced the text, so it is read past the monthly allowance, whatever the posting's age and earlier tasks.
 export function queueDeepReadForReplacement(
   database: Database,
   postingId: number,
@@ -356,8 +355,7 @@ export function queueDeepReadForReplacement(
   });
 }
 
-// The owner asked for this read, so the call runs past the monthly allowance
-// (record 0082). The posting's age does not matter.
+// The owner asked for this read, so the call runs past the monthly allowance. The posting's age does not matter.
 export function queueDeepReadOnRequest(
   database: Database,
   postingId: number,

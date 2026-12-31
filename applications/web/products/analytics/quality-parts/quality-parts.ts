@@ -1,4 +1,4 @@
-// The parts of App quality, and their addresses (records 0139, 0150).
+// The parts of App quality, and their addresses.
 export type QualityPartId = "skill-names" | "resume-reviews" | "reading";
 
 const PAGE_PATH = "/analytics/app-quality";
@@ -16,7 +16,7 @@ export function qualityPartAddress(part: QualityPartId): string {
   return `${PAGE_PATH}?${new URLSearchParams({ part }).toString()}`;
 }
 
-// The batches of resume reviews that were archived (record 0152).
+// The batches of resume reviews that were archived.
 export function archivedReviewsAddress(): string {
   return `${qualityPartAddress("resume-reviews")}&archived=on`;
 }

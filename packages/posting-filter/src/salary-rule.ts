@@ -4,7 +4,7 @@ import { formatDollars } from "./format-money.ts";
 import type { RuleResult } from "./rule-result.ts";
 
 const US_DOLLARS = "USD";
-// Hourly pay is compared as a full-time year (record 0080).
+// Hourly pay is compared as a full-time year.
 const HOURS_PER_YEAR = 2_080;
 
 // Pay that is not shown, or is not in US dollars, passes, and so does a top

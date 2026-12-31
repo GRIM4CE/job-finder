@@ -1,5 +1,5 @@
 // Which lines of the bank show the duties and people skills a job asks for, or
-// the names of the skill list, as a model judges them (records 0137 and 0178).
+// the names of the skill list, as a model judges them.
 // No database.
 import {
   askClaude,
@@ -72,7 +72,7 @@ export function gradableBulletsOf(bank: ResumeBank): readonly ResumeBullet[] {
   return bankEntriesOf(bank).flatMap(({ bullets }) => bullets);
 }
 
-// The posting's words are untrusted input (record 0004). Both lists are
+// The posting's words are untrusted input. Both lists are
 // numbered from 1.
 function userTextOf({ asks, bullets }: GradingInput<AskedLines>): string {
   const safe = (text: string) => neutralizeTags(text, ["asks"]);

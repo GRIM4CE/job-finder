@@ -56,7 +56,7 @@ function findOrAddPostingId(
 }
 
 // It opens no transaction: the caller does, and does every await before it. A
-// job that exists and is not posted again (record 0094) has its latest posting's
+// job that exists and is not posted again has its latest posting's
 // seen times moved and gets no new listing or task.
 export function recordParsedPostings(
   database: Database,

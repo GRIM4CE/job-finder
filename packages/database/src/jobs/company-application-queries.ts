@@ -42,7 +42,7 @@ export function listCompanyApplications(
 
 // The saved jobs that ended as Rejected, Withdrawn or No response under another
 // posting with the same key, the one that ended last first, then the newer
-// saved job (record 0094). Accepted is not here: it never lets the job return.
+// saved job. Accepted is not here: it never lets the job return.
 export function listEndedApplications(
   database: Database,
   postingId: number,

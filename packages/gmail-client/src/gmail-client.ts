@@ -6,7 +6,7 @@ export const MAIL_POLL_INTERVAL_MINUTES = 15;
 // may not import the worker.
 export const POLL_MAIL_TASK_KIND = "poll_mail";
 
-// Retrying cannot help: the owner has to connect Gmail again (record 0004).
+// Retrying cannot help: the owner has to connect Gmail again.
 export class AccessRevokedError extends Error {
   constructor(message = "Google no longer accepts the saved access.") {
     super(message);
@@ -31,7 +31,7 @@ export type ExchangedCode = {
   readonly address: string;
 };
 
-// Tests never call Google (record 0014): they use the fake client.
+// Tests never call Google: they use the fake client.
 export type GmailClient = {
   consentAddress(state: string): string;
   exchangeCode(code: string): Promise<ExchangedCode>;

@@ -1,5 +1,5 @@
 // The Make and Fit steps of a build: the PDF of what was picked, cut down to
-// the page limit or filled up to it (records 0146, 0147 and 0158).
+// the page limit or filled up to it.
 import type { Database } from "@job-finder/database/database-connection";
 import { findOwnerPhone } from "@job-finder/database/owner-contact-queries";
 import {
@@ -88,7 +88,7 @@ async function madeEndOf(
 type EndOf = (input: PickInput) => Promise<ResumeEnd>;
 
 // Adds one bullet at a time, and keeps each that leaves the PDF at two pages or
-// fewer. One whose pair is on the page is not tried (record 0159). A build that
+// fewer. One whose pair is on the page is not tried. A build that
 // stops on the way ends with its reason.
 async function filledEndOf(
   endOf: EndOf,

@@ -76,7 +76,7 @@ export function missedWordsOf(
   return wordsOf(wording, stored, tags.get(key), content.swappedSpellings);
 }
 
-// A bullet left off that proves the ask was cut for space (record 0147).
+// A bullet left off that proves the ask was cut for space.
 function noteOf(
   ask: BuiltResumeAsk,
   built: BuiltResume,

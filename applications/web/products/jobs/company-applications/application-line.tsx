@@ -12,7 +12,7 @@ import { jobAddress } from "../views/page-number";
 import { applicationLineWords, postedAgainText } from "./application-line-text";
 import styles from "./company-applications.module.scss";
 
-// The title comes from an email: text only (record 0004).
+// The title comes from an email: text only.
 export function ApplicationLine({
   application,
   now,

@@ -32,7 +32,7 @@ import { findSentResume, type SentResumeRow } from "./sent-resume-queries.ts";
 import { contentOf } from "./stored-resume-content.ts";
 
 // The payload is JSON: {"resumeId": <id>}, with "ignoreBudget": true when the
-// owner asked (record 0082).
+// owner asked.
 export const BUILD_RESUME_TASK_KIND = "build_resume";
 
 // The history note of the move the first built resume makes.
@@ -187,7 +187,7 @@ export type ResumeRow = {
   readonly page_count: number | null;
   // The number the PDF drew, null too when none was saved.
   readonly phone: string | null;
-  // The fingerprint of what it was built with (record 0148). Null unless built,
+  // The fingerprint of what it was built with. Null unless built,
   // and on a resume built before it was kept.
   readonly built_from: string | null;
   // Null when no review was asked for, as on a resume built before them.
@@ -511,7 +511,7 @@ function endColumns(end: ResumeEnd) {
   return { lastError, content, grade, pageCount, phone, pdf, builtFrom };
 }
 
-// The review is a task of its own, which keeps to the budget (record 0150).
+// The review is a task of its own, which keeps to the budget.
 function askForReview(database: Database, resumeId: number, now: Date): void {
   database
     .prepare("UPDATE resume SET review_state = 'waiting' WHERE id = ?")
@@ -622,8 +622,7 @@ export function findNewestBuiltResume(
   return row === undefined ? undefined : builtResumeOf(database, row);
 }
 
-// A job that is applied to shows the resume that was sent, where one was kept
-// (record 0149).
+// A job that is applied to shows the resume that was sent, where one was kept.
 export function findShownResume(
   database: Database,
   savedJobId: number,

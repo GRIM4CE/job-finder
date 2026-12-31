@@ -24,7 +24,7 @@ type CheckStep = {
   readonly createTypeSafeClient: TypeSafeClientFactory;
 };
 
-// Checks the done read of one kind of the text, once (record 0009). A call that
+// Checks the done read of one kind of the text, once. A call that
 // throws saves nothing, and the task is tried again. Never call it inside a
 // transaction: it waits on the network.
 export async function checkPostingKnockouts(
@@ -42,7 +42,7 @@ export async function checkPostingKnockouts(
     return;
   }
   const client = step.createTypeSafeClient({ database, now, postingId });
-  // The home is the one thing about the owner that goes to Jev (record 0132),
+  // The home is the one thing about the owner that goes to Jev,
   // and none goes without a country.
   const { country, ...place } = ownerHomeOf(readNewestBank(database));
   const check = await checkKnockouts(client, {

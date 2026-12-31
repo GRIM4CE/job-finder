@@ -1,0 +1,53 @@
+{
+  "enabledPlugins": {
+    "loupe@stevekinney": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__terminal__run_in_terminal",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *[Mm]erge*|*ruleset*|*protection*) printf '%s' \"$input\" | node \"$CLAUDE_PROJECT_DIR/scripts/agent-guard/refuse-main-merge.ts\" || exit 2 ;; esac",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/worktree/claude-worktree-hook.ts\" create",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/worktree/claude-worktree-hook.ts\" remove",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/worktree/main-checkout-update.ts\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

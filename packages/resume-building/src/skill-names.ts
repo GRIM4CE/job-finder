@@ -1,5 +1,5 @@
 // The names of the bank's skill list that a resume shows: those a read of a
-// posting asks for, then those behind the bullets on the page (record 0157).
+// posting asks for, then those behind the bullets on the page.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import type { SkillGroup } from "@job-finder/database/resume-queries";
 import {

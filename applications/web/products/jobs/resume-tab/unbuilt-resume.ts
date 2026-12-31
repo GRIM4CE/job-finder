@@ -2,7 +2,7 @@
 // skipped for the budget. No database.
 import type { ResumeState } from "@job-finder/database/resume-queries";
 
-// The words of a button whose press, or whose build, failed (record 0140).
+// The words of a button whose press, or whose build, failed.
 export const PRESS_FAILED_TEXT = "Failed, try again";
 
 export type UnbuiltResumeState = Extract<ResumeState, "failed" | "over_budget">;

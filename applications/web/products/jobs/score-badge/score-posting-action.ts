@@ -6,8 +6,7 @@ import { readRecordId } from "../../../request/read-record-id";
 import { requireSignedInAction } from "../../../request/signed-in-session";
 import { refreshJobsPages } from "../views/refresh-jobs-pages";
 
-// The owner asked for this score, so it runs past the monthly allowance (record
-// 0082).
+// The owner asked for this score, so it runs past the monthly allowance.
 export async function scorePostingNow(formData: FormData): Promise<void> {
   if ((await requireSignedInAction()) === undefined) {
     return;

@@ -1,4 +1,4 @@
-# Runs on every commit (record 0017). The checks are in eslint.config.js and linting/.
+# Runs on every commit. The checks are in eslint.config.js and linting/.
 pre-commit:
   piped: true
   jobs:

@@ -1,5 +1,5 @@
 // Deletes every passkey and session, so the owner can enroll again after losing
-// their passkey (record 0003).
+// their passkey.
 import { existsSync } from "node:fs";
 import { openDatabase } from "@job-finder/database/database-connection";
 import { validateDatabaseSettings } from "@job-finder/database/database-settings";

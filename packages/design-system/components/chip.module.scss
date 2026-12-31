@@ -54,7 +54,7 @@
   font-weight: 500;
 }
 
-// Dashed and with no fill (record 0135). The border comes out of the padding,
+// Dashed and with no fill. The border comes out of the padding,
 // so that the tag is as tall as the others.
 .missing {
   @extend %tag;
@@ -63,7 +63,7 @@
   color: var(--color-muted-text);
 }
 
-// A tag that is a button (record 0135): underlined, and in the control color
+// A tag that is a button: underlined, and in the control color
 // while what it opens shows.
 .button {
   margin: 0;

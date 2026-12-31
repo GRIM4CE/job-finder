@@ -186,7 +186,7 @@ function reviewOf(
 }
 
 // The number on a built resume's sheet, the lines its PDF broke it into, where
-// the PDF is, and whether it can be rebuilt (records 0148, 0149, 0163).
+// the PDF is, and whether it can be rebuilt.
 function sheetOfBuilt(
   database: Database,
   { posting_id: postingId, status }: SavedJobRow,
@@ -211,7 +211,7 @@ function sheetOfBuilt(
   };
 }
 
-// Only the PDF's page has a size it prints at (record 0163).
+// Only the PDF's page has a size it prints at.
 function isFullSizeOf(
   size: ResumeAsked["size"],
   layout: ResumeLayout | undefined,

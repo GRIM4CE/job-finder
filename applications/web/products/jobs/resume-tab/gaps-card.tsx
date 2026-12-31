@@ -58,7 +58,7 @@ function NotesLinks({
   );
 }
 
-// The names and lines are model output and the bank's words (record 0004):
+// The names and lines are model output and the bank's words:
 // text only, never markup.
 function Entry({
   name,

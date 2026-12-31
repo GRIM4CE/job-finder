@@ -123,7 +123,9 @@ describe(
       ],
     ])("refuses %s in its files and its tests", async (_name, source) => {
       for (const file of [UTILITIES_FILE, UTILITIES_TEST]) {
-        expect(await reports(source, file, "record 0088")).toBe(true);
+        expect(
+          await reports(source, file, "packages/utilities imports no other"),
+        ).toBe(true);
       }
     });
 
@@ -134,7 +136,9 @@ describe(
       "refuses another folder of packages by a relative path in %s",
       async (file, folder) => {
         const source = `import { x } from '${folder}/src/owner-login.ts';\nexport const a = x;`;
-        expect(await reports(source, file, "record 0088")).toBe(true);
+        expect(
+          await reports(source, file, "packages/utilities imports no other"),
+        ).toBe(true);
       },
     );
 

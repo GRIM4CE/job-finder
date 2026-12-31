@@ -35,7 +35,7 @@ const VARIANT_CLASS_NAMES: Readonly<Record<LinkVariant, string>> = {
 };
 
 // An <a>, or a component such as the web app's wrapper of Next.js's Link: a
-// package never imports Next.js (record 0036).
+// package never imports Next.js.
 export type LinkElement = Exclude<
   ElementType,
   Exclude<keyof JSX.IntrinsicElements, "a">

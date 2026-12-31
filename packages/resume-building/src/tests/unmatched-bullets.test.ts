@@ -1,4 +1,4 @@
-// What the fill of the two latest jobs leaves off the page (record 0147).
+// What the fill of the two latest jobs leaves off the page.
 import { describe, expect, test } from "vitest";
 import {
   askOf,

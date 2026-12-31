@@ -19,7 +19,7 @@ function commonParentFolder(first: string, second: string): string {
   return sharedParts.join(path.sep) || path.parse(first).root;
 }
 
-// pnpm's global virtual store (record 0021) keeps installed packages outside
+// pnpm's global virtual store keeps installed packages outside
 // the repository, and Next.js traces nothing outside its root, so the root must
 // hold both.
 export const TRACING_ROOT = commonParentFolder(

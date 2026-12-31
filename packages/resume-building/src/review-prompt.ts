@@ -1,5 +1,5 @@
 // The wording and the answer shape of a resume's review. The prompt is the one
-// its trial ran, character for character (record 0085).
+// its trial ran, character for character.
 import { objectOf, TEXT } from "@job-finder/utilities/json-schema";
 
 export const REVIEW_KINDS = [

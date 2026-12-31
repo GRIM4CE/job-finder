@@ -1,5 +1,5 @@
 // The two asks that the bank itself proves: years of experience by the job
-// dates, and a degree by the education or the dates (records 0142, 0166).
+// dates, and a degree by the education or the dates.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import { describe, expect, test } from "vitest";

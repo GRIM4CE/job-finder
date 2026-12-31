@@ -1,4 +1,4 @@
-// The PDF step of a build (record 0146).
+// The PDF step of a build.
 import type { Database } from "@job-finder/database/database-connection";
 import { saveOwnerPhone } from "@job-finder/database/owner-contact-queries";
 import { findResumePdf } from "@job-finder/database/resume-pdf-queries";

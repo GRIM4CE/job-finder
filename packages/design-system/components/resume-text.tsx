@@ -8,8 +8,7 @@ import { joinClassNames } from "./class-names.ts";
 import styles from "./resume-text.module.scss";
 import type { TextElement } from "./text.tsx";
 
-// The type of a built resume's sheet, in the fonts of the owner's real resume
-// (record 0143). Nothing else uses it.
+// The type of a built resume's sheet, in the fonts of the owner's real resume. Nothing else uses it.
 export type ResumeTextVariant =
   | "name"
   | "title"
@@ -42,7 +41,7 @@ export type ResumeTextProps<Element extends TextElement> = Omit<
   readonly as: Element;
   readonly variant: ResumeTextVariant;
   // At the laptop width, the size and line step of the PDF's page, inside a
-  // paged ResumePage (record 0163).
+  // paged ResumePage.
   readonly isPaged?: boolean;
   // The share of its size the PDF drew a one-line part at, when under 1.
   readonly share?: number;

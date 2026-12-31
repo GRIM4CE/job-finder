@@ -2,7 +2,7 @@ import { CLEAR_NO_BELOW, type LocationAnswers } from "./location-questions.ts";
 import type { RuleResult } from "./rule-result.ts";
 
 // Only a clear no filters. An unsure answer passes, and so does a question that
-// was not asked (record 0080).
+// was not asked.
 export function checkLocation(answers: LocationAnswers): RuleResult {
   if (answers.countryAccepted < CLEAR_NO_BELOW) {
     return {

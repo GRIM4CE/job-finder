@@ -1,5 +1,5 @@
 // What the command does with one input: draws the PDF, reads it back, checks it
-// and says how it ends (records 0144 and 0146).
+// and says how it ends.
 import type { PdfInput, PdfResult } from "./make-resume-pdf.ts";
 import { checkPdfText } from "./pdf-check.ts";
 import { readPdfLines } from "./read-pdf-lines.ts";

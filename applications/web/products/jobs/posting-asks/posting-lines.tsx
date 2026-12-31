@@ -1,7 +1,7 @@
 import { Text } from "@job-finder/design-system/text";
 import styles from "./posting-asks.module.scss";
 
-// The posting's own words, from untrusted text (record 0004): text only, never
+// The posting's own words, from untrusted text: text only, never
 // markup. `emptyText` stands where there is no line to show.
 export function PostingLines({
   lines,

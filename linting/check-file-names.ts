@@ -20,7 +20,7 @@ const BARREL_NAMES = new Set(["index.ts", "index.tsx", "index.js"]);
 const ROUTE_SEGMENT = /^(\([a-z0-9-]+\)|\[{1,2}(\.\.\.)?[a-zA-Z0-9]+\]{1,2})$/;
 const ALLOWED = new Set(ALLOWED_SHORT_WORDS);
 const NEXT_APP_FOLDER = /^applications\/[^/]+\/app$/;
-// App quality's address (record 0139), where "app" is the app itself.
+// App quality's address, where "app" is the app itself.
 const ALLOWED_ROUTE_FOLDERS = new Set([
   "applications/web/app/(signed-in)/analytics/app-quality",
 ]);

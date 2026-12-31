@@ -47,7 +47,7 @@ const DEGREE_WORD = /\bdegrees?\b/i;
 // What is taken out of such a quote before it is compared.
 const EQUIVALENT_AND_AFTER = /\bor\s+equivalent\b.*/is;
 // Only words known to belong to the phrase, so that any other, such as a number
-// of years asked for on top, leaves a gap and never hides one (record 0166).
+// of years asked for on top, leaves a gap and never hides one.
 const KIND_OF_EXPERIENCE = String.raw`(?:applied|combined|demonstrated|direct|equivalent|hands-on|industry|job|life|military|on-the-job|practical|prior|professional|real-world|related|relevant|similar|technical|work|working)`;
 // A degree can be in one of these, so an "or" may follow it.
 const FIELD = String.raw`(?:design|development|engineering|product|programming|software|ux|web)`;
@@ -71,7 +71,7 @@ const EXPERIENCE_ACCEPTED = new RegExp(
   String.raw`(?<!${AFTER_DEMAND})\bor\b,?\s+${EQUIVALENT_EXPERIENCE}|(?:^|[.;:]|\beither\b)\s*${EQUIVALENT_EXPERIENCE},?\s+or\s+(?:an?\s+)?(?:degree|bachelor|master)`,
   "iu",
 );
-// About the length of a bachelor's degree (record 0166).
+// About the length of a bachelor's degree.
 const YEARS_IN_PLACE_OF_DEGREE = 4;
 const WISHING_WORDS =
   /(?<![\p{L}\p{N}])(?:preferred|is|a\s+plus)(?![\p{L}\p{N}])/giu;
@@ -184,7 +184,7 @@ function isDegreeMet(
 }
 
 // A degree ask is met when each of its quotes that names a degree fits, and
-// there is one (records 0142, 0166). A certificate's quote names none.
+// there is one. A certificate's quote names none.
 export function isDegreeAskMet(
   quotes: readonly string[],
   { degreeAreas, yearsOfExperience = 0 }: OwnerFacts,
@@ -254,7 +254,7 @@ function countedOf(
 }
 
 // The text of a warning and of a met condition: the model's words from the
-// posting, to be shown as text only (record 0004).
+// posting, to be shown as text only.
 export function knockoutTextOf({
   kind,
   asked,

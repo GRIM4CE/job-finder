@@ -32,7 +32,7 @@ export function elementsUnder(node: HtmlParent): HtmlElement[] {
 
 // The parsers read fields by position, so a changed layout can put a paragraph
 // where a title was expected. Throwing stores the message as failed instead of
-// storing wrong data (record 0059).
+// storing wrong data.
 export function checkedPosting(
   posting: ParsedPosting,
   where: string,

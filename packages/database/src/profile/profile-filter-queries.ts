@@ -1,5 +1,5 @@
 // The filters of Improve your resume, the sets they are stored as, which
-// postings each holds and what is left to sort (records 0180 and 0187).
+// postings each holds and what is left to sort.
 import type { Database } from "../database-connection.ts";
 import { postingTextHash } from "../jobs/deep-read-queries.ts";
 import {

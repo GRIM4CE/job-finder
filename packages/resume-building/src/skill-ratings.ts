@@ -1,5 +1,5 @@
 // How well the bank's bullets show each skill: a name of the skill list by its
-// stored ratings, and a technology by rule (record 0178). No database.
+// stored ratings, and a technology by rule. No database.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import type { StoredSkillRating } from "@job-finder/database/skill-rating-queries";
 import {

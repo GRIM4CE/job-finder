@@ -1,4 +1,4 @@
-// The resume that was sent with each move to Applied (record 0149). Rows are
+// The resume that was sent with each move to Applied. Rows are
 // never changed or deleted.
 import type { Database } from "../database-connection.ts";
 import {

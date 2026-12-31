@@ -20,12 +20,12 @@
   --color-warning-band: #f2c9b8;
   --color-warning-text: #6b1a00;
 
-  /* Tag backgrounds by the tag's kind (record 0129), and skill green a strong
+  /* Tag backgrounds by the tag's kind, and skill green a strong
      tile (0179). */
   --color-technology-tag: #dcedf1;
   --color-skill-tag: #e1eadb;
 
-  /* The middle shade of a strength dot only, by its kind (record 0140). */
+  /* The middle shade of a strength dot only, by its kind. */
   --color-technology-middle: #91cfdd;
   --color-skill-middle: #83a389;
 

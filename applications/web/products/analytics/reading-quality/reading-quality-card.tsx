@@ -35,7 +35,7 @@ function Judgment({ text }: { readonly text: ReadingQualityText }) {
   );
 }
 
-// The reader in use and what is counted of it (record 0139).
+// The reader in use and what is counted of it.
 export function readQualityOfReaderInUse(database: Database) {
   const { reader, savedAt } = findPostingReader(database);
   const model = POSTING_READER_MODELS[reader];

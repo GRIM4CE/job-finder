@@ -3,7 +3,7 @@ import { queueTask, type TaskRow } from "../mail/task-queries.ts";
 import { isUnread } from "./unread-listing.ts";
 
 // The payload is JSON: {"postingId": <id>}, with "ignoreBudget": true when the
-// read may run past the monthly allowance (record 0082). It is defined here
+// read may run past the monthly allowance. It is defined here
 // because the web app queues it and may not import the worker.
 export const READ_LISTING_TASK_KIND = "read_listing";
 
@@ -170,7 +170,7 @@ export function markListingMissing(
     .run(cutError(errorText), postingId);
 }
 
-// A gone page (404 or 410) counts as closed (record 0080).
+// A gone page (404 or 410) counts as closed.
 export function markListingGone(
   database: Database,
   postingId: number,
@@ -218,7 +218,7 @@ function findOpenReads(database: Database, postingId: number): OpenRead[] {
     .all(READ_LISTING_TASK_KIND, postingId) as OpenRead[];
 }
 
-// The read runs past the monthly allowance (record 0082). last_error stays, so
+// The read runs past the monthly allowance. last_error stays, so
 // the job stays in Unverified. A listing that is read or never tried, and one
 // with a read due or running, are left as they are.
 export function retryListingRead(

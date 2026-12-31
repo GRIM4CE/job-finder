@@ -92,7 +92,7 @@ function storeVerdicts(
 }
 
 // Only the owner's replacement puts ignoreBudget on a filter, and its read then
-// runs past the budget too, whatever the job's age (record 0133).
+// runs past the budget too, whatever the job's age.
 function queueReadOfPassedPosting(
   database: Database,
   { postingId, now, isBudgetIgnored }: Parameters<typeof storeVerdicts>[1],
@@ -115,7 +115,7 @@ function passWith(reason: string): LocationPlan {
   return { kind: "settled", result: { outcome: "pass", reason } };
 }
 
-// A second run finds the stored verdict and makes no call (record 0009).
+// A second run finds the stored verdict and makes no call.
 function isLocationUnneeded(
   database: Database,
   postingId: number,
@@ -336,9 +336,9 @@ async function finishFilter(
   });
 }
 
-// The listing's text is untrusted (record 0004): Jev reads it as state, and
+// The listing's text is untrusted: Jev reads it as state, and
 // code acts only on two probabilities. A second run for the same profile
-// version calls nothing and queues no second read (record 0009).
+// version calls nothing and queues no second read.
 export function createFilterPosting({
   createTypeSafeClient,
   dailyCapDollars,
@@ -361,9 +361,9 @@ export function createFilterPosting({
   };
 }
 
-// Unknown passes (record 0080): each rule with no verdict gets a pass with the
+// Unknown passes: each rule with no verdict gets a pass with the
 // error as its reason. A stored verdict is kept, so a filtered posting stays
-// out of New, and a second run changes nothing (record 0009).
+// out of New, and a second run changes nothing.
 export function failFilterPosting(
   database: Database,
   now: Date,

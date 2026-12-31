@@ -33,7 +33,7 @@ type DeepReadPostingDependencies = {
   readonly dailyCapDollars: number;
 };
 
-// The owner's pick as the read starts (record 0139).
+// The owner's pick as the read starts.
 function arrivalReaderOf(database: Database): PostingReader {
   const model = POSTING_READER_MODELS[findPostingReader(database).reader];
   return {
@@ -58,7 +58,7 @@ function saveEndedRead(
 }
 
 // The second model's check comes after the done read is saved, and the score is
-// queued after the check (record 0131). A run that finds the read goes on with
+// queued after the check. A run that finds the read goes on with
 // what is missing.
 export function createDeepReadPosting(
   dependencies: DeepReadPostingDependencies,
@@ -99,8 +99,7 @@ export function createDeepReadPosting(
   };
 }
 
-// After the last try the job page says that the job could not be read (record
-// 0083), and the score is queued. A done first read stays, and no read is
+// After the last try the job page says that the job could not be read, and the score is queued. A done first read stays, and no read is
 // added: the check may have failed.
 export function failDeepReadPosting(
   database: Database,
