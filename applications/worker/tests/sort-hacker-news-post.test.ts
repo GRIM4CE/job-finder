@@ -3,6 +3,7 @@ import {
   insertBoardJob,
   type NewBoardJob,
 } from "@job-finder/database/board-job-queries";
+import { createFakeCompanyBoardClient } from "@job-finder/company-board-client/fake-company-board-client";
 import type { Database } from "@job-finder/database/database-connection";
 import { insertPosting } from "@job-finder/database/posting-queries";
 import { insertDismissedJob } from "@job-finder/database/saved-job-queries";
@@ -79,6 +80,7 @@ function queuePost(overrides: Partial<NewBoardJob> = {}): void {
 function sortTask(claude: ReturnType<typeof claudeStub>) {
   return createSortBoardJob({
     himalayasClient: boardClient(),
+    companyBoardClient: createFakeCompanyBoardClient(undefined),
     createClaudeClient: claude.createClaudeClient,
     dailyCapDollars: DAILY_CAP_DOLLARS,
   });

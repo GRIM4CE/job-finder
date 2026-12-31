@@ -8,6 +8,7 @@ import {
   type NewBoardJob,
   queueUnsortedPosts,
   settleBoardJob,
+  storeFullJob,
 } from "../board-job-queries.ts";
 import { boardPosting, NOW } from "./board-job-state.ts";
 
@@ -172,5 +173,75 @@ describe("queueUnsortedPosts", () => {
     queueUnsortedPosts(database, SINCE, NOW);
 
     expect(queuedSorts()).toEqual([]);
+  });
+});
+
+describe("storeFullJob", () => {
+  const listed: NewBoardJob = {
+    board: "company_board",
+    boardKey: "https://jobs.example.com/maple-learning/1",
+    url: "https://jobs.example.com/maple-learning/1",
+    title: "Frontend Engineer",
+    company: "maplelearning",
+    locationText: "Remote",
+    salary: undefined,
+    description: undefined,
+    postedAt: undefined,
+  };
+
+  test("writes the full job over the stored one and leaves its key, link and state", () => {
+    insertBoardJob(database, listed, NOW);
+    insertBoardJob(database, JOB, NOW);
+    const other = findBoardJob(database, 2);
+
+    storeFullJob(database, 1, {
+      title: "Senior Frontend Engineer",
+      company: "Maple Learning",
+      locationText: "Austin, Texas (hybrid)",
+      salary: {
+        minimumCents: 16_500_000,
+        maximumCents: 21_500_000,
+        period: "year",
+        currency: "USD",
+      },
+      description: "Build the lesson editor.",
+      postedAt: "2026-12-09T08:00:00.000Z",
+    });
+
+    expect(findBoardJob(database, 1)).toMatchObject({
+      board_key: listed.boardKey,
+      url: listed.url,
+      state: "waiting",
+      title: "Senior Frontend Engineer",
+      company: "Maple Learning",
+      location_text: "Austin, Texas (hybrid)",
+      salary_minimum_cents: 16_500_000,
+      salary_maximum_cents: 21_500_000,
+      salary_period: "year",
+      salary_currency: "USD",
+      description: "Build the lesson editor.",
+      posted_at: "2026-12-09T08:00:00.000Z",
+    });
+    expect(findBoardJob(database, 2)).toEqual(other);
+  });
+
+  test("empties what the full job lacks", () => {
+    insertBoardJob(database, listed, NOW);
+
+    storeFullJob(database, 1, {
+      title: "Frontend Engineer",
+      company: "Maplelearning",
+      locationText: undefined,
+      salary: undefined,
+      description: "Build the lesson editor.",
+      postedAt: undefined,
+    });
+
+    expect(findBoardJob(database, 1)).toMatchObject({
+      location_text: null,
+      salary_minimum_cents: null,
+      salary_currency: null,
+      posted_at: null,
+    });
   });
 });

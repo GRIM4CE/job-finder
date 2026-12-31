@@ -318,6 +318,9 @@ importers:
       '@job-finder/anthropic-client':
         specifier: workspace:*
         version: link:../../packages/anthropic-client
+      '@job-finder/company-board-client':
+        specifier: workspace:*
+        version: link:../../packages/company-board-client
       '@job-finder/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -373,6 +376,28 @@ importers:
       '@job-finder/database':
         specifier: workspace:*
         version: link:../database
+      '@job-finder/utilities':
+        specifier: workspace:*
+        version: link:../utilities
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/company-board-client:
+    dependencies:
+      '@job-finder/database':
+        specifier: workspace:*
+        version: link:../database
+      '@job-finder/http-client':
+        specifier: workspace:*
+        version: link:../http-client
+      '@job-finder/job-posting-client':
+        specifier: workspace:*
+        version: link:../job-posting-client
+      '@job-finder/posting-sorting':
+        specifier: workspace:*
+        version: link:../posting-sorting
       '@job-finder/utilities':
         specifier: workspace:*
         version: link:../utilities

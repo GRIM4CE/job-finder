@@ -1,0 +1,33 @@
+{
+  "shortcode": "A1B2C3D4E5",
+  "title": "Senior Frontend Engineer",
+  "locations": [
+    {
+      "city": "Austin",
+      "region": "Texas",
+      "country": "United States",
+      "hidden": false
+    },
+    {
+      "city": "Berlin",
+      "region": "Berlin",
+      "country": "Germany",
+      "hidden": true
+    },
+    {
+      "city": "",
+      "region": "",
+      "country": "Canada",
+      "hidden": false
+    }
+  ],
+  "workplace": "on_site",
+  "salary_from": 165000,
+  "salary_to": 215000,
+  "salary_currency_iso_code": "USD",
+  "salary_frequency": "year",
+  "published": "2026-12-08T00:00:00.000Z",
+  "description": "<p>Maple Learning makes lessons.</p>",
+  "requirements": "<ul><li>React and TypeScript.</li></ul>",
+  "benefits": "<p>A budget for books.</p>"
+}

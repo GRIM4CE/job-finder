@@ -1,0 +1,42 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "11111111-2222-4333-8444-555555555555",
+      "title": "Office Lead",
+      "location": "Toronto",
+      "descriptionPlain": "Run the office."
+    },
+    {
+      "id": "6f9d2b84-1c3e-4a5f-b7d8-9e0f1a2b3c4d",
+      "title": "Senior Frontend Engineer",
+      "location": "Austin, Texas",
+      "secondaryLocations": [
+        {
+          "location": "Chicago, Illinois"
+        }
+      ],
+      "workplaceType": "OnSite",
+      "publishedAt": "2026-12-08T14:30:00.000+00:00",
+      "descriptionPlain": "Build the lesson editor.",
+      "compensation": {
+        "summaryComponents": [
+          {
+            "compensationType": "EquityPercentage",
+            "minValue": 0.1,
+            "maxValue": 0.2,
+            "currencyCode": null,
+            "interval": "NONE"
+          },
+          {
+            "compensationType": "Salary",
+            "minValue": 165000,
+            "maxValue": 215000,
+            "currencyCode": "USD",
+            "interval": "1 YEAR"
+          }
+        ]
+      }
+    }
+  ]
+}

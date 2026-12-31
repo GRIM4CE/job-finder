@@ -7,16 +7,25 @@ const SITE_NAMES: Readonly<Partial<Record<string, string>>> = {
   built_in_alert: "Built In",
 };
 
+// As the link to a job's page reads it.
 const BOARD_NAMES: Readonly<Partial<Record<JobBoard, string>>> = {
   himalayas: "Himalayas",
   hacker_news: "Hacker News",
+  company_board: "company site",
+};
+
+// The "Found on" row starts with a capital.
+const FOUND_ON_NAMES: Readonly<Partial<Record<JobBoard, string>>> = {
+  ...BOARD_NAMES,
+  company_board: "Company site",
 };
 
 // Undefined for no board, which a posting from an alert has.
 export function boardName(
   board: JobBoard | null | undefined,
+  names = BOARD_NAMES,
 ): string | undefined {
-  return board === null || board === undefined ? undefined : BOARD_NAMES[board];
+  return board === null || board === undefined ? undefined : names[board];
 }
 
 // The site an alert came from. Undefined for any other source, or none.
@@ -36,6 +45,8 @@ export function foundOnOf(
   source: string | undefined,
 ): FoundOn | undefined {
   return job.savedJob === undefined
-    ? { siteName: boardName(job.board) ?? alertSiteName(source) }
+    ? {
+        siteName: boardName(job.board, FOUND_ON_NAMES) ?? alertSiteName(source),
+      }
     : undefined;
 }

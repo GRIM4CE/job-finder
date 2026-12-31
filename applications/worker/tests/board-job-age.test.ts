@@ -1,4 +1,5 @@
 import { insertBoardJob } from "@job-finder/database/board-job-queries";
+import { createFakeCompanyBoardClient } from "@job-finder/company-board-client/fake-company-board-client";
 import type { Database } from "@job-finder/database/database-connection";
 import { READ_LISTING_TASK_KIND } from "@job-finder/database/listing-queries";
 import { POLL_MAIL_TASK_KIND } from "@job-finder/gmail-client/gmail-client";
@@ -62,6 +63,7 @@ function sortHandlers(): TaskHandlers {
   return {
     sort_board_job: createSortBoardJob({
       himalayasClient: boardClient(),
+      companyBoardClient: createFakeCompanyBoardClient(undefined),
       ...recordingModels().dependencies,
     }),
   };

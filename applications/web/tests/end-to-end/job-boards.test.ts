@@ -15,7 +15,11 @@ import {
   startSignedIn,
 } from "./screen-actions.ts";
 import { smokeAtLaptop } from "./smoke-tier.ts";
-import { writeFakeBoard, writeFakeThread } from "./test-server.ts";
+import {
+  writeFakeBoard,
+  writeFakeCompanyBoards,
+  writeFakeThread,
+} from "./test-server.ts";
 
 const TITLE = "Senior Frontend Engineer";
 const COMPANY = "Maple Learning";
@@ -115,6 +119,42 @@ function listPost(id: number): void {
       children: [],
     },
   ]);
+}
+
+const BOARD_COMPANY = "Maple Learning";
+const BOARD_LINK =
+  "https://job-boards.greenhouse.io/maplelearning/jobs/7453081002";
+const BOARD_LINK_NAME = `View on company site: ${TITLE} at ${BOARD_COMPANY} (opens in a new tab)`;
+
+// One invented row of the collection, which has the company as a short code, and
+// the job as the company's own board gives it.
+function listBoardJob(): void {
+  const hourAgo = new Date(
+    Date.now() - SECONDS_PER_HOUR * MILLISECONDS_PER_SECOND,
+  ).toISOString();
+  writeFakeCompanyBoards(
+    [
+      {
+        company: "maplelearning",
+        title: TITLE,
+        location: "Remote, United States",
+        url: BOARD_LINK,
+        ats: "Greenhouse",
+        is_recruiter: false,
+        first_seen: hourAgo,
+      },
+    ],
+    {
+      [BOARD_LINK]: {
+        title: TITLE,
+        company: BOARD_COMPANY,
+        locationText: "Remote, United States",
+        description:
+          "Build our lesson editor in React with TypeScript. ".repeat(20),
+        postedAt: hourAgo,
+      },
+    },
+  );
 }
 
 function countOf(sql: string): number {
@@ -254,3 +294,34 @@ test.describe("a dismissed role from Hacker News, at the laptop width", () => {
     expect(countOf("SELECT count(*) AS rows FROM posting")).toBe(2);
   });
 });
+
+for (const viewport of [LAPTOP, PHONE]) {
+  test.describe(`a job from a company's own board, ${String(viewport.width)} wide`, () => {
+    test.use({ viewport });
+
+    test(`shows on Search with the company's name, posted time and link to its site, and its page says where it was found${smokeAtLaptop(viewport)}`, async ({
+      page,
+    }) => {
+      seedPerson();
+      listBoardJob();
+      await runWorkerUntilIdle();
+      await startSignedIn(page);
+
+      const card = cardOf(page, TITLE);
+      const link = card.getByRole("link", {
+        name: BOARD_LINK_NAME,
+        exact: true,
+      });
+      await expect(card.getByText(BOARD_COMPANY)).toBeVisible();
+      await expect(link).toHaveText("View on company site");
+      await expect(link).toHaveAttribute("href", BOARD_LINK);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(card.getByText(/^Posted /)).toBeVisible();
+      await expectNoSidewaysScroll(page, viewport.width);
+
+      await openFirstJob(page);
+      await expect(factValue(page, "Found on")).toHaveText("Company site");
+      await expectNoSidewaysScroll(page, viewport.width);
+    });
+  });
+}

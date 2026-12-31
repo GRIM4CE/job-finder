@@ -69,3 +69,20 @@ test(
   },
   TEST_TIMEOUT_MILLISECONDS,
 );
+
+test(
+  "the real worker takes the check of companies' boards after every other task",
+  () => {
+    const database = openDatabase(worker.databasePath);
+    queueTask(database, "check_company_boards", {}, LONG_AGO, LONG_AGO);
+    database.close();
+
+    // The mail check, the two other timed tasks and the two other boards'.
+    const before = [once(), once(), once(), once(), once()].at(-1);
+
+    expect(before).toContain("suggest_skill_names");
+    expect(before).not.toContain("check_company_boards");
+    expect(once().at(-1)).toBe("check_company_boards");
+  },
+  TEST_TIMEOUT_MILLISECONDS,
+);
