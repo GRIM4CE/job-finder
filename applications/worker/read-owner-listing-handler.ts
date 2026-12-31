@@ -101,8 +101,9 @@ async function readLinkedPage(
   url: string,
   settings: ReadOwnerListingDependencies & { readonly now: Date },
 ): Promise<LinkedPage | undefined> {
-  const { client, createClaudeClient, now } = settings;
+  const { client, createClaudeClient, siteGap, now } = settings;
   const fetched = await client.fetchListing(url, now);
+  siteGap?.recordAnswer(url, fetched);
   if (fetched.kind !== "page") {
     return failed(fetched.kind === "gone" ? PAGE_GONE_MESSAGE : fetched.reason);
   }
