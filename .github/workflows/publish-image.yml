@@ -1,9 +1,10 @@
 name: Publish image
 
 # Builds the image from main, signs it and signals the server to deploy it. The
-# secrets sit in the production environment, which only main can use. Started by
-# hand until the first deploy from this repository has worked.
+# secrets sit in the production environment, which only main can use.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
