@@ -295,6 +295,7 @@ export function createReadListing({
     }
     siteGap?.recordAsked(address);
     const fetched = await client.fetchListing(address, now);
+    siteGap?.recordAnswer(address, fetched);
     const outcome = runInTransaction(database, () =>
       isAwaitingRead(database, task.postingId)
         ? recordFetched(database, task, address, fetched, {

@@ -118,9 +118,27 @@ function addressOfTask(database: Database, task: TaskRow): string | null {
     : addressOfRead(database, task.payload);
 }
 
+// A link the owner gave is not held by a pause: they are waiting on the page.
+function isReadHeld(
+  database: Database,
+  task: TaskRow,
+  siteGap: SiteGap,
+  now: Date,
+): boolean {
+  if (!PAGE_READING_KINDS.includes(task.kind)) {
+    return false;
+  }
+  const address = addressOfTask(database, task);
+  return (
+    siteGap.isHeld(address, now) ||
+    (task.kind !== READ_OWNER_LISTING_TASK_KIND &&
+      siteGap.isPaused(address, now))
+  );
+}
+
 // A handler's error is recorded on its task; any other error is thrown. A task
 // of a kind with no handler here is left for a newer worker. Kinds are taken in
-// the order of the handlers, and a read inside its site's gap is passed over.
+// the order of the handlers, and a read inside its site's gap or pause is passed over.
 export async function runTick(
   database: Database,
   now: Date,
@@ -142,9 +160,7 @@ export async function runTick(
       runFailureStep(database, now, steps, failed);
     },
     (candidate) =>
-      siteGap !== undefined &&
-      PAGE_READING_KINDS.includes(candidate.kind) &&
-      siteGap.isHeld(addressOfTask(database, candidate), now),
+      siteGap !== undefined && isReadHeld(database, candidate, siteGap, now),
   );
   return task === undefined
     ? "idle"

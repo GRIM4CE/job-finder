@@ -48,7 +48,7 @@ flowchart TD
 
 `filter_posting` also asks Jev, of a posting no rule filtered out, whether it is an agency's and whether it is a contract job. The two are asked apart and stored with the verdicts. One that fails, or is over the budget, stores no mark and holds nothing back.
 
-`read_owner_listing`, `read_listing` and `read_posted_time` keep a gap between reads of one site, so a site that limits requests is not asked too often. Handlers are safe to run twice. `deep_read_posting` does not read a description under 700 characters: it stores a `too_short` read and makes no call, from Retry too. The score waits for the read: the read's task queues it however the read ended, done, failed, over the budget or too short, after the second check of what could rule the owner out. Until then the posting's score shows as waiting.
+`read_owner_listing`, `read_listing` and `read_posted_time` keep a gap between reads of one site, so a site that limits requests is not asked too often. A site that refuses a page is paused for 15 minutes, or for as long as it asks, up to an hour. A link the owner gave is still read during a pause. Handlers are safe to run twice. `deep_read_posting` does not read a description under 700 characters: it stores a `too_short` read and makes no call, from Retry too. The score waits for the read: the read's task queues it however the read ended, done, failed, over the budget or too short, after the second check of what could rule the owner out. Until then the posting's score shows as waiting.
 
 ## The profile a score reads
 
@@ -123,7 +123,7 @@ A task that throws is tried again later, and after its last try it fails. Seven 
 | [`worker-loop.ts`](worker-loop.ts)                 | The loop of ticks, and stopping between two tasks on a signal                                  |
 | [`tick.ts`](tick.ts)                               | One tick: schedule the timed tasks, take the next due one, run it, record how it ended         |
 | [`worker-settings.ts`](worker-settings.ts)         | Reading and checking the environment variables                                                 |
-| [`site-gap.ts`](site-gap.ts)                       | The gap between two reads of one site, kept in memory                                          |
+| [`site-gap.ts`](site-gap.ts)                       | The gap between two reads of one site, and the pause after a refusal, kept in memory           |
 | [`posting-text.ts`](posting-text.ts)               | The text the filter, the read and the score take: what the owner typed, else the listing's     |
 | [`listing-row-details.ts`](listing-row-details.ts) | Turning a stored listing back into the details the filter and the score read                   |
 | [`posting-read-step.ts`](posting-read-step.ts)     | What the first read and the save read do the same: the text they take and the row each ends in |

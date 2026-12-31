@@ -1,11 +1,13 @@
 import type { Database } from "@job-finder/database/database-connection";
 import { queueListingRead } from "@job-finder/database/listing-queries";
+import { saveWaitingLink } from "@job-finder/database/owner-listing-queries";
 import { insertDismissedJob } from "@job-finder/database/saved-job-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import type { TaskRow } from "@job-finder/database/task-queries";
-import { secondsAfter } from "@job-finder/utilities/moments";
+import { minutesAfter, secondsAfter } from "@job-finder/utilities/moments";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createReadListing } from "../read-listing-handler.ts";
+import { createReadOwnerListing } from "../read-owner-listing-handler.ts";
 import { createSiteGap } from "../site-gap.ts";
 import { runTick, type TaskHandlers } from "../tick.ts";
 import {
@@ -74,6 +76,48 @@ describe("createSiteGap", () => {
     expect(gap.isHeld("not an address", NOW)).toBe(false);
     expect(gap.isHeld("mailto:jobs@example.test", NOW)).toBe(false);
     expect(gap.isHeld(null, NOW)).toBe(false);
+  });
+});
+
+const PAUSE_MINUTES = 15;
+
+describe("a site that refused a page", () => {
+  function refusedGap(retryAfter?: Date) {
+    const gap = createSiteGap(() => NOW);
+    gap.recordAnswer(LINKEDIN_ADDRESS, {
+      kind: "refused",
+      reason: "The site answered 429.",
+      retryAfter,
+    });
+    return gap;
+  }
+
+  test.each([
+    ["for 15 minutes when it names no time", undefined, PAUSE_MINUTES],
+    ["for 15 minutes when it names less", minutesAfter(NOW, 1), PAUSE_MINUTES],
+    ["for as long as it asks", minutesAfter(NOW, 40), 40],
+    ["for an hour at most", minutesAfter(NOW, 600), 60],
+  ])("is paused %s", (_name, retryAfter, minutes) => {
+    const gap = refusedGap(retryAfter);
+    const end = minutesAfter(NOW, minutes);
+
+    expect(gap.isPaused(LINKEDIN_ADDRESS, secondsAfter(end, -1))).toBe(true);
+    expect(gap.isPaused(LINKEDIN_ADDRESS, end)).toBe(false);
+  });
+
+  test("is paused alone", () => {
+    const gap = refusedGap();
+
+    expect(gap.isPaused(BUILT_IN_ADDRESS, NOW)).toBe(false);
+    expect(gap.isPaused(null, NOW)).toBe(false);
+  });
+
+  test("is not paused by a page or a job that is gone", () => {
+    const gap = createSiteGap(() => NOW);
+    gap.recordAnswer(LINKEDIN_ADDRESS, { kind: "page", html: "" });
+    gap.recordAnswer(LINKEDIN_ADDRESS, { kind: "gone" });
+
+    expect(gap.isPaused(LINKEDIN_ADDRESS, NOW)).toBe(false);
   });
 });
 
@@ -196,5 +240,62 @@ describe("runTick with a site gap", () => {
     await tick(NOW);
 
     expect(await tick(NOW)).toBe("idle");
+  });
+});
+
+describe("runTick with a paused site", () => {
+  function refusingReads() {
+    const client = {
+      fetchListing: vi.fn(() =>
+        Promise.resolve({
+          kind: "refused" as const,
+          reason: "The site answered 429.",
+          retryAfter: undefined,
+        }),
+      ),
+    };
+    let clock = NOW;
+    const siteGap = createSiteGap(() => clock);
+    const dependencies = { ...dependenciesFor(client), siteGap };
+    const handlers = {
+      read_owner_listing: createReadOwnerListing(dependencies),
+      read_listing: createReadListing(dependencies),
+    };
+    return {
+      client,
+      tick: (now: Date) => {
+        clock = now;
+        return runTick(database, now, handlers, {}, siteGap);
+      },
+    };
+  }
+
+  test("leaves the other jobs of the site their tries until the pause is over", async () => {
+    addWaitingPosting(database, LINKEDIN_ADDRESS);
+    addWaitingPosting(database, LINKEDIN_ADDRESS);
+    const { client, tick } = refusingReads();
+    const end = minutesAfter(NOW, PAUSE_MINUTES);
+
+    await tick(NOW);
+
+    expect(await tick(secondsAfter(end, -1))).toBe("idle");
+    expect(client.fetchListing).toHaveBeenCalledTimes(1);
+    expect(await tick(end)).toBe("done");
+    expect(client.fetchListing).toHaveBeenCalledTimes(2);
+  });
+
+  test("still reads a link the owner gave, once the gap is over", async () => {
+    addWaitingPosting(database, LINKEDIN_ADDRESS);
+    const { client, tick } = refusingReads();
+    await tick(NOW);
+    const linked = addWaitingPosting(database, BUILT_IN_ADDRESS);
+    database
+      .prepare("DELETE FROM task WHERE id = (SELECT max(id) FROM task)")
+      .run();
+    saveWaitingLink(database, linked, LINKEDIN_ADDRESS, NOW);
+
+    expect(await tick(secondsAfter(NOW, GAP_SECONDS - 1))).toBe("idle");
+    expect(await tick(secondsAfter(NOW, GAP_SECONDS))).toBe("done");
+    expect(client.fetchListing).toHaveBeenCalledTimes(2);
   });
 });

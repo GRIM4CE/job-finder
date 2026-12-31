@@ -62,6 +62,7 @@ export function createReadPostedTime({
     }
     siteGap?.recordAsked(address);
     const fetched = await client.fetchListing(address, now);
+    siteGap?.recordAnswer(address, fetched);
     if (fetched.kind === "page") {
       const postedAt = readListing(address, fetched.html, now)?.postedAt;
       if (postedAt !== undefined) {
