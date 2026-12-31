@@ -170,3 +170,26 @@ describe("postingLinesOf", () => {
     ).toEqual(["Keep the team’s kit – tidy."]);
   });
 });
+
+describe("findQuote on text written to slow it down", () => {
+  const MANY = 60_000;
+  const LONGEST_MILLISECONDS = 1000;
+
+  test("answers fast on a long run of marks", () => {
+    const start = performance.now();
+
+    expect(findQuote("x", `a${",".repeat(MANY)}b`)).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(LONGEST_MILLISECONDS);
+  });
+
+  test("answers fast on a long run of spaces in a quote over two lines", () => {
+    const start = performance.now();
+    const spaces = " ".repeat(MANY);
+
+    expect(findQuote(`one\ntwo${spaces}three`, "one two three")).toEqual({
+      ownText: `one two${spaces}three`,
+      lineIndexes: [0],
+    });
+    expect(performance.now() - start).toBeLessThan(LONGEST_MILLISECONDS);
+  });
+});

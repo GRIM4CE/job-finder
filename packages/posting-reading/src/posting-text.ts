@@ -6,9 +6,8 @@ const SINGLE_QUOTES = /[‘’‚‛′]/g;
 const DOUBLE_QUOTES = /[“”„‟″]/g;
 const DASHES = /[–—]/g;
 const SPACE = /\s/;
-const QUOTE_START = /^[ .,;:\-•*"']+/;
-const QUOTE_END = /[ .,;:\-•*"']+$/;
-const BREAK_IN_QUOTE = /\s*\n\s*/g;
+const QUOTE_EDGES = new Set(" .,;:-•*\"'");
+const SPACES = /\s+/g;
 const SHORTEST_QUOTE = 2;
 const LINE_START = /^\s*(?:[-•*]\s*)?/;
 const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:e\.g|i\.e)\.)\s+(?=[A-Z"“(])/;
@@ -33,7 +32,7 @@ function straightened(text: string): string {
 
 // Straight quotes, hyphens and single spaces, in the case as written.
 export function spacedText(text: string): string {
-  return straightened(text).replaceAll(/\s+/g, " ");
+  return straightened(text).replaceAll(SPACES, " ");
 }
 
 type PlacedText = {
@@ -95,6 +94,11 @@ function spanOf(original: string, sought: string): Span | undefined {
     : { start: starts[at], end: ends[at + sought.length - 1] };
 }
 
+// Each run of spaces with a line break in it, as one space.
+function onOneLine(text: string): string {
+  return text.replaceAll(SPACES, (run) => (run.includes("\n") ? " " : run));
+}
+
 // For a quote that no single line holds: line breaks count as spaces, and its
 // place is the line where it starts.
 function foundAcrossLines(
@@ -107,14 +111,24 @@ function foundAcrossLines(
     return undefined;
   }
   return {
-    ownText: whole.slice(span.start, span.end).replaceAll(BREAK_IN_QUOTE, " "),
+    ownText: onOneLine(whole.slice(span.start, span.end)),
     lineIndexes: [whole.slice(0, span.start).split("\n").length - 1],
   };
 }
 
-// The words of a quote that are looked for.
+// The words of a quote that are looked for, without the marks around them. A
+// pattern for the end takes far too long on a long run of marks.
 function soughtText(quote: string): string {
-  return comparedText(quote).replace(QUOTE_START, "").replace(QUOTE_END, "");
+  const text = comparedText(quote);
+  let start = 0;
+  let end = text.length;
+  while (start < end && QUOTE_EDGES.has(text[start])) {
+    start += 1;
+  }
+  while (end > start && QUOTE_EDGES.has(text[end - 1])) {
+    end -= 1;
+  }
+  return text.slice(start, end);
 }
 
 export function findQuote(
