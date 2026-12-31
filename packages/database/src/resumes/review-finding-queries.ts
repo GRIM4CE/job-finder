@@ -1,10 +1,9 @@
-// A built resume's review: its state on the resume and one row for each comment
-// (record 0150).
+// A built resume's review: its state on the resume and one row for each comment.
 import { type Database, runInTransaction } from "../database-connection.ts";
 import { queueTask } from "../mail/task-queries.ts";
 
 // The payload is JSON: {"resumeId": <id>}, with "ignoreBudget": true when the
-// owner asked (record 0082).
+// owner asked.
 export const REVIEW_RESUME_TASK_KIND = "review_resume";
 
 export type ReviewState = "waiting" | "done" | "over_budget" | "failed";

@@ -11,7 +11,7 @@ export type AnthropicSettings = {
   readonly dailyCapDollars: number;
 };
 
-// Used when MODEL_DAILY_CAP_DOLLARS is not set (record 0081).
+// Used when MODEL_DAILY_CAP_DOLLARS is not set.
 export const DEFAULT_DAILY_CAP_DOLLARS = 5;
 
 const WHOLE_NUMBER = /^\d+$/;

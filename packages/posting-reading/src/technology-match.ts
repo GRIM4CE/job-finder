@@ -152,7 +152,7 @@ function hasPair(
   );
 }
 
-// Only full counts as covered (record 0138).
+// Only full counts as covered.
 export function matchTechnology(
   owned: readonly string[],
   asked: string,

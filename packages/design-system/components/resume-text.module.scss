@@ -30,7 +30,7 @@ $plex-sans: "Resume Plex Sans", system-ui, sans-serif;
   line-height: $line-height;
 }
 
-// The PDF's page (record 0163). The sizes and line steps here, in points, copy
+// The PDF's page. The sizes and line steps here, in points, copy
 // packages/resume-pdf/src/layout-measures.ts, and change with it.
 $page-width: 468;
 $body-size: 9.5;

@@ -17,7 +17,7 @@ type SkillPanelProps = {
   readonly onClose: () => void;
 };
 
-// The bullets and reasons are drawn as text only (record 0004).
+// The bullets and reasons are drawn as text only.
 function BulletList({
   label,
   bullets,
@@ -42,7 +42,7 @@ function BulletList({
   );
 }
 
-// Lines, titles and companies are untrusted (record 0004): text only.
+// Lines, titles and companies are untrusted: text only.
 function PostingLines({ lines }: { readonly lines: readonly PanelLine[] }) {
   return (
     <PanelPart label="How jobs put it">

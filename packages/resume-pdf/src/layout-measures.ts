@@ -1,4 +1,4 @@
-// The measurements of the old renderer, in points (record 0144). A baseline is
+// The measurements of the old renderer, in points. A baseline is
 // measured down from the top of the page.
 
 export const PAGE = {
@@ -29,7 +29,7 @@ export type TextStyle = {
   readonly color: string;
 };
 
-// The grays of the real resume, for the PDF only (record 0145).
+// The grays of the real resume, for the PDF only.
 const DARK = "#1A1A1A";
 const MIDDLE = "#4D4D4D";
 const BODY = "#262626";

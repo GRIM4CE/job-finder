@@ -1,5 +1,4 @@
-// What the newest built resume of each saved job does not prove, for Growth
-// (record 0137), and the skills the owner cleared from it (record 0167).
+// What the newest built resume of each saved job does not prove, for Growth, and the skills the owner cleared from it.
 import type { Database } from "../database-connection.ts";
 import type { AskRow } from "../jobs/deep-read-queries.ts";
 import { postingTextOf } from "../jobs/posting-text.ts";

@@ -360,7 +360,7 @@ function drawBody(drawing: Drawing, section: SheetSection): SectionLayout {
 }
 
 // The heading asks for the room to its first line alone, as the old renderer
-// does, so it can stay at the foot of a page (record 0144).
+// does, so it can stay at the foot of a page.
 function drawSection(drawing: Drawing, section: SheetSection): SectionLayout {
   const toFirstLine =
     section.kind === "entries" ? GAPS.headingToEntry : GAPS.headingToLine;
@@ -371,7 +371,7 @@ function drawSection(drawing: Drawing, section: SheetSection): SectionLayout {
   return drawBody(drawing, section);
 }
 
-// Returns how it set the text, as it drew it (record 0163).
+// Returns how it set the text, as it drew it.
 function drawSheet(drawing: Drawing, sheet: ResumeSheet): ResumeLayout {
   const header = drawHeader(drawing, sheet);
   let gap = 0;

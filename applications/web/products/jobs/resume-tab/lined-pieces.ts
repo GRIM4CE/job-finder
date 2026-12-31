@@ -1,4 +1,4 @@
-// The pieces of each line the PDF broke a text into (record 0163). No database.
+// The pieces of each line the PDF broke a text into. No database.
 import type { Piece } from "./named-skills.ts";
 
 const WORD = /\S+/g;

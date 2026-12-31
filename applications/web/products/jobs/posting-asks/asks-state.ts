@@ -58,7 +58,7 @@ export const LABEL_ROWS: readonly (readonly [AskLabel, string])[] = [
   ["preferred", "Preferred"],
 ];
 
-// The shade of a label's strength dot (record 0140).
+// The shade of a label's strength dot.
 export const STRENGTH_OF_LABEL: Readonly<
   Record<AskLabel, StrengthDotProps["strength"]>
 > = {

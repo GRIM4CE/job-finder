@@ -87,7 +87,7 @@ function failedState(isBudgetIgnored: boolean): RebuildLinkState {
 }
 
 // The first that holds. A build that failed or was skipped shows only on a page
-// that was open while it ran (record 0140).
+// that was open while it ran.
 export function rebuildLinkStateOf(
   { id, state }: NewestBuild,
   { ranRowId, ignoringRowId, lastPress }: RebuildMemory,

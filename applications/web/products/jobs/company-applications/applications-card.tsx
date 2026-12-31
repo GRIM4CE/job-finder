@@ -42,7 +42,7 @@ function ApplicationEntry({
   );
 }
 
-// No application, no card. Titles come from emails: text only (record 0004).
+// No application, no card. Titles come from emails: text only.
 export function CompanyApplicationsCard({
   applications,
 }: {

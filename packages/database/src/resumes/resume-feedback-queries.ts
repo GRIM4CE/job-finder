@@ -1,5 +1,5 @@
 // What App quality lists about the built resumes: the review's comments and the
-// owner's notes (records 0150, 0152).
+// owner's notes.
 import type { Database } from "../database-connection.ts";
 import { DISMISSED_STATUS } from "../jobs/saved-job-statuses.ts";
 import type { NoteSubject } from "./owner-note-queries.ts";
@@ -60,7 +60,7 @@ export type FeedbackRow = FeedbackLine &
   };
 
 // Those of each job's newest built resume, once its review is done, but for a
-// dismissed job's, and every archived one (record 0152). None on a summary.
+// dismissed job's, and every archived one. None on a summary.
 function commentsOf(database: Database): FeedbackRow[] {
   return database
     .prepare(
@@ -87,7 +87,7 @@ function commentsOf(database: Database): FeedbackRow[] {
     .all(DISMISSED_STATUS) as FeedbackRow[];
 }
 
-// Every note counts: of any build, and of a dismissed job too (record 0152).
+// Every note counts: of any build, and of a dismissed job too.
 function ownerNotesOf(database: Database): FeedbackRow[] {
   return database
     .prepare(

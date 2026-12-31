@@ -1,5 +1,5 @@
 // Whether a build today would be made from something else than the shown resume
-// was, and so whether Rebuild shows (records 0148, 0149). No database.
+// was, and so whether Rebuild shows. No database.
 import type { ResumeRow } from "@job-finder/database/resume-queries";
 import type { SavedJobStatus } from "@job-finder/database/saved-job-queries";
 import { isAppliedTo } from "@job-finder/database/saved-job-statuses";

@@ -171,7 +171,7 @@ function descriptionLines(userText: string): string[] {
     .filter((line) => line.trim() !== "");
 }
 
-// What a save read answers besides (record 0136).
+// What a save read answers besides.
 const SAVE_READ_FACTS = {
   framework_lead: "react",
   job_group: "senior_frontend",

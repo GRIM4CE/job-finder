@@ -31,7 +31,7 @@ type Noted = { readonly notes: ResumeNotes | undefined };
 type Missed = { readonly misses: SheetMisses | undefined };
 
 // The boxes under a line, outside its button, so that a press on one opens no
-// card. Their words are a model's or the owner's: text only (record 0004).
+// card. Their words are a model's or the owner's: text only.
 function Misses({ misses = [] }: { readonly misses?: readonly Miss[] }) {
   return misses.map(({ key, label, detail, words, noteId }) => (
     <MissNote
@@ -365,7 +365,7 @@ function SheetParts({
 
 // The bordered sheet: the words as they were built, the phone number, and the
 // notes and misses while notes are on. With the PDF's layout it is, on a
-// laptop, the PDF's page (record 0163).
+// laptop, the PDF's page.
 export function ResumePaper({
   content,
   phone,

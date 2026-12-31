@@ -4,7 +4,7 @@ import { sumMonthSpend } from "@job-finder/database/model-call-queries";
 const MICRODOLLARS_PER_DOLLAR = 1_000_000;
 
 // A day that is not used carries forward, and the allowance starts again on the
-// 1st (record 0081).
+// 1st.
 export function allowanceSoFar(now: Date, dailyCapDollars: number): number {
   return dailyCapDollars * MICRODOLLARS_PER_DOLLAR * now.getUTCDate();
 }

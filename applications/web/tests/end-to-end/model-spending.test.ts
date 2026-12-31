@@ -33,7 +33,7 @@ const OVER_BUDGET_CALLS = 2;
 const ACCENT_FILL = "rgb(70, 177, 201)";
 const DIVIDER_TRACK = "rgb(230, 220, 206)";
 
-// The daily cap times the UTC day of the month (record 0082).
+// The daily cap times the UTC day of the month.
 function allowanceMicrodollars(): number {
   return (
     TEST_DAILY_CAP_DOLLARS * MICRODOLLARS_PER_DOLLAR * new Date().getUTCDate()

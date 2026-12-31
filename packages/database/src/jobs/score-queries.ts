@@ -19,7 +19,7 @@ import {
 import { findLatestProfileVersion } from "../profile/profile-version-queries.ts";
 
 // The payload is JSON: {"postingId": <id>}, with "ignoreBudget": true when the
-// call may run past the monthly allowance (record 0082). It is defined here
+// call may run past the monthly allowance. It is defined here
 // because the web app queues it and may not import the worker.
 export const SCORE_POSTING_TASK_KIND = "score_posting";
 
@@ -278,8 +278,7 @@ function hasScoreInUse(database: Database, postingId: number): boolean {
   );
 }
 
-// The owner asked for this score, so the call runs past the monthly allowance
-// (record 0082).
+// The owner asked for this score, so the call runs past the monthly allowance.
 export function queueScoreOnRequest(
   database: Database,
   postingId: number,
@@ -319,7 +318,7 @@ export function isPostingTooOld(
 }
 
 // The owner asked for a replaced job to be scored again, so neither its age nor
-// an earlier task stops it (record 0133).
+// an earlier task stops it.
 function queueScoreOfOwnerText(
   database: Database,
   postingId: number,
@@ -339,7 +338,7 @@ function queueScoreOfOwnerText(
   return true;
 }
 
-// The read's task calls this however the read ended (record 0131). A read that
+// The read's task calls this however the read ended. A read that
 // ends before any profile exists is queued when the first profile is saved.
 export function queueScoreAfterRead(
   database: Database,

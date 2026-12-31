@@ -49,7 +49,7 @@ type PendingScore = {
 };
 
 // A dismissed posting is not scored, and neither is a filtered one unless it is
-// saved: the owner can ask for that score (record 0092).
+// saved: the owner can ask for that score.
 function isLeftOut(database: Database, postingId: number): boolean {
   return (
     isPostingDismissed(database, postingId) ||
@@ -85,7 +85,7 @@ function scorablePostingOf(database: Database, postingId: number) {
 
 // With no profile version it throws, so the task is tried again and then fails.
 // Over budget the task ends done with no score, which the New card reads as
-// skipped (record 0082).
+// skipped.
 function pendingScoreOf(
   database: Database,
   now: Date,
@@ -115,7 +115,7 @@ function pendingScoreOf(
 }
 
 // The posting's text, its read and the profile are untrusted input to the
-// prompt (record 0004). An error from the call is thrown, so the tick tries
+// prompt. An error from the call is thrown, so the tick tries
 // again. The call is made outside any transaction.
 export function createScorePosting({
   createClaudeClient,

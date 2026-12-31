@@ -12,8 +12,7 @@ import { postingBlockOf, type ReadablePosting } from "./read-posting.ts";
 export const PROFILE_FILTER_MODEL = "claude-haiku-5-5";
 const MAX_TOKENS = 32_000;
 
-// Tried on real postings as it is: change it only with a new trial (record
-// 0180).
+// Tried on real postings as it is: change it only with a new trial.
 const SYSTEM_PROMPT = `You sort one job posting under filters. FILTERS holds kinds of job and industries that a person picked, each with a number and a name. Read each name in its usual meaning.
 
 - For a kind, go by the duties before the title. A job belongs to it only when that is a main part of the work, not a small part or a plus.
@@ -38,7 +37,7 @@ function isAnswer(value: unknown): value is Answer {
 }
 
 // A filter's number is its place in the list, from 1. Its name and the
-// posting's text are untrusted input (record 0004).
+// posting's text are untrusted input.
 function userTextOf(
   filters: readonly ProfileFilter[],
   posting: ReadablePosting,

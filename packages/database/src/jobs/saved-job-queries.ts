@@ -243,8 +243,7 @@ function followStatusChange(database: Database, event: StatusEventRow): void {
   queueSortingOnDismissal(database, event);
 }
 
-// A job can move from any status to any other, closing and reopening included
-// (record 0060). Undefined means the change was refused and nothing was
+// A job can move from any status to any other, closing and reopening included. Undefined means the change was refused and nothing was
 // written.
 export function changeSavedJobStatus(
   database: Database,

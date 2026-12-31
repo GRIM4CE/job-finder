@@ -69,7 +69,7 @@ function cutToLimit(text: string): string {
     : cut;
 }
 
-// The HTML is only read: nothing in it runs (record 0004).
+// The HTML is only read: nothing in it runs.
 export function listingPageText(html: string): string {
   const document = parse(html);
   const title = titleOf(document);

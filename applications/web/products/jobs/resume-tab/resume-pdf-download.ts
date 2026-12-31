@@ -1,4 +1,4 @@
-// The download of the PDF of the resume a job's Resume tab shows (record 0146).
+// The download of the PDF of the resume a job's Resume tab shows.
 import {
   type Database,
   getSharedDatabase,

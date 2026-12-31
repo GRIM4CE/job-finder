@@ -170,7 +170,7 @@
   color: var(--color-bad);
 }
 
-// The warning text color (record 0023), under the control that failed.
+// The warning text color, under the control that failed.
 .error {
   color: var(--color-bad);
   font-size: 0.875rem;
@@ -196,7 +196,7 @@
   @include status-type(var(--color-bad));
 }
 
-// Running text on the warning band or card (record 0023), at the size of
+// Running text on the warning band or card, at the size of
 // small-body. The screen draws the background.
 .warning {
   @include running-type(0.875rem, 1.45);
@@ -204,7 +204,7 @@
 }
 
 // A side note that must not read as the description under it. Its gray, under
-// 4.5:1 on white, has two uses: a card's application notes, here (record 0100),
+// 4.5:1 on white, has two uses: a card's application notes, here,
 // and the words in an empty note box (0161). Use it for nothing else.
 .faintNote {
   @include running-type(0.75rem, 1.35);

@@ -1,5 +1,5 @@
-// Which bullet a resume that is too long gives up next (record 0147), and which
-// ones a resume with room may be given (record 0158). No database and no model.
+// Which bullet a resume that is too long gives up next, and which
+// ones a resume with room may be given. No database and no model.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import {
   byMerit,
@@ -52,7 +52,7 @@ export function nextCutOf(input: PickInput): string | undefined {
 }
 
 // Whether a bullet off the page has one it is paired with on the page, so that
-// a resume with room may not be given it (record 0159).
+// a resume with room may not be given it.
 export function isPairOnPage(input: PickInput, bulletId: string): boolean {
   const { page, offPage } = pageLinesOf(input);
   return offPage.some(

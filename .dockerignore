@@ -1,0 +1,21 @@
+# Kept out of the image build context: installed packages, build output,
+# scratch space, settings and secrets, Git history and databases.
+**/node_modules
+**/.next
+**/tmp
+**/test-data
+**/playwright-report
+**/test-results
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+.claude
+CLAUDE.local.md
+data
+**/*.sqlite
+**/*.sqlite-wal
+**/*.sqlite-shm
+**/*.sqlite-changed
+**/*.db

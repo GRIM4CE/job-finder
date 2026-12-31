@@ -1,5 +1,4 @@
-// The misses of a built resume that show under a line of its sheet (record
-// 0151). No database.
+// The misses of a built resume that show under a line of its sheet. No database.
 import type { OwnerNoteRow } from "@job-finder/database/owner-note-queries";
 import type { ReviewFindingRow } from "@job-finder/database/review-finding-queries";
 import { reviewKindName } from "@job-finder/resume-building/review-kinds";

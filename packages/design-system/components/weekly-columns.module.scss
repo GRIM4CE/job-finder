@@ -158,7 +158,7 @@
 }
 
 // A column has no outline or border, and the chosen one is the control color
-// at full strength, whatever its color was (records 0102 and 0023).
+// at full strength, whatever its color was.
 .column {
   flex: none;
   width: min(70%, 48px);

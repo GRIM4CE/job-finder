@@ -61,7 +61,7 @@ function newKnockouts(
   return saveRead.knockouts.filter((knockout) => !wasHeld(knockout));
 }
 
-// What the save read found that the read before it had not (record 0136). It
+// What the save read found that the read before it had not. It
 // counts by line, not by name. An earlier read with no check counts by its own
 // knockouts alone.
 export function compareReads({

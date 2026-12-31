@@ -53,7 +53,7 @@ function endingWith(signal: AbortSignal): Within {
   return (work) => Promise.race([work, ended]);
 }
 
-// The host is looked up just before each request (record 0133).
+// The host is looked up just before each request.
 async function assertAllowed(
   url: URL,
   resolveHost: ResolveHost,

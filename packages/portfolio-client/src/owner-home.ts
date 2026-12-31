@@ -27,7 +27,7 @@ function countryNameOf(countryCode: string): string | undefined {
   }
 }
 
-// Where the owner lives, by the resume bank alone (record 0132).
+// Where the owner lives, by the resume bank alone.
 export function ownerHomeOf(bank: ResumeBank | undefined): OwnerHome {
   return {
     city: trimmedText(bank?.location.city),

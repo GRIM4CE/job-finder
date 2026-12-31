@@ -123,8 +123,7 @@ async function storeNewMessages(
 }
 
 // A refused token, or one that cannot be decrypted because the key changed,
-// marks the account reauth_needed and succeeds: retrying cannot help (record
-// 0004). Any other error is thrown, so the task retries.
+// marks the account reauth_needed and succeeds: retrying cannot help. Any other error is thrown, so the task retries.
 export function createPollMail({ client, tokenKey }: PollMailDependencies) {
   return async function pollMail(database: Database, now: Date): Promise<void> {
     const found = findMailAccount(database);

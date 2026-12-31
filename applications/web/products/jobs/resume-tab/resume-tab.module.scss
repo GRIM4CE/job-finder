@@ -466,7 +466,7 @@ $sheet-width: 816px;
   }
 }
 
-// On a laptop, a sheet with the PDF's layout is the PDF's page (record 0163):
+// On a laptop, a sheet with the PDF's layout is the PDF's page:
 // the distances between its parts in its points, as near as boxes allow.
 @function points($count) {
   @return calc(var(--resume-point) * #{$count});

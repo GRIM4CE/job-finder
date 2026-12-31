@@ -1,6 +1,6 @@
 import type { Database } from "../database-connection.ts";
 
-// The one read of a resume's bytes (record 0146). Undefined with no PDF.
+// The one read of a resume's bytes. Undefined with no PDF.
 export function findResumePdf(
   database: Database,
   resumeId: number,

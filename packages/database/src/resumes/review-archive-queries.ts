@@ -1,5 +1,5 @@
 // The lines of App quality's resume reviews that the owner archived, one batch
-// for each "Archive all" (record 0152).
+// for each "Archive all".
 import { type Database, runInTransaction } from "../database-connection.ts";
 import {
   type FeedbackEntry,

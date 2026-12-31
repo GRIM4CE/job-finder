@@ -52,7 +52,7 @@ function factsOf(answer: unknown): SaveReadFacts {
 }
 
 // The first read with a stronger model, which also says how the job is to be
-// presented (record 0136). Throws UnusableAnswerError as readPosting does.
+// presented. Throws UnusableAnswerError as readPosting does.
 export async function readSavedPosting(
   client: ClaudeClient,
   posting: ReadablePosting,

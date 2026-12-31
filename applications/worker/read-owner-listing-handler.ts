@@ -176,7 +176,7 @@ function storeLinkedPage(
   });
 }
 
-// The page is untrusted input and only read as data (record 0004). Every await
+// The page is untrusted input and only read as data. Every await
 // comes before a transaction, which is synchronous.
 export function createReadOwnerListing(
   dependencies: ReadOwnerListingDependencies,

@@ -1,5 +1,4 @@
-// The task that sorts the counted jobs under the profile's filters (record
-// 0180). Apart from the queries, so that what queues it can import it.
+// The task that sorts the counted jobs under the profile's filters. Apart from the queries, so that what queues it can import it.
 import type { Database } from "../database-connection.ts";
 import { hasOpenTask, queueOneTask } from "../mail/task-queries.ts";
 

@@ -1,0 +1,21 @@
+name: Set up tools
+description: Installs Node and pnpm from mise.toml, the packages and, if asked, the browser.
+
+inputs:
+  browser:
+    description: Install the Chromium browser for the end-to-end tests.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # Installs the Node and pnpm versions pinned in mise.toml.
+    - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5
+    - run: pnpm install --frozen-lockfile --config.virtualStoreType=project
+      shell: bash
+    # No --with-deps: the runner image already has Chromium's libraries, and the
+    # apt mirror that step used once stalled a run for nine minutes.
+    - if: inputs.browser == 'true'
+      run: pnpm --filter @job-finder/web exec playwright install --only-shell chromium
+      shell: bash

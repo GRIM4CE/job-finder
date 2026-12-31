@@ -1,5 +1,5 @@
 // The pieces of a line of the resume, each word that names a skill with its
-// tone (record 0140). No database.
+// tone. No database.
 import type { BuiltResumeAsk } from "@job-finder/database/resume-queries";
 import type { HighlightTone } from "@job-finder/design-system/highlight";
 import { namingPlacesIn } from "@job-finder/posting-reading/ask-label";

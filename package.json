@@ -10,7 +10,7 @@
     "dev": "pnpm --filter @job-finder/web run dev",
     "dev:seeded": "pnpm seed && DATABASE_PATH=\"$PWD/tmp/seeded/job-finder.sqlite\" GMAIL_CLIENT=fake GMAIL_FAKE_MESSAGES_PATH=\"$PWD/tmp/seeded/fake-messages\" PORTFOLIO_CLIENT=fake PORTFOLIO_FAKE_FILE_PATH=\"$PWD/packages/portfolio-client/fixtures/republished-resume.json\" pnpm dev",
     "build": "pnpm --filter @job-finder/web run build",
-    "test": "vitest run --dir linting && pnpm --recursive --if-present run test",
+    "test": "vitest run --dir scripts && vitest run --dir linting && pnpm --recursive --if-present run test",
     "test:e2e": "pnpm --filter @job-finder/web run test:e2e",
     "lint": "eslint . && node linting/check-file-names.ts && node linting/check-styles.ts && node linting/check-code-maps.ts",
     "lint:fix": "eslint . --fix",
@@ -21,7 +21,12 @@
     "worker:once": "node applications/worker/worker.ts once",
     "reset:sign-in": "pnpm --filter @job-finder/web exec node --env-file-if-exists=../../.env ../worker/reset-sign-in.ts",
     "seed": "node --env-file-if-exists=.env applications/worker/seed/seed-command.ts",
-    "probe:location": "node --env-file-if-exists=.env packages/posting-filter/probe/run-location-probe.ts"
+    "probe:location": "node --env-file-if-exists=.env packages/posting-filter/probe/run-location-probe.ts",
+    "dev:start": "node scripts/worktree/development-server.ts start",
+    "dev:status": "node scripts/worktree/development-server.ts status",
+    "dev:logs": "node scripts/worktree/development-server.ts logs",
+    "dev:stop": "node scripts/worktree/development-server.ts stop",
+    "worktree:copy-data": "node scripts/worktree/main-checkout-data.ts"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",

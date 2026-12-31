@@ -2,11 +2,11 @@ import type { AskRow, Knockout, KnockoutKind } from "./deep-read-queries.ts";
 import { isReadOfTextInUseSql } from "./owner-text-rules.ts";
 
 // The payload is JSON: {"postingId": <id>}, with "ignoreBudget": true when the
-// call may run past the monthly allowance (record 0082). It is here because
+// call may run past the monthly allowance. It is here because
 // score-queries reads it and may not import deep-read-queries, a cycle.
 export const DEEP_READ_POSTING_TASK_KIND = "deep_read_posting";
 
-// The second read a save queues (record 0136), with the same payload.
+// The second read a save queues, with the same payload.
 export const READ_SAVED_POSTING_TASK_KIND = "read_saved_posting";
 
 // What knockout_check holds for a posting: the kinds the read lists no item
@@ -28,7 +28,7 @@ export type PostingReadFields = {
 };
 
 // The id of the read in use: the newest done save read, else the newest done
-// read, else the newest arrival row of any state (record 0136). A save read
+// read, else the newest arrival row of any state. A save read
 // that is not done is never it, nor a read of another text than the owner's.
 export function readInUseIdSql(postingIdExpression: string): string {
   return `(SELECT candidate.id FROM deep_read AS candidate

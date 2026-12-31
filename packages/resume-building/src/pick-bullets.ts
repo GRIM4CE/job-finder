@@ -1,5 +1,5 @@
 // Which bullets of the bank go on the page for a read of a posting, in what
-// order and worded how (record 0137). No database and no model.
+// order and worded how. No database and no model.
 import {
   type AskLabel,
   type AskRow,
@@ -254,7 +254,7 @@ function missedRows(
 }
 
 // Job dates prove the years an ask states, and education proves a degree, or
-// years where the posting accepts them (records 0142, 0166). Every other ask goes by its bullets.
+// years where the posting accepts them. Every other ask goes by its bullets.
 function isShownByBank(ask: AskRow, facts: OwnerFacts): boolean {
   if (ask.kind === "technology" || ask.is_other === 1) {
     return false;
@@ -345,7 +345,7 @@ function byStrength(
 }
 
 // The pick with its pairs settled, from the strongest bullet down: one goes when
-// a bullet it is paired with has stayed, unless it is never cut (record 0159).
+// a bullet it is paired with has stayed, unless it is never cut.
 function withoutPairs(
   layout: Layout,
   pickedIds: ReadonlySet<string>,

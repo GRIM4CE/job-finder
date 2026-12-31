@@ -1,5 +1,5 @@
 // Which spelling the posting uses of each technology a swap names, and the
-// change of a line to it (record 0138). It is the last step of a build.
+// change of a line to it. It is the last step of a build.
 import { type AskRow, quotesOf } from "@job-finder/database/deep-read-queries";
 import { spacedText } from "@job-finder/posting-reading/posting-text";
 import {

@@ -1,0 +1,21 @@
+# Worktrunk (https://worktrunk.dev): what a new worktree gets, and its address.
+
+[[pre-start]]
+files = "wt step copy-ignored --require-include"
+
+[[pre-start]]
+packages = "pnpm install"
+
+# Main's jobs, with Gmail made fake, so the worktree shows real data at once.
+[[pre-start]]
+data = "pnpm run --silent worktree:copy-data"
+
+# Stop the Pueue task first, so it is not left behind as a failed task.
+# Older worktrees have no dev:stop, hence --if-present.
+[[pre-remove]]
+dev-server = "pnpm run --silent --if-present dev:stop"
+
+# The address portless gives each checkout: main has no branch in front.
+# Portless also turns other characters into hyphens and shortens long names.
+[list]
+url = "http://{% if branch != 'main' %}{{ branch | sanitize | lower | replace('_', '-') }}.{% endif %}job-finder.localhost"

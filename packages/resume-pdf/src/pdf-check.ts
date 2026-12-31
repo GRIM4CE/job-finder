@@ -1,5 +1,5 @@
 // The Check step of a build: what was read back from a PDF, compared with the
-// sheet it was drawn from, as words and their order (record 0144).
+// sheet it was drawn from, as words and their order.
 import type {
   ResumeSheet,
   SheetSection,

@@ -29,13 +29,11 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".mjs"];
 const outsideServiceImports = [
   {
     name: "@anthropic-ai/sdk",
-    message:
-      "Tests never call Anthropic. Inject a fake in place of the SDK (record 0014).",
+    message: "Tests never call Anthropic. Inject a fake in place of the SDK.",
   },
   {
     name: "googleapis",
-    message:
-      "Tests never call Gmail. Use the fake from packages/gmail-client (records 0014, 0036).",
+    message: "Tests never call Gmail. Use the fake from packages/gmail-client.",
   },
 ];
 
@@ -50,7 +48,7 @@ const realGmailClientPatterns = [
       "**/real-gmail-client.js",
     ],
     message:
-      "Tests never call Gmail. Use the fake from packages/gmail-client; only that package's own tests may import the real client (records 0014, 0036).",
+      "Tests never call Gmail. Use the fake from packages/gmail-client; only that package's own tests may import the real client.",
   },
 ];
 
@@ -58,7 +56,7 @@ const nextImports = [
   {
     name: "next",
     message:
-      "A package does not import Next.js. Put Next.js code in applications/web (record 0036).",
+      "A package does not import Next.js. Put Next.js code in applications/web.",
   },
 ];
 
@@ -66,7 +64,7 @@ const reactImports = [
   {
     name: "react",
     message:
-      "Only packages/design-system imports React. Put screens in applications/web/products (record 0036).",
+      "Only packages/design-system imports React. Put screens in applications/web/products.",
   },
 ];
 
@@ -74,12 +72,12 @@ const nextPatterns = [
   {
     group: ["next/*"],
     message:
-      "A package does not import Next.js. Put Next.js code in applications/web (record 0036).",
+      "A package does not import Next.js. Put Next.js code in applications/web.",
   },
 ];
 
 const UTILITIES_MESSAGE =
-  "packages/utilities imports no other package of ours and no node: module (record 0088).";
+  "packages/utilities imports no other package of ours and no node: module.";
 
 const utilitiesPatterns = [
   { group: ["@job-finder/*"], message: UTILITIES_MESSAGE },
@@ -112,7 +110,7 @@ const productZones = listProducts().map((product) => ({
   from: `./${PRODUCTS_FOLDER}`,
   except: [`./${product}`],
   message:
-    "A product never imports another product. Move shared code to packages/, or compose the products in an app/ route (record 0036).",
+    "A product never imports another product. Move shared code to packages/, or compose the products in an app/ route.",
 }));
 
 const layoutZones = [
@@ -120,13 +118,13 @@ const layoutZones = [
     target: "./packages",
     from: "./applications",
     message:
-      "A package never imports from applications/. Move the code into a package (record 0036).",
+      "A package never imports from applications/. Move the code into a package.",
   },
   {
     target: "./applications/worker",
     from: "./applications/web",
     message:
-      "The worker never imports the web app. Move shared code to packages/ (record 0036).",
+      "The worker never imports the web app. Move shared code to packages/.",
   },
   {
     target: "./packages/utilities",

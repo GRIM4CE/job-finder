@@ -3,7 +3,7 @@ import styles from "./chip.module.scss";
 import { joinClassNames } from "./class-names.ts";
 
 // muted: a quiet label beside a name, such as "This device". The rest are tags
-// by kind: a technology, a skill, "Can lead" (record 0129), and, of record
+// by kind: a technology, a skill, "Can lead", and, of record
 // 0135, a condition that is met, a warning and a technology the bank lacks.
 export type ChipVariant =
   | "muted"

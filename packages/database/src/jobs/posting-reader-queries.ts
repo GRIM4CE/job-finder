@@ -2,7 +2,7 @@ import type { Database } from "../database-connection.ts";
 
 export const POSTING_READERS = ["haiku", "sonnet"] as const;
 
-// Which model reads postings as they arrive (record 0139).
+// Which model reads postings as they arrive.
 export type PostingReader = (typeof POSTING_READERS)[number];
 
 export type PostingReaderChoice = {

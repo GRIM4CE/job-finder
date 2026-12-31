@@ -12,7 +12,7 @@ import { keyOf, type RankedSkill } from "./growth-ranking.ts";
 export const GROWTH_PATH = "/profile/growth";
 export const NO_RESUMES_TEXT = "No resumes built yet.";
 export const NOTHING_MISSING_TEXT = "Nothing is missing on your resumes.";
-// A skill more jobs than this ask for shows counts, not dots (record 0168).
+// A skill more jobs than this ask for shows counts, not dots.
 const MOST_JOBS_SHOWN_AS_DOTS = 10;
 // A skill this many jobs or more ask for is a large tile.
 const LEAST_JOBS_FOR_A_LARGE_TILE = 2;

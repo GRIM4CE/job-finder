@@ -6,7 +6,7 @@ import styles from "./posting-card.module.scss";
 type Tag = {
   readonly name: string;
   readonly variant: ChipVariant;
-  // Read out after the name, and not shown (record 0135).
+  // Read out after the name, and not shown.
   readonly unseenText?: string;
 };
 

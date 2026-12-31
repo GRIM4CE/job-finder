@@ -100,7 +100,7 @@ function recordFailedTry(
 }
 
 // Over the monthly allowance the listing is missing with no call and no cost
-// row (record 0082).
+// row.
 function recordPage(
   database: Database,
   task: PostingTask,
@@ -272,7 +272,7 @@ async function readAndRecordWithClaude(
   });
 }
 
-// The page is untrusted input and only read as data (record 0004). A refusal is
+// The page is untrusted input and only read as data. A refusal is
 // not an error: the listing stays waiting for a later task. Every await comes
 // before a transaction, which is synchronous.
 export function createReadListing({
@@ -325,8 +325,7 @@ export function addressOfRead(
 }
 
 // A listing still waiting becomes missing, so the posting shows in Unverified
-// with Retry instead of in no view. Running it twice changes nothing (record
-// 0009).
+// with Retry instead of in no view. Running it twice changes nothing.
 export function failReadListing(
   database: Database,
   _now: Date,

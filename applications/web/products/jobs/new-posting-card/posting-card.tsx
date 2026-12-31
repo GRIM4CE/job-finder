@@ -36,7 +36,7 @@ type PostingCardProps = {
   readonly sort: JobsSort;
 };
 
-// No notice on Save or Dismiss (record 0072): the card leaves, and is back when
+// No notice on Save or Dismiss: the card leaves, and is back when
 // the action ends if nothing changed.
 export function PostingCard({
   posting,

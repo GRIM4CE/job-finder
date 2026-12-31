@@ -131,7 +131,7 @@ function salaryOf(page: HtmlParent, description: string | undefined) {
 
 // A sign-in wall or an error page has no top card title. The page gives no
 // closing date, so one that loads with its top card counts as open. It is only
-// read as data: nothing in it runs (record 0004).
+// read as data: nothing in it runs.
 export function readLinkedinListing(
   html: string,
   now: Date = new Date(),

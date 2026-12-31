@@ -16,7 +16,7 @@ type SuggestSkillNamesDependencies = {
   readonly dailyCapDollars: number;
 };
 
-// The weekly grouping of the asks named "other" (record 0139). Over the budget
+// The weekly grouping of the asks named "other". Over the budget
 // the week is skipped. An error from the call, or an answer that cannot be
 // used, is thrown, so the tick tries again and keeps it on the task.
 export function createSuggestSkillNames({

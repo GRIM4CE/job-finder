@@ -1,5 +1,5 @@
 // A model's comments on a built resume, as a careful reader of it and its
-// posting would give them (record 0150). No database.
+// posting would give them. No database.
 import {
   askClaude,
   UnusableAnswerError,
@@ -120,7 +120,7 @@ function partOf(name: string, lines: readonly string[]): string {
   return lines.length === 0 ? "" : [name, ...lines].join("\n");
 }
 
-// The posting's words are untrusted input (record 0004).
+// The posting's words are untrusted input.
 function userTextOf({
   description,
   summary,

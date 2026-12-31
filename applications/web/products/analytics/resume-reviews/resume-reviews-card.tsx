@@ -17,7 +17,7 @@ import {
 import styles from "./resume-reviews.module.scss";
 
 // A comment is model output, a note the owner's text and a keyword the
-// posting's (record 0004): text only, never markup.
+// posting's: text only, never markup.
 function Entry({ words, countText, seenAgainText, lines }: ShownEntry) {
   return (
     <li className={styles.entry}>

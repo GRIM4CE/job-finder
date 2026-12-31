@@ -83,7 +83,7 @@ function Changes({ changes }: Pick<BulletNotes, "changes">) {
 }
 
 // What the app says of a bullet. The words are the bank's, a model's and the
-// posting's: text only, never markup (record 0004).
+// posting's: text only, never markup.
 function BulletCard({ reason, asks, pickedOver, changes }: BulletNotes) {
   return (
     <>
@@ -122,7 +122,7 @@ type LineCardProps = Pick<ResumeNotes, "resumeId" | "lines"> & {
 };
 
 // The card of one line: the box that writes a note on it, then what the app
-// says of it, where it says anything (records 0151, 0160).
+// says of it, where it says anything.
 function LineCard({
   lineKey,
   resumeId,

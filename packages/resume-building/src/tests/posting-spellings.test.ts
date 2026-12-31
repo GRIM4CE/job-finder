@@ -1,5 +1,5 @@
 // The posting's spelling on the resume: which one it uses, and what a swap
-// changes in the lines, the summary and the skills (record 0138).
+// changes in the lines, the summary and the skills.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import {
   swappedSpellingsOf,

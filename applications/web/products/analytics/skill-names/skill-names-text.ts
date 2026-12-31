@@ -1,4 +1,4 @@
-// What the skill names part says, and what Copy copies (record 0139).
+// What the skill names part says, and what Copy copies.
 import type { SuggestedSkillName } from "@job-finder/database/suggested-skill-name-queries";
 import { shownNameOf } from "@job-finder/posting-reading/ask-name";
 import { postingLinesOf } from "@job-finder/posting-reading/posting-text";

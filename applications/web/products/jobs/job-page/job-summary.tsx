@@ -46,7 +46,7 @@ function SectionItems({ items }: { readonly items: readonly string[] }) {
   );
 }
 
-// The items are model output from untrusted posting text (record 0004): text
+// The items are model output from untrusted posting text: text
 // only, never markup.
 function ScoreSections({ sections }: { readonly sections: SummarySections }) {
   return (

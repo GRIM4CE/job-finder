@@ -6,7 +6,7 @@ import { READ_SAVED_POSTING_TASK_KIND } from "./posting-read-columns.ts";
 import { insertSavedJob, type SavedJobRow } from "./saved-job-queries.ts";
 
 // The job, with a resume being built or else the task that reads its posting
-// again (record 0136), and the sorting under the profile's filters, all or
+// again, and the sorting under the profile's filters, all or
 // nothing. Undefined, with nothing queued, for one already saved or dismissed.
 export function savePosting(
   database: Database,

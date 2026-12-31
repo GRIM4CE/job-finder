@@ -54,7 +54,7 @@ flowchart LR
   oauth -. "back" .-> settings
 ```
 
-Two checks guard every request (record 0003):
+Two checks guard every request:
 
 1. [`proxy.ts`](../proxy.ts) lets through only the owner's Tailscale login. Anyone else gets the blocked page. It also extends the session cookie on each page visit.
 2. Each signed-in screen calls `requireSignedInSession()` from [`request/signed-in-session.ts`](../request/signed-in-session.ts). With no session it sends the browser to `/setup` while no passkey exists, and to `/signin` after.

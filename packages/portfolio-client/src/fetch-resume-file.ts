@@ -17,7 +17,7 @@ const UNREACHABLE: ResumeFileFetch = {
 };
 
 // no-store: no copy the client keeps may answer, and Node asks the host's
-// cache for a fresh one (records 0128 and 0130).
+// cache for a fresh one.
 async function fetchFromHost(address: string): Promise<ResumeFileFetch> {
   try {
     const response = await get(address, {

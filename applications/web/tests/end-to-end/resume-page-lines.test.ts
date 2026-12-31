@@ -1,4 +1,4 @@
-// The laptop sheet that is the PDF's page (record 0163).
+// The laptop sheet that is the PDF's page.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { findOrAddBankBullets } from "@job-finder/database/bullet-grade-queries";
 import { findBankVersion } from "@job-finder/database/bank-version-queries";

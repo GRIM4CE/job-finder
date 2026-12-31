@@ -7,7 +7,7 @@ import type {
 import { trimmedText } from "@job-finder/utilities/text-checks";
 
 // Jev answers these questions, and location-rule.ts decides from the
-// probabilities alone (record 0080). The model is pinned, not the jev-latest
+// probabilities alone. The model is pinned, not the jev-latest
 // alias, so an answer never changes under the rule.
 export const LOCATION_MODEL = "jev-1.16.0";
 
@@ -71,7 +71,7 @@ export type LocationRequest = {
   readonly questions: Readonly<Record<string, JevQuestion>>;
 };
 
-// The listing's text is untrusted (record 0004): it goes to Jev only as state.
+// The listing's text is untrusted: it goes to Jev only as state.
 export function locationRequestOf(
   home: OwnerHome,
   listing: LocationListing,

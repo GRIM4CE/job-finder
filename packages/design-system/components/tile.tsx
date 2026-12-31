@@ -17,7 +17,7 @@ export type TileBoxes = {
   readonly phone: TileBox;
 };
 
-// How well a thing is rated (record 0179).
+// How well a thing is rated.
 export type TileTone = "strong" | "partial" | "weak" | "unrated";
 
 export type TileRating = {

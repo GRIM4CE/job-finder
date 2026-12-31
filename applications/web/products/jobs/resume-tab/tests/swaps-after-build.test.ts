@@ -1,5 +1,5 @@
 // A resume is built, and the owner then adds or removes a swap: what it says
-// stays, and only its highlights follow (record 0138).
+// stays, and only its highlights follow.
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import type { BuiltResume } from "@job-finder/database/resume-queries";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";

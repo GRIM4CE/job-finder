@@ -1,0 +1,4 @@
+# Ignored files a new worktree needs. Worktrunk and the Claude desktop app copy
+# them from the main checkout.
+.env
+CLAUDE.local.md

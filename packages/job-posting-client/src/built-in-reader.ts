@@ -123,7 +123,7 @@ function postedAtIn(
   );
 }
 
-// The page is only read as data: nothing in it runs (record 0004).
+// The page is only read as data: nothing in it runs.
 export function readBuiltInListing(
   html: string,
   now: Date,

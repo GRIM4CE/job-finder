@@ -21,7 +21,7 @@ export type ResumeReview = {
   readonly ownerNotes: readonly OwnerNoteRow[];
 };
 
-// The notes are model output from untrusted posting text (record 0004): text
+// The notes are model output from untrusted posting text: text
 // only, never markup.
 function Comments({
   comments,
@@ -77,7 +77,7 @@ function Review({
 }
 
 // Under the Gaps card: the box that writes a note, what a model says of the
-// built resume and the owner's notes on it (records 0150, 0151, 0160).
+// built resume and the owner's notes on it.
 export function ReviewCard({
   resumeId,
   state,

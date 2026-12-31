@@ -12,7 +12,7 @@ const TONES: Readonly<Record<Instruction["kind"], HighlightTone>> = {
   suspicious: "warning",
 };
 
-// The lines are a stranger's text (record 0004): shown as characters, never as
+// The lines are a stranger's text: shown as characters, never as
 // markup or a link.
 export function PostingInstructions({
   instructions,

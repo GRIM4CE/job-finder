@@ -95,8 +95,7 @@ export function resumeTabStateOf(
 }
 
 // The number on a built resume's sheet: the one it was sent with, else the one
-// its PDF drew, so that the two agree, else the one saved now (records 0146,
-// 0149).
+// its PDF drew, so that the two agree, else the one saved now.
 export function sheetPhoneOf(
   built: Pick<ResumeRow, "page_count" | "phone">,
   savedPhone: string | undefined,

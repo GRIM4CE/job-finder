@@ -1,5 +1,5 @@
 // A model's review of a built resume, a task of its own that never changes the
-// build (record 0150).
+// build.
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";
 import type { Database } from "@job-finder/database/database-connection";
 import { postingTextOf } from "@job-finder/database/posting-text";

@@ -22,7 +22,7 @@ type StatusPick = {
   readonly status: SavedJobStatus | undefined;
 };
 
-// A move is dated the moment it is picked (record 0072).
+// A move is dated the moment it is picked.
 function moveJob(formData: FormData): StatusPick {
   const savedJobId = readRecordId(formData.get("savedJobId"));
   const postingId = readRecordId(formData.get("postingId"));

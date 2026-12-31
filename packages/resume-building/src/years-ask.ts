@@ -1,5 +1,5 @@
 // The years of experience that the quotes of an ask state, and whether the
-// owner's years reach them (record 0142).
+// owner's years reach them.
 
 // Their places are their values, less one.
 const NUMBER_WORDS = [

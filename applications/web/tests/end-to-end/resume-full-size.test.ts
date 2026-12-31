@@ -1,4 +1,4 @@
-// The resume alone at the size it prints (record 0163).
+// The resume alone at the size it prints.
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { ResumeContent } from "@job-finder/database/resume-queries";
 import { test, withDatabaseWhile } from "./database-state.ts";

@@ -1,5 +1,4 @@
-// The PDF against the old renderer's, line for line, on two invented sheets
-// (record 0144).
+// The PDF against the old renderer's, line for line, on two invented sheets.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";

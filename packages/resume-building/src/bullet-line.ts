@@ -112,7 +112,7 @@ export function provenAsksOf({ matches }: BulletLine): AskRow[] {
   return matches.filter(({ match }) => match === "full").map(({ ask }) => ask);
 }
 
-// A pair holds whichever of the two bullets names the other (record 0159).
+// A pair holds whichever of the two bullets names the other.
 export function isPaired(first: ResumeBullet, second: ResumeBullet): boolean {
   const names = (one: ResumeBullet, other: ResumeBullet) =>
     one.notWith?.includes(other.id) === true;

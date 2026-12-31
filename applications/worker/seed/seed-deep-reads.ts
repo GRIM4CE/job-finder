@@ -233,7 +233,7 @@ const SAVE_READS_BY_COMPANY = new Map([
 ]);
 
 // Puts the seeded postings that passed the filter through the handler, as the
-// worker would have (record 0106). The handler leaves out the dismissed one and
+// worker would have. The handler leaves out the dismissed one and
 // those whose listing was never read, and marks the two-line one as too short.
 export async function seedDeepReads(
   database: Database,

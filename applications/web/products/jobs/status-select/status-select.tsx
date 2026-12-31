@@ -24,7 +24,7 @@ type StatusSelectProps = {
   readonly children?: ReactNode;
 };
 
-// One flat list with no group headings (record 0073).
+// One flat list with no group headings.
 const STATUSES: readonly SavedJobStatus[] = [
   ...IN_PROGRESS_STATUSES,
   ...END_STATUSES,

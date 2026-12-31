@@ -1,5 +1,5 @@
 // The grades a build needs before it picks: the model is asked for those that
-// are missing, and they are saved at once (record 0137).
+// are missing, and they are saved at once.
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";

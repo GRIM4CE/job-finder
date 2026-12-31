@@ -1,6 +1,6 @@
 import type { Database } from "../database-connection.ts";
 
-// How the PDF set a resume's text (record 0163). A number is the share of its
+// How the PDF set a resume's text. A number is the share of its
 // full size a one-line part was drawn at, and is left out at full size.
 export type EntryLayout = {
   readonly role?: number;

@@ -1,4 +1,4 @@
-// The owner's notes on a built resume, one row for each (record 0151). A note
+// The owner's notes on a built resume, one row for each. A note
 // is added and removed, and never changed.
 import type { Database } from "../database-connection.ts";
 import { storedLineOf } from "./stored-resume-content.ts";

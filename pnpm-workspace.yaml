@@ -4,5 +4,5 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
   lefthook: true
-# One shared copy of installed packages for every worktree (record 0021).
+# One shared copy of installed packages for every worktree.
 virtualStoreType: global

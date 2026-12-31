@@ -1,4 +1,4 @@
-// Guards PICKING_RULES_VERSION (record 0148): one fixed, invented input is built
+// Guards PICKING_RULES_VERSION: one fixed, invented input is built
 // as a build does it, and what it gives is compared with what is stored here.
 import { createHash } from "node:crypto";
 import type {

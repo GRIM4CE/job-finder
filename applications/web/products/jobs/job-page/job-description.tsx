@@ -8,7 +8,7 @@ import styles from "./job-page.module.scss";
 
 const NO_DESCRIPTION_TEXT = "The listing gave no description.";
 
-// The stored description is untrusted text (record 0004): every block is
+// The stored description is untrusted text: every block is
 // rendered as text, never as markup.
 function Block({ block }: { readonly block: DescriptionBlock }) {
   if (block.kind === "heading") {
