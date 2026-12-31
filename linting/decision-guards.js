@@ -183,6 +183,22 @@ export const decisionGuards = [
     ),
   },
   {
+    // no-restricted-imports misses `import()`. The rule's options replace the
+    // base list, so the re-export entries are repeated. \u002F is a slash.
+    files: utilitiesFiles,
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...reexportRestrictions,
+        {
+          selector:
+            "ImportExpression[source.value=/^(node:|@job-finder\\u002F)/]",
+          message: UTILITIES_MESSAGE,
+        },
+      ],
+    },
+  },
+  {
     files: [
       "packages/design-system/**/tests/**/*.test.ts",
       "packages/design-system/**/tests/**/*.test.tsx",

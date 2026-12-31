@@ -1,5 +1,6 @@
 import { Card } from "@job-finder/design-system/card";
 import { Link } from "@job-finder/design-system/link";
+import { ScrollingRow } from "@job-finder/design-system/scrolling-row-links";
 import type { ReactNode } from "react";
 import { NavigationDivider } from "../navigation-divider";
 import { RouteLink } from "../route-link";
@@ -51,7 +52,7 @@ function PartList({ label, parts }: PartLinksProps) {
 // The phone's row, which scrolls sideways on its own.
 function PartRow({ label, parts }: PartLinksProps) {
   return (
-    <nav aria-label={label} className={styles.row}>
+    <ScrollingRow label={label} className={styles.row}>
       {parts.map((part) => (
         <Link
           key={part.id}
@@ -64,7 +65,7 @@ function PartRow({ label, parts }: PartLinksProps) {
           {part.name} {part.count}
         </Link>
       ))}
-    </nav>
+    </ScrollingRow>
   );
 }
 

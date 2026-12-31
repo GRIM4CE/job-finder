@@ -51,6 +51,33 @@ test("pressing Save on the first card ends on Search with two cards, Search 2 an
   );
 });
 
+test("with the focus from the Tab key, Dismiss has one ring 3px wide on its edge, and Save, the next stop, has a white line inside its fill and a clear outline", async ({
+  page,
+}) => {
+  const card = cards(page).first();
+  const dismiss = card.getByRole("button", { name: "Dismiss", exact: true });
+  const save = card.getByRole("button", { name: "Save", exact: true });
+  // The link before Dismiss in the card's foot.
+  await card.getByRole("link", { name: "Posting link" }).focus();
+
+  await page.keyboard.press("Tab");
+
+  await expect(dismiss).toBeFocused();
+  await expect(dismiss).toHaveCSS("outline-style", "solid");
+  await expect(dismiss).toHaveCSS("outline-width", "3px");
+  await expect(dismiss).toHaveCSS("outline-offset", "-1px");
+
+  await page.keyboard.press("Tab");
+
+  await expect(save).toBeFocused();
+  await expect(save).toHaveCSS(
+    "box-shadow",
+    "rgb(32, 38, 43) 0px 0px 0px 2px inset, rgb(255, 255, 255) 0px 0px 0px 4px inset",
+  );
+  await expect(save).toHaveCSS("outline-style", "solid");
+  await expect(save).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+});
+
 test.describe("the save action", () => {
   for (const [name, origin, status] of OUTSIDE_REQUESTS) {
     test(`saves nothing for a request with ${name} @smoke`, async ({

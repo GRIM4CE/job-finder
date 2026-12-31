@@ -8,7 +8,12 @@ import {
 } from "./card-tags-screen.ts";
 import { test, withDatabase } from "./database-state.ts";
 import { addDeepRead } from "./deep-reads.ts";
-import { asksCard, seedFullJob } from "./job-page-screen.ts";
+import {
+  askTag,
+  asksCard,
+  linesShown,
+  seedFullJob,
+} from "./job-page-screen.ts";
 import { cardOf } from "./score-screen.ts";
 import {
   expectNoSidewaysScroll,
@@ -85,14 +90,6 @@ function seedWarnedJob(
   });
   addRead(id, asks);
   return id;
-}
-
-function askTag(page: Page, name: string): Locator {
-  return asksCard(page).getByRole("button", { name, exact: true });
-}
-
-function linesShown(page: Page): Locator {
-  return asksCard(page).locator("[popover]").getByRole("paragraph");
 }
 
 async function expectLook(

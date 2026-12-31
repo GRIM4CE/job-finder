@@ -62,13 +62,17 @@ function webServerEntry(serverNumber: number) {
   const start = hasNamedAddresses
     ? startNamedServer(serverNumber)
     : START_STANDALONE_SERVER;
-  const steps =
-    serverNumber === 0 ? [...PREPARE_STANDALONE_SERVER, ...start] : start;
+  const prepare = serverNumber === 0 ? PREPARE_STANDALONE_SERVER : [];
+  const createDataFolder = `mkdir -p "${TEST_DATA_FOLDER}"`;
+  const steps = [...prepare, createDataFolder, ...start];
+  const log = path.join(TEST_DATA_FOLDER, `server-${String(serverNumber)}.log`);
   const port: Record<string, string> = hasNamedAddresses
     ? {}
     : { PORT: String(SERVER_PORT + serverNumber) };
   return {
-    command: steps.join(" && "),
+    // The tests cause errors on purpose, so what a server prints goes to its
+    // log, out of the results. The redirect binds to the last step only.
+    command: `${steps.join(" && ")} >"${log}" 2>&1`,
     url: serverUrl(serverNumber),
     reuseExistingServer: false,
     timeout: STARTUP_TIMEOUT_MILLISECONDS,

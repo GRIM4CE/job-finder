@@ -1,3 +1,5 @@
+@use "../styles/focus-ring" as *;
+
 %badge {
   display: inline-flex;
   align-items: center;
@@ -16,9 +18,18 @@
   }
 }
 
+// The words' padding moves their baseline too. This empty first item gives the
+// badge the baseline an even padding gives, so nothing lined up by it moves.
+%level-baseline::before {
+  margin-block: -0.0625rem 0.0625rem;
+  content: "\200b";
+}
+
 %filled {
   @extend %badge;
-  padding: 0.125rem 0.5rem;
+  @extend %level-baseline;
+  // More above than below, which puts the words in the middle.
+  padding: 0.1875rem 0.5rem 0.0625rem;
   border: 0;
   border-radius: 9px;
   color: var(--color-card);
@@ -30,16 +41,28 @@
 .good {
   @extend %filled;
   background: var(--color-good);
+
+  &:is(button):focus-visible {
+    @include inner-line(var(--color-good));
+  }
 }
 
 .middling {
   @extend %filled;
   background: var(--color-muted-text);
+
+  &:is(button):focus-visible {
+    @include inner-line(var(--color-muted-text));
+  }
 }
 
 .bad {
   @extend %filled;
   background: var(--color-bad);
+
+  &:is(button):focus-visible {
+    @include inner-line(var(--color-bad));
+  }
 }
 
 .waiting {
@@ -57,7 +80,8 @@
 // The filled badge's size, with a border taken out of its padding.
 .action {
   @extend %badge;
-  padding: calc(0.125rem - 1px) calc(0.5rem - 1px);
+  @extend %level-baseline;
+  padding: calc(0.1875rem - 1px) calc(0.5rem - 1px) calc(0.0625rem - 1px);
   border: 1px solid var(--color-control);
   border-radius: 9px;
   background: none;
@@ -65,6 +89,10 @@
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.4;
+
+  &:is(button):focus-visible {
+    @include edge-ring;
+  }
 }
 
 // A circle, or wider for a number of two digits. The screen places it.

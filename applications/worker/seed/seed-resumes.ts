@@ -24,11 +24,11 @@ import { createReviewResume } from "../review-resume-handler.ts";
 import type { TaskHandlers } from "../tick.ts";
 import { runDueTasks } from "./run-due-tasks.ts";
 import { seedLongLines } from "./seed-long-lines.ts";
+import { NO_GRADE_COMPANY } from "./seed-deep-reads.ts";
 import {
   EVERY_ASK_PROVEN_COMPANY,
-  NO_GRADE_COMPANY,
-} from "./seed-deep-reads.ts";
-import { seedReadPosting } from "./seed-read-posting.ts";
+  seedReadPosting,
+} from "./seed-read-posting.ts";
 import { seedReviewArchive } from "./seed-review-archive.ts";
 
 const DAILY_CAP_DOLLARS = 5;

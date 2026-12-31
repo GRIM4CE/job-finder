@@ -1,4 +1,5 @@
 import { Button, ChipLabel } from "@job-finder/design-system/button";
+import { wholeOnFocus } from "@job-finder/design-system/scrolling-row-links";
 import { filterNumberOf, type ShownFilter } from "./profile-filters";
 import styles from "./improve-resume.module.scss";
 
@@ -26,6 +27,7 @@ export function FilterRows({
         className={styles.filterRow}
         role="group"
         aria-label={label}
+        {...wholeOnFocus}
       >
         {own.map((filter) => (
           <Button

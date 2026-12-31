@@ -12,12 +12,15 @@ import { createFakeTypeSafeClient } from "@job-finder/typesafe-client/fake-types
 import { createDeepReadPosting } from "../deep-read-posting-handler.ts";
 import { createReadSavedPosting } from "../read-saved-posting-handler.ts";
 import { createSuggestSkillNames } from "../suggest-skill-names-handler.ts";
-import { PLATFORM_LINE } from "./seed-read-posting.ts";
+import {
+  EVERY_ASK_PROVEN_COMPANY,
+  PLATFORM_LINE,
+  spelledAsReactJs,
+} from "./seed-read-posting.ts";
 import { OLDEST_SAVED_COMPANIES } from "./seed-saved-jobs.ts";
 
 const DAILY_CAP_DOLLARS = 5;
-// The companies whose built resumes prove every ask and have no grade.
-export const EVERY_ASK_PROVEN_COMPANY = "Orchard Labs";
+// The company whose built resume has no grade.
 export const NO_GRADE_COMPANY = "Pennyroyal Software";
 // The companies whose postings show each state other than done. The last one
 // has neither a read nor a task.
@@ -208,6 +211,10 @@ const PROVEN_ASKS = new Set([
   "professional experience",
   "mentoring",
 ]);
+// Their quotes are the posting's own words.
+const PROVEN_READ_ASKS = fakeReading.asks
+  .filter((ask) => PROVEN_ASKS.has(ask.name))
+  .map((ask) => ({ ...ask, quotes: ask.quotes.map(spelledAsReactJs) }));
 
 function savingReadOf(asks: ReturnType<typeof fakePostingRead>["asks"]) {
   return createReadSavedPosting({
@@ -222,10 +229,7 @@ function savingReadOf(asks: ReturnType<typeof fakePostingRead>["asks"]) {
 
 const SAVE_READS_BY_COMPANY = new Map([
   ...SAVE_READ_COMPANIES.map((company) => [company, readOnSave] as const),
-  [
-    EVERY_ASK_PROVEN_COMPANY,
-    savingReadOf(fakeReading.asks.filter((ask) => PROVEN_ASKS.has(ask.name))),
-  ],
+  [EVERY_ASK_PROVEN_COMPANY, savingReadOf(PROVEN_READ_ASKS)],
   [
     NO_GRADE_COMPANY,
     savingReadOf(fakeReading.asks.filter((ask) => ask.label === "mentioned")),

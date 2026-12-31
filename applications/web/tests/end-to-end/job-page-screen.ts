@@ -151,6 +151,14 @@ export function asksCard(page: Page): Locator {
   return cardNamed(page, "What they ask for");
 }
 
+export function askTag(page: Page, name: string): Locator {
+  return asksCard(page).getByRole("button", { name, exact: true });
+}
+
+export function linesShown(page: Page): Locator {
+  return asksCard(page).locator("[popover]").getByRole("paragraph");
+}
+
 // One row of that card: the heading of its label and its tags.
 export function askRow(card: Locator, label: string): Locator {
   return card.locator("div").filter({

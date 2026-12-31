@@ -130,6 +130,36 @@ describe(
     });
 
     it.each([
+      [
+        "an @job-finder package",
+        "export const a = () => import('@job-finder/database/database-connection');",
+      ],
+      ["a node: module", "export const a = () => import('node:fs');"],
+    ])(
+      "refuses a dynamic import of %s in its files and its tests",
+      async (_name, source) => {
+        for (const file of [UTILITIES_FILE, UTILITIES_TEST]) {
+          expect(
+            await reports(source, file, "packages/utilities imports no other"),
+          ).toBe(true);
+        }
+      },
+    );
+
+    it("still refuses a re-export in its files and its tests", async () => {
+      const source =
+        "export { x } from '@job-finder/database/database-connection';";
+      for (const file of [UTILITIES_FILE, UTILITIES_TEST]) {
+        expect(await reports(source, file, "No re-exports")).toBe(true);
+      }
+    });
+
+    it("lets another package import a node: module dynamically", async () => {
+      const source = "export const a = () => import('node:fs');";
+      expect(await lintSource(source, PACKAGE_FILE)).toEqual([]);
+    });
+
+    it.each([
       [UTILITIES_FILE, "../../sign-in"],
       [UTILITIES_TEST, "../../../sign-in"],
     ])(

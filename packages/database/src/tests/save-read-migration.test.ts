@@ -5,11 +5,11 @@ import {
   openDatabase,
 } from "../database-connection.ts";
 import {
-  applyMigrations,
-  MIGRATIONS_FOLDER,
-  readMigrationFiles,
-} from "../migration-runner.ts";
-import { addCalledPosting } from "./model-call-state.ts";
+  addCalledPosting,
+  insertCall,
+  migrateBefore,
+  migrateFully,
+} from "./model-call-state.ts";
 
 const SAVE_READ_MIGRATION = "0030-add-save-read.sql";
 const AT = "2026-12-10T09:30:00.000Z";
@@ -24,25 +24,11 @@ afterEach(() => {
   database.close();
 });
 
-function migrateTo(isSaveReadIncluded: boolean): void {
-  const files = readMigrationFiles(MIGRATIONS_FOLDER).filter(
-    (file) => isSaveReadIncluded || file.fileName < SAVE_READ_MIGRATION,
-  );
-  applyMigrations(database, files);
-}
-
 function rowsOf(table: string) {
   return database
     .prepare(`SELECT * FROM ${table} ORDER BY id`)
     .all()
     .map((row) => ({ ...row }));
-}
-
-function insertCall(feature: string): void {
-  database.exec(
-    `INSERT INTO model_call (feature, provider, model, cost_microdollars, posting_id, created_at)
-     VALUES ('${feature}', 'anthropic', 'a-model', 42, 1, '${AT}')`,
-  );
 }
 
 function insertRead(state: string, kind: string): void {
@@ -82,7 +68,7 @@ function seedOldRows(): void {
     "location_check",
     "scoring",
   ]) {
-    insertCall(feature);
+    insertCall(database, feature);
   }
 }
 
@@ -96,11 +82,11 @@ const NO_FACTS = {
 
 describe("the save read migration", () => {
   test("keeps every read, ask, check and call with its id, and marks the reads and checks arrival", () => {
-    migrateTo(false);
+    migrateBefore(database, SAVE_READ_MIGRATION);
     seedOldRows();
     const [reads, asks, checks, calls] = TABLES.map(rowsOf);
 
-    migrateTo(true);
+    migrateFully(database);
 
     expect(rowsOf("deep_read")).toEqual(
       reads.map((read) => ({ ...read, ...NO_FACTS })),
@@ -111,13 +97,13 @@ describe("the save read migration", () => {
     );
     expect(rowsOf("model_call")).toEqual(calls);
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
-    insertCall("deep_read_on_save");
+    insertCall(database, "deep_read_on_save");
     expect(rowsOf("model_call").at(-1)).toMatchObject({ id: 7 });
-    expect(() => insertCall("salary_check")).toThrow(/CHECK/);
+    expect(() => insertCall(database, "salary_check")).toThrow(/CHECK/);
   });
 
   test("lets one posting hold a done read and a check of each kind for one text, and no second of a kind", () => {
-    migrateTo(true);
+    migrateFully(database);
     addCalledPosting(database);
     for (const kind of ["arrival", "save"]) {
       insertRead("done", kind);
