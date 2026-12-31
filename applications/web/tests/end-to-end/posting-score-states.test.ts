@@ -13,7 +13,12 @@ import {
   test,
   withDatabase,
 } from "./database-state.ts";
-import { scoreTaskPayloads, seedReadJob } from "./read-job-state.ts";
+import {
+  scoreTaskPayloads,
+  scoringCallCacheTokens,
+  seedReadJob,
+  seedScoreTask,
+} from "./read-job-state.ts";
 import { badgeOf, cardOf, GREEN, scoreButton, tagsOf } from "./score-screen.ts";
 import {
   cards,
@@ -108,6 +113,30 @@ test.describe("the worker scores a posting", () => {
     await expect(
       summaryCard(page).getByRole("heading", { level: 2 }),
     ).toHaveText(["The job", "Pay and benefits"]);
+  });
+
+  test("with two jobs waiting for a score it scores both, each through the prompt cache, and Search shows both scores @smoke", async ({
+    page,
+  }) => {
+    seedProfileVersion();
+    for (const [key, title] of [
+      ["first-waiting", "First Waiting"],
+      ["second-waiting", "Second Waiting"],
+    ]) {
+      const { id } = seedReadJob({ key, title, isScored: false });
+      seedScoreTask(id, "queued");
+    }
+    await startSignedIn(page);
+
+    await runWorkerUntilIdle();
+
+    expect(scoringCallCacheTokens()).toEqual([
+      { cache_write_tokens: 0, cache_read_tokens: 2500 },
+      { cache_write_tokens: 0, cache_read_tokens: 2500 },
+    ]);
+    await page.goto("/");
+    await expect(badgeOf(cardOf(page, "First Waiting"))).toHaveText("88");
+    await expect(badgeOf(cardOf(page, "Second Waiting"))).toHaveText("88");
   });
 
   test("Score queues a task that ignores the budget, the card shows Waiting, and after the worker runs it shows the badge @smoke", async ({

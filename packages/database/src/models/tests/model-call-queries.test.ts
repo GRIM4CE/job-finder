@@ -4,6 +4,7 @@ import { insertPosting } from "../../jobs/posting-queries.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import {
   countMonthCalls,
+  findLatestCacheUse,
   type ModelCallFeature,
   type NewModelCall,
   recordModelCall,
@@ -61,6 +62,8 @@ describe("recordModelCall", () => {
       model: "claude-haiku-5-5",
       input_tokens: 2000,
       output_tokens: 500,
+      cache_write_tokens: null,
+      cache_read_tokens: null,
       cost_microdollars: 450,
       posting_id: postingId,
       created_at: NOW.toISOString(),
@@ -77,6 +80,18 @@ describe("recordModelCall", () => {
       input_tokens: null,
       output_tokens: null,
       posting_id: null,
+    });
+  });
+
+  test("stores the tokens written to the prompt cache and read from it", () => {
+    const row = recordModelCall(
+      database,
+      call({ cacheWriteTokens: 3000, cacheReadTokens: 0 }),
+    );
+
+    expect(row).toMatchObject({
+      cache_write_tokens: 3000,
+      cache_read_tokens: 0,
     });
   });
 
@@ -191,4 +206,41 @@ describe("countMonthCalls", () => {
     expect(countMonthCalls(database, NOW, "scoring")).toBe(1);
     expect(countMonthCalls(database, NOW, "location_check")).toBe(0);
   });
+});
+
+describe("findLatestCacheUse", () => {
+  const EARLIER = "2026-12-11T11:58:00.000Z";
+
+  function scoring(overrides: Partial<NewModelCall>): void {
+    recordModelCall(database, call({ feature: "scoring", ...overrides }));
+  }
+
+  test("is undefined with no call of the feature", () => {
+    recordModelCall(database, call({ cacheReadTokens: 2500 }));
+
+    expect(findLatestCacheUse(database, "scoring")).toBeUndefined();
+  });
+
+  test.each([
+    ["wrote to the cache", { cacheWriteTokens: 3000, cacheReadTokens: 0 }],
+    ["read from it", { cacheWriteTokens: 0, cacheReadTokens: 2500 }],
+  ])("gives the time of the newest call that %s", (_name, counts) => {
+    scoring({ ...counts, createdAt: NOW.toISOString() });
+    scoring({ createdAt: EARLIER });
+
+    expect(findLatestCacheUse(database, "scoring")).toBe(NOW.toISOString());
+  });
+
+  test.each([
+    ["no counts", {}],
+    ["counts of 0", { cacheWriteTokens: 0, cacheReadTokens: 0 }],
+  ])(
+    "is undefined when the newest call has %s, though an older one used the cache",
+    (_name, counts) => {
+      scoring({ cacheReadTokens: 2500, createdAt: EARLIER });
+      scoring({ ...counts, createdAt: NOW.toISOString() });
+
+      expect(findLatestCacheUse(database, "scoring")).toBeUndefined();
+    },
+  );
 });

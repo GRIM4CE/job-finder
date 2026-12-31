@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const DEEP_READ_MIGRATION = "0027-create-deep-read.sql";
@@ -49,7 +50,7 @@ describe("the deep read migration", () => {
     migrateFully(database);
 
     expect(before).toHaveLength(4);
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     insertCall(database, "deep_read");
     expect(callsOf(database).at(-1)).toMatchObject({
       id: 5,

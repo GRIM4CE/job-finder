@@ -9,6 +9,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const SAVE_READ_MIGRATION = "0030-add-save-read.sql";
@@ -95,7 +96,7 @@ describe("the save read migration", () => {
     expect(rowsOf("knockout_check")).toEqual(
       checks.map((check) => ({ ...check, kind: "arrival" })),
     );
-    expect(rowsOf("model_call")).toEqual(calls);
+    expect(rowsOf("model_call")).toEqual(withNoCacheCounts(calls));
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     insertCall(database, "deep_read_on_save");
     expect(rowsOf("model_call").at(-1)).toMatchObject({ id: 7 });

@@ -6,12 +6,18 @@ import type { AnthropicSettings } from "./anthropic-settings.ts";
 
 export type ClaudeEffort = "low" | "medium" | "high" | "xhigh" | "max";
 
+type ClaudeTextBlock = {
+  readonly type: "text";
+  readonly text: string;
+  readonly cache_control?: { readonly type: "ephemeral" };
+};
+
 // Thinking is left unset, which is the model's default.
 export type ClaudeMessageParams = {
   readonly model: string;
   readonly max_tokens: number;
   readonly system: string;
-  readonly messages: { role: "user"; content: string }[];
+  readonly messages: { role: "user"; content: string | ClaudeTextBlock[] }[];
   readonly output_config: {
     readonly effort: ClaudeEffort;
     readonly format: {
@@ -31,6 +37,8 @@ export type ClaudeMessage = {
   readonly usage: {
     readonly input_tokens: number;
     readonly output_tokens: number;
+    readonly cache_creation_input_tokens?: number | null;
+    readonly cache_read_input_tokens?: number | null;
   };
 };
 

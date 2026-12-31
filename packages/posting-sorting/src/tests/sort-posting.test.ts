@@ -1,5 +1,6 @@
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import type { Database } from "@job-finder/database/database-connection";
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import { profileTextOf } from "@job-finder/posting-scoring/profile-text";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -33,7 +34,8 @@ async function sentFor(input: SortInput) {
   const { client, create } = answeringClient(database, SORT);
   await sortPosting(client, input);
   const [params, details] = create.mock.calls[0] ?? [];
-  return { params, details, userText: params?.messages[0]?.content };
+  const content = params?.messages[0]?.content ?? "";
+  return { params, details, userText: joinedText(content) };
 }
 
 describe("sortPosting", () => {
@@ -108,7 +110,7 @@ Description: Build the lesson editor.
       }),
     );
 
-    expect(userText?.match(/<\/?(person|posting)>/g)).toEqual([
+    expect(userText.match(/<\/?(person|posting)>/g)).toEqual([
       "<person>",
       "</person>",
       "<posting>",

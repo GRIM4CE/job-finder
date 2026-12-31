@@ -36,6 +36,7 @@ import type { ListingDetails } from "@job-finder/job-posting-client/listing-deta
 import { hasOpenPostingTask } from "@job-finder/database/task-queries";
 import { type PostingTask, readPostingTask } from "./posting-task.ts";
 import { postingDetailsOf } from "./posting-text.ts";
+import { isScoreCacheUsed } from "./score-cache.ts";
 import { scoringReadOf } from "./scoring-read.ts";
 
 type ScorePostingDependencies = {
@@ -151,6 +152,7 @@ export function createScorePosting({
         ...scored,
         home: ownerHomeOf(scored.bank),
         read: scoringReadOf(database, task.postingId, now),
+        isCached: isScoreCacheUsed(database, now),
       },
     );
     save(database, {

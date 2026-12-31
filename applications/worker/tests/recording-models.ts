@@ -1,5 +1,6 @@
 import type { ClaudeClient } from "@job-finder/anthropic-client/claude-client";
 import { createFakeClaudeClient } from "@job-finder/anthropic-client/fake-claude-client";
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { FILTER_POSTING_TASK_KIND } from "@job-finder/database/listing-queries";
 import type { ModelCallFeature } from "@job-finder/database/model-call-queries";
 import {
@@ -69,7 +70,9 @@ function claudeClientOf(recorded: Recorded) {
             recorded.scoringRequests.push(JSON.stringify(params));
           }
           if (options.feature === "bullet_grading") {
-            recorded.gradingRequests.push(params.messages[0].content);
+            recorded.gradingRequests.push(
+              joinedText(params.messages[0].content),
+            );
           }
           recorded.duringCall[options.feature]?.();
           return recorded.failing.has(options.feature)

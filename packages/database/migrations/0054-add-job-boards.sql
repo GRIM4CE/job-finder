@@ -3,7 +3,8 @@
 -- board_job holds each job a board listed that passed the title rules, which is
 -- what keeps a job from being sorted twice.
 --
--- model_call gains the feature board_sorting, and is rebuilt as 0052 did.
+-- model_call gains the feature board_sorting, and is rebuilt as 0052 did, with
+-- the cache counts that 0053 added.
 
 ALTER TABLE posting ADD COLUMN board TEXT
   CHECK (board IN ('himalayas', 'hacker_news', 'company_board'));
@@ -41,12 +42,14 @@ CREATE TABLE model_call (
   output_tokens INTEGER,
   cost_microdollars INTEGER NOT NULL,
   posting_id INTEGER REFERENCES posting (id),
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  cache_write_tokens INTEGER,
+  cache_read_tokens INTEGER
 );
 
 INSERT INTO model_call
-  (id, feature, provider, model, input_tokens, output_tokens, cost_microdollars, posting_id, created_at)
-SELECT id, feature, provider, model, input_tokens, output_tokens, cost_microdollars, posting_id, created_at
+  (id, feature, provider, model, input_tokens, output_tokens, cost_microdollars, posting_id, created_at, cache_write_tokens, cache_read_tokens)
+SELECT id, feature, provider, model, input_tokens, output_tokens, cost_microdollars, posting_id, created_at, cache_write_tokens, cache_read_tokens
   FROM model_call_old;
 
 DROP TABLE model_call_old;

@@ -4,7 +4,11 @@ import {
   IN_MEMORY_DATABASE,
   openDatabase,
 } from "../database-connection.ts";
-import { migrateBefore, migrateFully } from "./model-call-state.ts";
+import {
+  migrateBefore,
+  migrateFully,
+  withNoCacheCounts,
+} from "./model-call-state.ts";
 
 const AGENCY_CHECK_MIGRATION = "0022-create-agency-check.sql";
 const AT = "2026-12-10T09:30:00.000Z";
@@ -59,7 +63,7 @@ describe("the agency check migration", () => {
 
     expect(
       database.prepare("SELECT * FROM model_call ORDER BY id").all(),
-    ).toEqual(before);
+    ).toEqual(withNoCacheCounts(before));
     expect(before).toHaveLength(CALLS.length);
   });
 

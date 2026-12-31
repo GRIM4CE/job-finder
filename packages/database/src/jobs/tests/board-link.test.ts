@@ -8,6 +8,7 @@ import { saveOwnerListing, saveWaitingLink } from "../owner-listing-queries.ts";
 import { insertPosting, listFeedPostings } from "../posting-queries.ts";
 import { insertSavedJob, listSavedJobs } from "../saved-job-queries.ts";
 import { boardPosting, JOB_LINK, NOW } from "./board-job-state.ts";
+import { addReadListing } from "./saved-job-state.ts";
 
 const OWN_LINK = "https://jobs.example.com/from-the-owner";
 
@@ -68,6 +69,7 @@ describe("the board whose link a job shows", () => {
       firstSeenAt: NOW.toISOString(),
       lastSeenAt: NOW.toISOString(),
     });
+    addReadListing(database, alert.id);
 
     expect(findJobDetails(database, alert.id)?.link_board).toBeNull();
   });

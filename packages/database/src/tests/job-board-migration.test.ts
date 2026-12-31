@@ -13,7 +13,7 @@ import {
   migrateFully,
 } from "./model-call-state.ts";
 
-const JOB_BOARD_MIGRATION = "0053-add-job-boards.sql";
+const JOB_BOARD_MIGRATION = "0054-add-job-boards.sql";
 
 // Every feature the table took before, one row each.
 const OLD_FEATURES = [
@@ -41,6 +41,9 @@ beforeEach(() => {
   for (const feature of OLD_FEATURES) {
     insertCall(database, feature);
   }
+  database.exec(
+    "UPDATE model_call SET cache_write_tokens = id, cache_read_tokens = id * 2",
+  );
 });
 
 afterEach(() => {
@@ -61,7 +64,7 @@ describe("the job board migration", () => {
     ).toThrow(/CHECK/);
   });
 
-  test("keeps every model call and takes the new feature", () => {
+  test("keeps every model call, its cache counts too, and takes the new feature", () => {
     const before = callsOf(database);
     expect(before).toHaveLength(OLD_FEATURES.length);
     expect(() => insertCall(database, "board_sorting")).toThrow(/CHECK/);
