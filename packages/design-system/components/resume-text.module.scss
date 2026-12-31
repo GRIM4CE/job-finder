@@ -1,7 +1,6 @@
 @use "../styles/breakpoints" as *;
 
-// The fonts of record 0143, for a built resume's sheet alone. The colors come
-// from record 0023.
+// The fonts for a built resume's sheet alone. The colors are the app's tokens.
 @mixin face($family, $file, $weight) {
   @font-face {
     font-family: $family;

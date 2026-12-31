@@ -10,6 +10,7 @@ import {
   type ProfileVersionRow,
 } from "@job-finder/database/profile-version-queries";
 import { setHidingAgencies } from "@job-finder/database/search-setting-queries";
+import { dismissRole } from "@job-finder/database/suggested-role-queries";
 import {
   insertTechnologyPair,
   insertTermSwap,
@@ -21,11 +22,13 @@ import { daysAgo, hoursAgo } from "./seed-time.ts";
 const EXPIRY_DAYS = 30;
 const PROFILE_AGE_DAYS = 60;
 const MINIMUM_SALARY_CENTS = 15_000_000;
+const TARGET_SALARY_CENTS = 17_500_000;
+const MOST_OFFICE_DAYS = 2;
 const WEEKLY_GOAL = 10;
 // Invented: no number that starts 555-01 reaches anyone.
 const PHONE_NUMBER = "(555) 010-0142";
 
-// Invented picks, with an entry in every list.
+// Invented picks, with a value for every key.
 const PICKS: ProfilePicks = {
   rolesWanted: ["Frontend", "Design systems", "Design engineer"],
   rolesRuledOut: ["Mostly backend", "Native mobile"],
@@ -33,6 +36,9 @@ const PICKS: ProfilePicks = {
   industriesRuledOut: ["Gambling", "Adtech"],
   technologiesWanted: ["Vue", "React", "TypeScript"],
   technologiesRuledOut: ["Java", "C#"],
+  levelsWanted: ["Senior", "Staff"],
+  mostOfficeDays: MOST_OFFICE_DAYS,
+  targetSalaryCents: TARGET_SALARY_CENTS,
 };
 
 // One of each kind, the oldest first.
@@ -61,6 +67,12 @@ const TECHNOLOGY_PAIRS = [
 const TERM_SWAPS = [
   { term: "React", equalTerm: "React.js" },
   { term: "K8s", equalTerm: "Kubernetes" },
+] as const;
+
+// The oldest first, neither one among the fake client's suggestions.
+const DISMISSED_ROLES = [
+  { name: "Technical writer", daysAgo: 20 },
+  { name: "Solutions engineer", daysAgo: 2 },
 ] as const;
 
 type ModelSpend = {
@@ -147,7 +159,7 @@ const MODEL_SPEND: readonly ModelSpend[] = [
 
 export function seedProfile(database: Database): ProfileVersionRow {
   return insertProfileVersion(database, {
-    body: "Ten years building web products, mostly interfaces in TypeScript and React. Looking for a senior role on a small product team, remote in the United States.",
+    body: "",
     minimumSalaryCents: MINIMUM_SALARY_CENTS,
     picks: PICKS,
     createdAt: daysAgo(PROFILE_AGE_DAYS),
@@ -204,7 +216,14 @@ function seedTechnologyRules(database: Database): void {
   }
 }
 
+function seedDismissedRoles(database: Database): void {
+  for (const role of DISMISSED_ROLES) {
+    dismissRole(database, role.name, new Date(daysAgo(role.daysAgo)));
+  }
+}
+
 export function seedOtherTables(database: Database): void {
+  seedDismissedRoles(database);
   seedTechnologyRules(database);
   seedPostingReader(database);
   seedModelSpend(database);

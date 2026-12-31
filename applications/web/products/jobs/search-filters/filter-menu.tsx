@@ -1,6 +1,7 @@
 "use client";
 
 import type { JobsSort } from "@job-finder/database/posting-queries";
+import type { SearchSwitches } from "@job-finder/database/search-setting-queries";
 import { Badge } from "@job-finder/design-system/badge";
 import { Button } from "@job-finder/design-system/button";
 import { Link } from "@job-finder/design-system/link";
@@ -16,6 +17,7 @@ import { NEW_LISTS, type NewList } from "../views/jobs-views";
 import { viewAddress } from "../views/page-number";
 import styles from "./filter-menu.module.scss";
 import { HideAgenciesSwitch } from "./hide-agencies-switch";
+import { HideContractsSwitch } from "./hide-contracts-switch";
 import { LIST_NAMES } from "./list-names";
 import { CheckMark, FilterIcon } from "./menu-icons";
 
@@ -25,12 +27,12 @@ type FilterMenuProps = {
   readonly view: NewList;
   readonly counts: Readonly<Record<NewList, number>>;
   readonly sort: JobsSort;
-  readonly isHidingAgencies: boolean;
+  readonly switches: SearchSwitches;
 };
 
-// Hide agencies is the only filter. The list that is open is not one.
-function filterCountOf(isHidingAgencies: boolean): number {
-  return isHidingAgencies ? 1 : 0;
+// The switches are the filters. The list that is open is not one.
+function filterCountOf(switches: SearchSwitches): number {
+  return Object.values(switches).filter(Boolean).length;
 }
 
 function buttonName(filterCount: number): string {
@@ -103,12 +105,12 @@ function useMenuState(): MenuState {
 
 function FilterButton({
   menu,
-  isHidingAgencies,
+  switches,
 }: {
   menu: MenuState;
-  isHidingAgencies: boolean;
+  switches: SearchSwitches;
 }) {
-  const filterCount = filterCountOf(isHidingAgencies);
+  const filterCount = filterCountOf(switches);
   return (
     <Button
       ref={menu.button}
@@ -134,7 +136,7 @@ export function FilterMenu(props: FilterMenuProps) {
 
   return (
     <div className={styles.filters} ref={menu.container}>
-      <FilterButton menu={menu} isHidingAgencies={props.isHidingAgencies} />
+      <FilterButton menu={menu} switches={props.switches} />
       <div
         id={MENU_ID}
         className={styles.menu}
@@ -148,7 +150,11 @@ export function FilterMenu(props: FilterMenuProps) {
         <ListLinks view={props.view} counts={props.counts} sort={props.sort} />
         <hr className={styles.divider} />
         <HideAgenciesSwitch
-          isHiding={props.isHidingAgencies}
+          isHiding={props.switches.isHidingAgencies}
+          className={styles.switchLine}
+        />
+        <HideContractsSwitch
+          isHiding={props.switches.isHidingContracts}
           className={styles.switchLine}
         />
       </div>

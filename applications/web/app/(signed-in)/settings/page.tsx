@@ -9,6 +9,7 @@ import { SessionSection } from "../../../products/sign-in/session-settings/sessi
 import { SectionLinks } from "../../../products/jobs/views/section-links";
 import { MailCheckLine } from "../../../products/gmail-connection/mail-status/mail-check-line";
 import { MailSection } from "../../../products/gmail-connection/gmail-settings/mail-section";
+import { DismissedRolesSection } from "../../../products/profile/dismissed-roles/dismissed-roles-section";
 import { ModelSpendSection } from "../../../products/model-spending/spend-settings/model-spend-section";
 import type { SearchParameters } from "../../../request/search-parameters";
 import { SignedInFrame } from "../../../layout/signed-in-frame";
@@ -38,6 +39,7 @@ export default async function SettingsPage({
         <ModelSpendSection />
         <PostingReaderSection />
         <WeeklyGoalSection />
+        <DismissedRolesSection />
         <PasskeysSection />
         <AddDeviceSection />
         <SessionSection />

@@ -19,6 +19,7 @@ import {
   filtersButton,
   filtersMenu,
   hideAgenciesSwitch,
+  hideContractsSwitch,
   listLink,
   listRowName,
   openFilters,
@@ -34,7 +35,7 @@ const ICON_INSET = 6;
 const SORT_GAP = 14;
 const PIN_SIZE = 17;
 const MENU_WIDTH = 216;
-const MENU_HEIGHT = 169;
+const MENU_HEIGHT = 205;
 const MENU_OFFSET = 6;
 const MENU_PADDING = 16;
 const LINE_HEIGHT = 36;
@@ -169,6 +170,11 @@ test.describe("the row and the menu at the laptop width", () => {
     const line = await boxOf(hideAgenciesSwitch(page).locator(".."));
     near(line.height, LINE_HEIGHT);
     near(line.x + line.width, menu.x + menu.width);
+    const under = await boxOf(hideContractsSwitch(page).locator(".."));
+    near(under.y, line.y + LINE_HEIGHT);
+    near(under.height, LINE_HEIGHT);
+    near(under.x, line.x);
+    near(under.width, line.width);
     const track = await boxOf(hideAgenciesSwitch(page));
     near(track.width, SWITCH_WIDTH);
     near(track.height, SWITCH_HEIGHT);

@@ -3,7 +3,7 @@ import icon192 from "./icons/icon-192.png";
 import icon512 from "./icons/icon-512.png";
 import iconMaskable512 from "./icons/icon-maskable-512.png";
 
-// Values from record 0023. The manifest cannot read the CSS tokens.
+// Copies of two color tokens. The manifest cannot read the CSS.
 const PAGE_COLOR = "#fdfaf6";
 const CONTROL_COLOR = "#20262b";
 

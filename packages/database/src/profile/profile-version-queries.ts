@@ -1,6 +1,7 @@
 import { type Database, runInTransaction } from "../database-connection.ts";
 import { queueProfileFilterTask } from "./profile-filter-task.ts";
 import type { ProfilePicks } from "./profile-picks.ts";
+import { queueRoleSuggestionTask } from "./suggested-role-queries.ts";
 
 // Nothing writes or reads the two home columns any more.
 export type ProfileVersionRow = {
@@ -22,7 +23,7 @@ export type NewProfileVersion = {
 };
 
 // Versions are append-only: never add a query that updates or
-// deletes one. Its filters may have changed, so their sorting is queued.
+// deletes one. A new one may queue the filters' sorting and suggested roles.
 export function insertProfileVersion(
   database: Database,
   version: NewProfileVersion,
@@ -43,6 +44,7 @@ export function insertProfileVersion(
     queueProfileFilterTask(database, new Date(version.createdAt), {
       isBudgetIgnored: false,
     });
+    queueRoleSuggestionTask(database, new Date(version.createdAt));
     return row;
   });
 }

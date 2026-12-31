@@ -13,6 +13,10 @@ import {
   hasAgencyMark,
   insertAgencyMark,
 } from "@job-finder/database/agency-queries";
+import {
+  hasContractMark,
+  insertContractMark,
+} from "@job-finder/database/contract-queries";
 import { findPostingById } from "@job-finder/database/posting-queries";
 import {
   findLatestProfileVersion,
@@ -41,6 +45,7 @@ import type { TypeSafeClientFactory } from "@job-finder/typesafe-client/typesafe
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { isFilled } from "@job-finder/utilities/text-checks";
 import { decideAgencyMark } from "./agency-mark.ts";
+import { decideContractMark } from "./contract-mark.ts";
 import { postingDetailsOf } from "./posting-text.ts";
 import { type PostingTask, readPostingTask } from "./posting-task.ts";
 
@@ -230,9 +235,17 @@ async function askLocation(
   }
 }
 
-// The last step: a posting that no rule has filtered out, and that has no mark
-// yet, is checked for an agency.
-async function checkAgency(
+// Undefined is a mark that is not stored by this run.
+type Marks = {
+  readonly isAgency: boolean | undefined;
+  readonly isContract: boolean | undefined;
+};
+
+const NO_MARKS: Marks = { isAgency: undefined, isContract: undefined };
+
+// The last step: a posting that no rule has filtered out is asked about each
+// mark it does not have yet, one call after the other.
+async function checkMarks(
   database: Database,
   now: Date,
   context: FilterPostingDependencies & {
@@ -240,24 +253,46 @@ async function checkAgency(
     readonly pending: PendingCheck;
     readonly verdicts: readonly RuleVerdict[];
   },
-): Promise<boolean | undefined> {
+): Promise<Marks> {
   const { task, pending, verdicts } = context;
   const posting = findPostingById(database, task.postingId);
   if (
     posting === undefined ||
     verdicts.some((verdict) => verdict.outcome === "filtered") ||
-    hasFilteredVerdict(database, task.postingId) ||
-    hasAgencyMark(database, task.postingId)
+    hasFilteredVerdict(database, task.postingId)
   ) {
-    return undefined;
+    return NO_MARKS;
   }
-  return decideAgencyMark(database, now, {
+  const markContext = {
     posting,
     details: pending.details,
     isBudgetIgnored: task.isBudgetIgnored,
     dailyCapDollars: context.dailyCapDollars,
     createTypeSafeClient: context.createTypeSafeClient,
-  });
+  };
+  const isAgency = hasAgencyMark(database, task.postingId)
+    ? undefined
+    : await decideAgencyMark(database, now, markContext);
+  const isContract = hasContractMark(database, task.postingId)
+    ? undefined
+    : await decideContractMark(database, now, markContext);
+  return { isAgency, isContract };
+}
+
+// Call it inside the transaction of the verdicts.
+function storeMarks(
+  database: Database,
+  now: Date,
+  postingId: number,
+  { isAgency, isContract }: Marks,
+): void {
+  const stored = { postingId, now: now.toISOString() };
+  if (isAgency !== undefined) {
+    insertAgencyMark(database, { ...stored, isAgency });
+  }
+  if (isContract !== undefined) {
+    insertContractMark(database, { ...stored, isContract });
+  }
 }
 
 async function verdictsWithLocation(
@@ -294,7 +329,8 @@ function isTextUnchanged(
   );
 }
 
-// The mark is stored with the verdicts, so a job is never on Search before it.
+// The marks are stored with the verdicts, so a job is never on Search before
+// them.
 async function finishFilter(
   database: Database,
   now: Date,
@@ -306,7 +342,7 @@ async function finishFilter(
     pending,
     createTypeSafeClient: dependencies.createTypeSafeClient,
   });
-  const isAgency = await checkAgency(database, now, {
+  const marks = await checkMarks(database, now, {
     task,
     pending,
     verdicts,
@@ -326,13 +362,7 @@ async function finishFilter(
       },
       verdicts,
     );
-    if (isAgency !== undefined) {
-      insertAgencyMark(database, {
-        postingId: task.postingId,
-        isAgency,
-        now: now.toISOString(),
-      });
-    }
+    storeMarks(database, now, task.postingId, marks);
   });
 }
 

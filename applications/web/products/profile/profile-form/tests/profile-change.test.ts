@@ -1,4 +1,7 @@
-import type { ProfilePicks } from "@job-finder/database/profile-picks";
+import type {
+  PickListKey,
+  ProfilePicks,
+} from "@job-finder/database/profile-picks";
 import type { ProfileVersionRow } from "@job-finder/database/profile-version-queries";
 import { describe, expect, test } from "vitest";
 import { isProfileUnchanged, type ProfileValues } from "../profile-change";
@@ -33,13 +36,11 @@ const PICKS: ProfilePicks = {
 const PICKED: ProfileVersionRow = { ...LATEST, picks: JSON.stringify(PICKS) };
 
 const SAME: ProfileValues = {
-  body: "What I do\nWhat I want",
   minimumSalaryCents: SALARY_CENTS,
   picks: NO_PICKS,
 };
 
 const EMPTY: ProfileValues = {
-  body: "",
   minimumSalaryCents: undefined,
   picks: NO_PICKS,
 };
@@ -56,13 +57,9 @@ describe("with a saved version", () => {
     expect(isProfileUnchanged(LATEST, SAME)).toBe(true);
   });
 
-  test("line endings do not count", () => {
-    expect(
-      isProfileUnchanged(LATEST, { ...SAME, body: "What I do\r\nWhat I want" }),
-    ).toBe(true);
-    expect(
-      isProfileUnchanged({ ...LATEST, body: "What I do\r\nWhat I want" }, SAME),
-    ).toBe(true);
+  test("the text of a version does not count: one with a text and no picks, with nothing picked, is unchanged", () => {
+    expect(isProfileUnchanged(LATEST, SAME)).toBe(true);
+    expect(isProfileUnchanged({ ...LATEST, body: "" }, SAME)).toBe(true);
   });
 
   test("none is the same as empty", () => {
@@ -72,13 +69,7 @@ describe("with a saved version", () => {
     ).toBe(true);
   });
 
-  test("a difference in any one field is a change", () => {
-    expect(isProfileUnchanged(LATEST, { ...SAME, body: "Another text" })).toBe(
-      false,
-    );
-    expect(
-      isProfileUnchanged(LATEST, { ...SAME, body: " What I do\nWhat I want" }),
-    ).toBe(false);
+  test("another salary, or none, is a change", () => {
     expect(
       isProfileUnchanged(LATEST, { ...SAME, minimumSalaryCents: 16_000_000 }),
     ).toBe(false);
@@ -100,7 +91,7 @@ describe("the picks", () => {
     expect(isProfileUnchanged(PICKED, { ...SAME, picks: PICKS })).toBe(true);
   });
 
-  test.each<[keyof ProfilePicks]>([
+  test.each<[Exclude<PickListKey, "levelsWanted">]>([
     ["rolesWanted"],
     ["rolesRuledOut"],
     ["industriesPreferred"],
@@ -137,20 +128,84 @@ describe("the picks", () => {
 });
 
 describe("with no saved version", () => {
-  test("two empty fields are unchanged", () => {
+  test("nothing filled is unchanged", () => {
     expect(isProfileUnchanged(undefined, EMPTY)).toBe(true);
   });
 
-  test("any one field filled is a change", () => {
-    expect(isProfileUnchanged(undefined, { ...EMPTY, body: "Text" })).toBe(
-      false,
-    );
-    expect(isProfileUnchanged(undefined, { ...EMPTY, body: "   " })).toBe(
-      false,
-    );
-    expect(isProfileUnchanged(undefined, { ...EMPTY, body: "\n" })).toBe(false);
+  test("a salary alone is a change", () => {
     expect(
       isProfileUnchanged(undefined, { ...EMPTY, minimumSalaryCents: 0 }),
+    ).toBe(false);
+  });
+});
+
+describe("the level, the office days and the salary looked for", () => {
+  const set: ProfilePicks = {
+    ...PICKS,
+    levelsWanted: ["Senior", "Staff"],
+    mostOfficeDays: 2,
+    targetSalaryCents: 17_500_000,
+  };
+  const saved: ProfileVersionRow = { ...LATEST, picks: JSON.stringify(set) };
+  // Another value of each of the three.
+  const each: [string, Partial<ProfilePicks>][] = [
+    ["the level", { levelsWanted: ["Staff"] }],
+    ["the office days", { mostOfficeDays: 0 }],
+    ["the salary looked for", { targetSalaryCents: 14_000_000 }],
+  ];
+
+  test("the same values are unchanged", () => {
+    expect(isProfileUnchanged(saved, { ...SAME, picks: set })).toBe(true);
+  });
+
+  test.each(each)("another value of %s is a change", (_name, other) => {
+    const picks = { ...set, ...other };
+
+    expect(isProfileUnchanged(saved, { ...SAME, picks })).toBe(false);
+  });
+
+  test.each(each)("%s taken away is a change", (_name, other) => {
+    const [key] = Object.keys(other) as (keyof ProfilePicks)[];
+    const picks = { ...set, [key]: undefined };
+
+    expect(isProfileUnchanged(saved, { ...SAME, picks })).toBe(false);
+  });
+
+  test("a version saved before them, sent with none of them, is unchanged", () => {
+    expect(isProfileUnchanged(LATEST, SAME)).toBe(true);
+    expect(isProfileUnchanged(PICKED, { ...SAME, picks: PICKS })).toBe(true);
+    expect(
+      isProfileUnchanged(PICKED, {
+        ...SAME,
+        picks: { ...PICKS, levelsWanted: [] },
+      }),
+    ).toBe(true);
+  });
+
+  test.each(each)(
+    "%s is a change against a version saved before them",
+    (_name, other) => {
+      expect(
+        isProfileUnchanged(PICKED, {
+          ...SAME,
+          picks: { ...PICKS, ...other },
+        }),
+      ).toBe(false);
+      expect(
+        isProfileUnchanged(LATEST, {
+          ...SAME,
+          picks: { ...NO_PICKS, ...other },
+        }),
+      ).toBe(false);
+    },
+  );
+
+  test.each(each)("%s alone is a change with no saved version", (_n, other) => {
+    expect(
+      isProfileUnchanged(undefined, {
+        ...EMPTY,
+        picks: { ...NO_PICKS, ...other },
+      }),
     ).toBe(false);
   });
 });

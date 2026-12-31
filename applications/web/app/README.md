@@ -124,10 +124,10 @@ Buttons and forms on the screens call server actions, not these endpoints. Those
 
 ## Files Next.js serves itself
 
-| Address                 | File                                                  |
-| ----------------------- | ----------------------------------------------------- |
-| `/manifest.webmanifest` | [`manifest.ts`](manifest.ts), colors from record 0023 |
-| `/icon.png`             | [`icon.png`](icon.png)                                |
-| `/apple-icon.png`       | [`apple-icon.png`](apple-icon.png)                    |
+| Address                 | File                               |
+| ----------------------- | ---------------------------------- |
+| `/manifest.webmanifest` | [`manifest.ts`](manifest.ts)       |
+| `/icon.png`             | [`icon.png`](icon.png)             |
+| `/apple-icon.png`       | [`apple-icon.png`](apple-icon.png) |
 
 [`layout.tsx`](layout.tsx) wraps every page with the font, the tokens and the base styles.

@@ -30,6 +30,7 @@ import {
 } from "@job-finder/database/posting-read-columns";
 import { BUILD_RESUME_TASK_KIND } from "@job-finder/database/resume-queries";
 import { RATE_BULLETS_TASK_KIND } from "@job-finder/database/skill-rating-queries";
+import { SUGGEST_ROLES_TASK_KIND } from "@job-finder/database/suggested-role-queries";
 import { SORT_BY_PROFILE_FILTERS_TASK_KIND } from "@job-finder/database/profile-filter-task";
 import { REVIEW_RESUME_TASK_KIND } from "@job-finder/database/review-finding-queries";
 import { chooseTypeSafeClient } from "@job-finder/typesafe-client/typesafe-client";
@@ -68,6 +69,7 @@ import {
   createSortByProfileFilters,
   queueMissingFilterSorting,
 } from "./sort-by-profile-filters-handler.ts";
+import { createSuggestRoles } from "./suggest-roles-handler.ts";
 import { createSuggestSkillNames } from "./suggest-skill-names-handler.ts";
 import { type FailureSteps, runTick, type TaskHandlers } from "./tick.ts";
 import { createSiteGap, type SiteGap } from "./site-gap.ts";
@@ -160,6 +162,7 @@ function handlersOf(
     [FILTER_POSTING_TASK_KIND]: createFilterPosting(models),
     [DEEP_READ_POSTING_TASK_KIND]: createDeepReadPosting(models),
     [SCORE_POSTING_TASK_KIND]: createScorePosting(models),
+    [SUGGEST_ROLES_TASK_KIND]: createSuggestRoles(models),
     [RATE_BULLETS_TASK_KIND]: createRateBullets(models),
     [SORT_BY_PROFILE_FILTERS_TASK_KIND]: createSortByProfileFilters(models),
     [READ_LISTING_TASK_KIND]: createReadListing({

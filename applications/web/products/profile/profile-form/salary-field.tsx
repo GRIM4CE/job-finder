@@ -17,6 +17,8 @@ import {
 
 type SalaryFieldProps = {
   readonly label: string;
+  // The name its text is sent under.
+  readonly name: string;
   readonly initialText: string;
 };
 
@@ -65,7 +67,7 @@ function useFieldState(
   return [state, setState] as const;
 }
 
-export function SalaryField({ label, initialText }: SalaryFieldProps) {
+export function SalaryField({ label, name, initialText }: SalaryFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [state, setState] = useFieldState(inputRef, initialText);
 
@@ -86,7 +88,7 @@ export function SalaryField({ label, initialText }: SalaryFieldProps) {
       label={label}
       type="text"
       isShort
-      name="minimumSalary"
+      name={name}
       inputMode="numeric"
       autoComplete="off"
       pattern={SALARY_PATTERN}

@@ -44,7 +44,7 @@ function inputOf(
   read: ScoringRead | undefined = undefined,
   home: OwnerHome = FULL_HOME,
 ) {
-  return { posting, details, profile, home, read };
+  return { posting, details, profile, home, bank: undefined, read };
 }
 
 async function sentText(

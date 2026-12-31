@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type RefObject,
   type SetStateAction,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -26,20 +27,23 @@ export type EntryFieldProps = {
   // Each entry is sent as a form value under this name.
   readonly name: string;
   readonly savedEntries: readonly string[];
+  // For a screen that reads the list or adds to it: it keeps the entries.
+  readonly held?: HeldEntries;
+  // The input's, for a screen that moves the focus to it.
+  readonly inputId?: string;
 };
 
-type FieldState = {
-  readonly entries: readonly string[];
-  // What is in the input and not yet an entry.
-  readonly typed: string;
-};
+export type HeldEntries = readonly [
+  readonly string[],
+  Dispatch<SetStateAction<readonly string[]>>,
+];
 
-// A press on a submit button keeps the focus in the input: adding the entry
-// then could wrap the box, move the button away and lose the press.
+// A press on a submit button keeps the focus in the input, and so does one on a
+// button marked data-keeps-typed-entry: adding the entry then could wrap the
+// box, move the button away and lose the press.
 function useFormEvents(
   inputRef: RefObject<HTMLInputElement | null>,
-  setState: Dispatch<SetStateAction<FieldState>>,
-  savedEntries: readonly string[],
+  reset: () => void,
 ) {
   useEffect(() => {
     const input = inputRef.current;
@@ -48,32 +52,34 @@ function useFormEvents(
       if (
         document.activeElement === input &&
         event.target instanceof Element &&
-        event.target.closest('[type="submit"]') !== null
+        event.target.closest('[type="submit"], [data-keeps-typed-entry]') !==
+          null
       ) {
         event.preventDefault();
       }
     }
     // React resets the form after a save, which a controlled field ignores.
-    function showSavedEntries() {
-      setState({ entries: savedEntries, typed: "" });
-    }
-    form?.addEventListener("reset", showSavedEntries);
+    form?.addEventListener("reset", reset);
     form?.addEventListener("mousedown", holdFocus);
     return () => {
-      form?.removeEventListener("reset", showSavedEntries);
+      form?.removeEventListener("reset", reset);
       form?.removeEventListener("mousedown", holdFocus);
     };
-  }, [inputRef, setState, savedEntries]);
+  }, [inputRef, reset]);
 }
 
-function useEntries(savedEntries: readonly string[]) {
+function useEntries(savedEntries: readonly string[], held?: HeldEntries) {
   const inputRef = useRef<HTMLInputElement>(null);
   const shouldFocus = useRef(false);
-  const [state, setState] = useState<FieldState>({
-    entries: savedEntries,
-    typed: "",
-  });
-  useFormEvents(inputRef, setState, savedEntries);
+  const own = useState(savedEntries);
+  const [entries, setEntries] = held ?? own;
+  // What is in the input and not yet an entry.
+  const [typed, setTyped] = useState("");
+  const reset = useCallback(() => {
+    setEntries(savedEntries);
+    setTyped("");
+  }, [setEntries, savedEntries]);
+  useFormEvents(inputRef, reset);
 
   // A full list has a disabled input, so it takes the focus after the render.
   useLayoutEffect(() => {
@@ -81,36 +87,30 @@ function useEntries(savedEntries: readonly string[]) {
       shouldFocus.current = false;
       inputRef.current?.focus();
     }
-  }, [state]);
+  }, [entries, typed]);
 
   function addTyped() {
-    setState(({ entries, typed }) => ({
-      entries: withEntry(entries, typed),
-      typed: "",
-    }));
+    setEntries((current) => withEntry(current, typed));
+    setTyped("");
   }
 
   // A comma adds what is before it.
   function type(text: string) {
     const parts = text.split(",");
     const last = parts.pop() ?? "";
-    setState((state) => {
-      const next = parts.reduce(withEntry, state.entries);
-      const rest = parts.length === 0 ? last : last.trimStart();
-      // A full list's input is disabled, so it keeps no text.
-      return { entries: next, typed: isEntryListFull(next) ? "" : rest };
-    });
+    const next = parts.reduce(withEntry, entries);
+    const rest = parts.length === 0 ? last : last.trimStart();
+    setEntries(next);
+    // A full list's input is disabled, so it keeps no text.
+    setTyped(isEntryListFull(next) ? "" : rest);
   }
 
   function remove(removed: string) {
     shouldFocus.current = true;
-    setState(({ entries, typed }) => ({
-      entries: entries.filter((entry) => entry !== removed),
-      typed,
-    }));
+    setEntries((current) => current.filter((entry) => entry !== removed));
   }
 
-  return { inputRef, ...state, addTyped, type, remove };
+  return { inputRef, entries, typed, addTyped, type, remove };
 }
 
 // Enter never sends the form, and one that ends a composition adds nothing.
@@ -152,42 +152,63 @@ function Entry({
   );
 }
 
+function TypedInput({
+  id,
+  name,
+  list,
+}: {
+  readonly id: string;
+  readonly name: string;
+  readonly list: ReturnType<typeof useEntries>;
+}) {
+  const { inputRef, entries, typed, addTyped, type } = list;
+  return (
+    <input
+      ref={inputRef}
+      id={id}
+      type="text"
+      name={typed.trim() === "" ? undefined : name}
+      autoComplete="off"
+      // The width where field-sizing is not supported, which ignores this.
+      size={typed.length + 1}
+      enterKeyHint="enter"
+      maxLength={ENTRY_CHARACTER_LIMIT}
+      disabled={isEntryListFull(entries)}
+      className={styles.input}
+      value={typed}
+      onChange={(event) => type(event.target.value)}
+      onKeyDown={(event) => addOnEnter(event, addTyped)}
+      onBlur={addTyped}
+    />
+  );
+}
+
 // A labeled box of entries that are typed in and removed. Enter, a comma and
 // leaving the input each add what is typed.
-export function EntryField({ label, name, savedEntries }: EntryFieldProps) {
-  const inputId = useId();
-  const { inputRef, entries, typed, addTyped, type, remove } =
-    useEntries(savedEntries);
+export function EntryField({
+  label,
+  name,
+  savedEntries,
+  held,
+  inputId,
+}: EntryFieldProps) {
+  const ownId = useId();
+  const id = inputId ?? ownId;
+  const list = useEntries(savedEntries, held);
 
   return (
     <div className={styles.field}>
-      <label htmlFor={inputId}>
+      <label htmlFor={id}>
         <Text as="span" variant="strong-body">
           {label}
         </Text>
       </label>
       <div className={styles.box}>
-        {entries.map((entry) => (
-          <Entry key={entry} name={name} entry={entry} onRemove={remove} />
+        {list.entries.map((entry) => (
+          <Entry key={entry} name={name} entry={entry} onRemove={list.remove} />
         ))}
         {/* Text still in the input is sent too, as the entry it would be. */}
-        <input
-          ref={inputRef}
-          id={inputId}
-          type="text"
-          name={typed.trim() === "" ? undefined : name}
-          autoComplete="off"
-          // The width where field-sizing is not supported, which ignores this.
-          size={typed.length + 1}
-          enterKeyHint="enter"
-          maxLength={ENTRY_CHARACTER_LIMIT}
-          disabled={isEntryListFull(entries)}
-          className={styles.input}
-          value={typed}
-          onChange={(event) => type(event.target.value)}
-          onKeyDown={(event) => addOnEnter(event, addTyped)}
-          onBlur={addTyped}
-        />
+        <TypedInput id={id} name={name} list={list} />
       </div>
     </div>
   );

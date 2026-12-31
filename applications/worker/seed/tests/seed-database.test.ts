@@ -597,7 +597,8 @@ describe("the seeded database", () => {
     const readable = descriptions.filter(
       (description) => description.length >= 700,
     );
-    expect(readable).toHaveLength(3);
+    // Three texts, and the two contract jobs' own with their last line.
+    expect(readable).toHaveLength(5);
     // The two lines of the posting that is too short to be read.
     expect(descriptions).toHaveLength(readable.length + 1);
     expect(

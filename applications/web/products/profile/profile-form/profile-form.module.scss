@@ -26,10 +26,39 @@ $-card-gap: 0.5rem;
   gap: $-card-gap;
 }
 
+// The card that is at two places, shown at one of them.
+.onPhone {
+  @include laptop {
+    display: none;
+  }
+}
+
+.onLaptop {
+  @include phone {
+    display: none;
+  }
+}
+
 .section {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+// Side by side at both widths: each as wide as a short field (11rem), or half
+// the row where the card has less room.
+.salaries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11rem));
+  gap: 1rem;
+}
+
+// As the label and control of a field.
+.officeDays {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
 }
 
 .save {

@@ -1,5 +1,5 @@
-// The grade of a resume, from what its page proves of the posting's asks, by
-// the table of record 0137. No database and no model.
+// The grade of a resume, from what its page proves of the posting's asks.
+// No database and no model.
 import type { AskLabel } from "@job-finder/database/deep-read-queries";
 import type {
   AskCoverage,

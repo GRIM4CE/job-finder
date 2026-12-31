@@ -3,6 +3,7 @@ import type { Database } from "../database-connection.ts";
 export type ModelCallFeature =
   | "agency_check"
   | "bullet_grading"
+  | "contract_check"
   | "deep_read"
   | "deep_read_on_save"
   | "knockout_check"
@@ -10,6 +11,7 @@ export type ModelCallFeature =
   | "location_check"
   | "profile_filtering"
   | "resume_review"
+  | "role_suggestion"
   | "scoring"
   | "skill_name_grouping";
 

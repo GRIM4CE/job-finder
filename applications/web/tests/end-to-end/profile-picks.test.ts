@@ -7,6 +7,14 @@ import {
   seedProfileVersion,
   test,
 } from "./database-state.ts";
+import {
+  addWithEnter,
+  boxAround,
+  card,
+  expectEntries,
+  listInput,
+  removeButton,
+} from "./entry-list-actions.ts";
 import { scoreTaskPayloads } from "./read-job-state.ts";
 import {
   boxOf,
@@ -19,8 +27,9 @@ import {
 } from "./screen-actions.ts";
 import { smokeAtLaptop } from "./smoke-tier.ts";
 
-const BODY_LABEL = "About you and what you want";
 const SALARY_LABEL = "Lowest salary";
+const WANTED_LABEL = "Salary I want";
+const DAYS_LABEL = "Most office days a week";
 // The space between the cards, and between the last one and Save.
 const CARD_GAP = 8;
 const ENTRY_LIMIT = 20;
@@ -49,48 +58,26 @@ const NO_PICKS: ProfilePicks = {
   technologiesRuledOut: [],
 };
 
-function card(page: Page, heading: string): Locator {
-  return page.getByRole("region", { name: heading, exact: true });
+// The level, the salary looked for and the office days, as the page shows them.
+function threePicks(page: Page) {
+  return {
+    level: listInput(page, "Roles", "Level"),
+    wanted: field(page, WANTED_LABEL),
+    days: field(page, DAYS_LABEL),
+  };
 }
 
-function listInput(page: Page, heading: string, label: string): Locator {
-  return card(page, heading).getByLabel(label, { exact: true });
-}
-
-// The box around a list's input, which holds its tags.
-function boxAround(input: Locator): Locator {
-  return input.locator("..");
-}
-
-function removeButton(input: Locator, entry: string): Locator {
-  return boxAround(input).getByRole("button", {
-    name: `Remove ${entry}`,
-    exact: true,
-  });
-}
-
-// The entries the box shows, by the names of their buttons.
-function entriesOf(input: Locator): Promise<string[]> {
-  return boxAround(input)
-    .getByRole("button", { name: /^Remove / })
-    .evaluateAll((buttons) =>
-      buttons.map((button) =>
-        (button.getAttribute("aria-label") ?? "").replace("Remove ", ""),
-      ),
-    );
-}
-
-async function expectEntries(
-  input: Locator,
-  entries: readonly string[],
-): Promise<void> {
-  await expect.poll(() => entriesOf(input)).toEqual(entries);
-}
-
-async function addWithEnter(input: Locator, entry: string): Promise<void> {
-  await input.fill(entry);
-  await input.press("Enter");
-  await expect(input).toHaveValue("");
+// The two salaries on one row, the lowest first, and the office days under them.
+async function expectPayAsDrawn(page: Page): Promise<void> {
+  const { wanted, days } = threePicks(page);
+  const lowest = await boxOf(field(page, SALARY_LABEL));
+  const looked = await boxOf(wanted);
+  expect(looked.y).toBeCloseTo(lowest.y, 1);
+  expect(looked.width).toBeCloseTo(lowest.width, 1);
+  expect(looked.x).toBeGreaterThan(lowest.x + lowest.width);
+  const picked = await boxOf(days);
+  expect(picked.x).toBeCloseTo(lowest.x, 1);
+  expect(picked.y).toBeGreaterThan(lowest.y + lowest.height);
 }
 
 function savedPicks(): (ProfilePicks | undefined)[] {
@@ -136,36 +123,35 @@ async function expectUnder(lower: Locator, upper: Locator): Promise<void> {
   expect(box.y - (await endOf(upper))).toBeCloseTo(CARD_GAP, 1);
 }
 
-// The long text's card over two columns on a laptop and one on a phone, and
-// Save at the right under them.
+// Two columns on a laptop and one on a phone, and Save at the right under them.
 async function expectCardsAsDrawn(
   page: Page,
   isTwoColumns: boolean,
 ): Promise<void> {
-  const text = page.getByRole("main").locator("form > div").first();
-  await expect(text.getByLabel(BODY_LABEL, { exact: true })).toBeVisible();
+  const form = page.getByRole("main").locator("form");
+  await expect(form.locator("textarea")).toHaveCount(0);
   const [roles, industries, technologies, pay, contact] = CARD_HEADINGS.map(
     (heading) => card(page, heading),
   );
   await expectUnder(industries, roles);
   await expectUnder(technologies, industries);
   await expectUnder(contact, pay);
-  const textBox = await boxOf(text);
+  const formBox = await boxOf(form);
   const left = await boxOf(roles);
   const right = await boxOf(pay);
-  expect(left.y - (await endOf(text))).toBeCloseTo(CARD_GAP, 1);
-  expect(left.x).toBeCloseTo(textBox.x, 1);
-  expect(right.x + right.width).toBeCloseTo(textBox.x + textBox.width, 1);
+  expect(left.y).toBeCloseTo(formBox.y, 1);
+  expect(left.x).toBeCloseTo(formBox.x, 1);
+  expect(right.x + right.width).toBeCloseTo(formBox.x + formBox.width, 1);
   if (isTwoColumns) {
     expect(right.y).toBeCloseTo(left.y, 1);
     expect(right.width).toBeCloseTo(left.width, 1);
     expect(right.x - (left.x + left.width)).toBeCloseTo(CARD_GAP, 1);
   } else {
-    expect(left.width).toBeCloseTo(textBox.width, 1);
+    expect(left.width).toBeCloseTo(formBox.width, 1);
     await expectUnder(pay, technologies);
   }
   const save = await boxOf(saveButton(page));
-  expect(save.x + save.width).toBeCloseTo(textBox.x + textBox.width, 1);
+  expect(save.x + save.width).toBeCloseTo(formBox.x + formBox.width, 1);
   const lowest = Math.max(await endOf(technologies), await endOf(contact));
   expect(save.y - lowest).toBeCloseTo(CARD_GAP, 1);
 }
@@ -217,6 +203,35 @@ for (const viewport of [LAPTOP, PHONE]) {
       ]);
       await expectNoSidewaysScroll(page, viewport.width);
       await expectCardsAsDrawn(page, viewport.width === LAPTOP.width);
+    });
+
+    test(`keeps a level, the salary looked for and 2 office days after Save and a reload, with the two salaries side by side${smokeAtLaptop(viewport)}`, async ({
+      page,
+    }) => {
+      await startSignedIn(page);
+      await page.goto("/profile");
+      const { level, wanted, days } = threePicks(page);
+      await expect(days.locator("option:checked")).toHaveText("No limit");
+
+      await addWithEnter(level, "Senior");
+      await wanted.fill("140000");
+      await days.selectOption("2 days");
+      await saveButton(page).click();
+
+      await expect.poll(savedPicks).toEqual([
+        {
+          ...NO_PICKS,
+          levelsWanted: ["Senior"],
+          mostOfficeDays: 2,
+          targetSalaryCents: 14_000_000,
+        },
+      ]);
+      await page.reload();
+      await expectEntries(level, ["Senior"]);
+      await expect(wanted).toHaveValue("$140,000");
+      await expect(days.locator("option:checked")).toHaveText("2 days");
+      await expectPayAsDrawn(page);
+      await expectNoSidewaysScroll(page, viewport.width);
     });
   });
 }
@@ -351,6 +366,36 @@ test.describe(`a list at ${String(LAPTOP.width)} px wide`, () => {
 
     await expectEntries(wanted, ["Frontend"]);
     expect(listProfileVersions()).toHaveLength(1);
+  });
+
+  test("taking the level, the salary looked for and the office days away saves a version without their keys", async ({
+    page,
+  }) => {
+    seedProfileVersion({
+      picks: {
+        ...NO_PICKS,
+        levelsWanted: ["Senior"],
+        mostOfficeDays: 0,
+        targetSalaryCents: 14_000_000,
+      },
+    });
+    await startSignedIn(page);
+    await page.goto("/profile");
+    const { level, wanted, days } = threePicks(page);
+    await expectEntries(level, ["Senior"]);
+    await expect(wanted).toHaveValue("$140,000");
+    await expect(days.locator("option:checked")).toHaveText("Remote only");
+
+    await removeButton(level, "Senior").click();
+    await wanted.fill("");
+    await days.selectOption("No limit");
+    await saveButton(page).click();
+
+    await expect.poll(() => listProfileVersions()).toHaveLength(2);
+    expect(savedPicks()[1]).toStrictEqual(NO_PICKS);
+    await expectEntries(level, []);
+    await expect(wanted).toHaveValue("");
+    await expect(days.locator("option:checked")).toHaveText("No limit");
   });
 
   test("a save with nothing changed adds no version and queues no score, and one with only an entry added adds one and leaves the one before as it was", async ({

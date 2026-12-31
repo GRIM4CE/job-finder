@@ -16,13 +16,7 @@ import {
   openSheetNotes,
 } from "./owner-notes-screen.ts";
 import { scrollTopTo } from "./job-page-screen.ts";
-import {
-  boxOf,
-  field,
-  LAPTOP,
-  PHONE,
-  startSignedIn,
-} from "./screen-actions.ts";
+import { boxOf, LAPTOP, PHONE } from "./screen-actions.ts";
 
 // The room between a line and its card.
 const CARD_GAP = 8;
@@ -208,18 +202,6 @@ test.describe(`the note box at ${String(LAPTOP.width)} px wide`, () => {
       expect(add.y + add.height).toBeLessThanOrEqual(grown.y + grown.height);
     });
   }
-
-  test("leaves the profile form's box at its height", async ({ page }) => {
-    await startSignedIn(page);
-    await page.goto("/profile");
-    const box = field(page, "About you and what you want");
-    const before = await boxOf(box);
-
-    await box.fill(TOO_MANY_LINES);
-
-    expect((await boxOf(box)).height).toBe(before.height);
-    await expect(box).toHaveCSS("resize", "vertical");
-  });
 });
 
 test.describe(`the note box at ${String(PHONE.width)} px wide`, () => {

@@ -1,7 +1,29 @@
 import type { ReactNode } from "react";
+import type {
+  JobsView,
+  ViewCounts,
+} from "@job-finder/database/saved-job-queries";
+import type { SearchSwitches } from "@job-finder/database/search-setting-queries";
 import { PageArea } from "@job-finder/design-system/page-area";
 import { Text } from "@job-finder/design-system/text";
 import styles from "./jobs-page.module.scss";
+
+// With a switch on, a Search that shows nothing is not a first run: the icon
+// that turns it off must stay in reach. The mail account is looked up last.
+export function isFirstRunSearch(
+  view: JobsView,
+  counts: ViewCounts,
+  { isHidingAgencies, isHidingContracts }: SearchSwitches,
+  hasMailAccount: () => boolean,
+): boolean {
+  return (
+    !isHidingAgencies &&
+    !isHidingContracts &&
+    view === "new" &&
+    Object.values(counts).every((count) => count === 0) &&
+    !hasMailAccount()
+  );
+}
 
 export function EmptyJobs() {
   return (
@@ -19,20 +41,33 @@ export function EmptyJobs() {
   );
 }
 
-export function AgenciesHiddenLine() {
+// A line for each switch that is on, under an empty list.
+export function HiddenLines({
+  isHidingAgencies,
+  isHidingContracts,
+}: SearchSwitches) {
   return (
-    <Text as="p" variant="muted">
-      Jobs from agencies are hidden.
-    </Text>
+    <>
+      {isHidingAgencies ? (
+        <Text as="p" variant="muted">
+          Jobs from agencies are hidden.
+        </Text>
+      ) : undefined}
+      {isHidingContracts ? (
+        <Text as="p" variant="muted">
+          Contract jobs are hidden.
+        </Text>
+      ) : undefined}
+    </>
   );
 }
 
 export function NoNewJobs({
   mailSentence,
-  isHidingAgencies,
+  switches,
 }: {
   mailSentence: ReactNode;
-  isHidingAgencies: boolean;
+  switches: SearchSwitches;
 }) {
   return (
     <section className={styles.middleMessage} aria-labelledby="no-new-jobs">
@@ -40,7 +75,7 @@ export function NoNewJobs({
         No new jobs
       </Text>
       {mailSentence}
-      {isHidingAgencies ? <AgenciesHiddenLine /> : undefined}
+      <HiddenLines {...switches} />
     </section>
   );
 }

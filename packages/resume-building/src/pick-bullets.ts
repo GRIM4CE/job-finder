@@ -313,7 +313,7 @@ function pageOfIds(
   });
 }
 
-// Whether record 0147 never takes the bullet off a page of these: it is the
+// Whether a build never takes the bullet off a page of these: it is the
 // last of one of the two latest jobs, or a must-have is proven only with it.
 function isNeverCut(
   layout: Layout,

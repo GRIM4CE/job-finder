@@ -3,6 +3,7 @@ import type { Database } from "../../database-connection.ts";
 import { insertProfileVersion } from "../../profile/profile-version-queries.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import { insertAgencyMark, setCompanyAgency } from "../agency-queries.ts";
+import { insertContractMark } from "../contract-queries.ts";
 import {
   insertWaitingListing,
   markListingMissing,
@@ -17,7 +18,10 @@ import { countJobsByView } from "../saved-job-queries.ts";
 import { insertScore } from "../score-queries.ts";
 import {
   isHidingAgencies,
+  isHidingContracts,
+  readSearchSwitches,
   setHidingAgencies,
+  setHidingContracts,
 } from "../search-setting-queries.ts";
 import {
   countUnverifiedPostings,
@@ -140,23 +144,161 @@ describe("the setting", () => {
     setHidingAgencies(database, true);
     setHidingAgencies(database, true);
     expect(rowsOf(database, "search_setting")).toEqual([
-      { id: 1, is_hiding_agencies: 1 },
+      { id: 1, is_hiding_agencies: 1, is_hiding_contracts: 0 },
     ]);
 
     setHidingAgencies(database, false);
     setHidingAgencies(database, false);
     expect(rowsOf(database, "search_setting")).toEqual([
-      { id: 1, is_hiding_agencies: 0 },
+      { id: 1, is_hiding_agencies: 0, is_hiding_contracts: 0 },
     ]);
   });
 
   test("refuses a second row and a value other than 0 and 1", () => {
     expect(() =>
-      database.prepare("INSERT INTO search_setting VALUES (2, 1)").run(),
+      database.prepare("INSERT INTO search_setting VALUES (2, 1, 0)").run(),
     ).toThrow();
     expect(() =>
-      database.prepare("INSERT INTO search_setting VALUES (1, 2)").run(),
+      database.prepare("INSERT INTO search_setting VALUES (1, 2, 0)").run(),
     ).toThrow();
+  });
+});
+
+describe("the two switches", () => {
+  test.each([
+    ["Hide agencies", setHidingAgencies, true, false],
+    ["Hide contracts", setHidingContracts, false, true],
+  ])(
+    "the first press of %s stores the other as off",
+    (_name, set, isAgencies, isContracts) => {
+      set(database, true);
+
+      expect(readSearchSwitches(database)).toEqual({
+        isHidingAgencies: isAgencies,
+        isHidingContracts: isContracts,
+      });
+      expect(rowsOf(database, "search_setting")).toEqual([
+        {
+          id: 1,
+          is_hiding_agencies: Number(isAgencies),
+          is_hiding_contracts: Number(isContracts),
+        },
+      ]);
+    },
+  );
+
+  test("a later press of one leaves the other as it is", () => {
+    setHidingAgencies(database, true);
+    setHidingContracts(database, true);
+    expect(isHidingAgencies(database)).toBe(true);
+    expect(isHidingContracts(database)).toBe(true);
+
+    setHidingAgencies(database, false);
+    expect(isHidingContracts(database)).toBe(true);
+    setHidingAgencies(database, true);
+    setHidingContracts(database, false);
+    expect(isHidingAgencies(database)).toBe(true);
+    expect(isHidingContracts(database)).toBe(false);
+    expect(rowsOf(database, "search_setting")).toHaveLength(1);
+  });
+});
+
+// In each list: a job marked a contract, one marked as not and one never marked.
+function seedContracts(): Readonly<Record<string, number>> {
+  const ids = seedAllLists();
+  for (const list of LISTS) {
+    for (const [company, isContract] of [
+      ["lumen staffing", true],
+      ["harborlight", false],
+    ] as const) {
+      insertContractMark(database, {
+        postingId: ids[`${list} ${company}`],
+        isContract,
+        now: CHOSEN_AT,
+      });
+    }
+  }
+  return ids;
+}
+
+describe("hiding contracts, in the lists and their counts", () => {
+  test.each(LISTS)(
+    "%s drops only the job marked a contract while the switch is on",
+    (list) => {
+      seedContracts();
+      const everyJob = COMPANIES.map(
+        (company) => `${company}|${keyOf(list)}`,
+      ).toSorted();
+
+      expect(keysIn(list)).toEqual(everyJob);
+      expect(countIn(list)).toBe(3);
+
+      setHidingContracts(database, true);
+
+      expect(keysIn(list)).toEqual([
+        `copperline maps|${keyOf(list)}`,
+        `harborlight|${keyOf(list)}`,
+      ]);
+      expect(countIn(list)).toBe(2);
+
+      setHidingContracts(database, false);
+
+      expect(keysIn(list)).toEqual(everyJob);
+      expect(countIn(list)).toBe(3);
+    },
+  );
+
+  test("countJobsByView follows the lists, and a saved contract job stays", () => {
+    seedContracts();
+    saveNew(database, "lumen staffing|saved");
+    insertContractMark(database, {
+      postingId: Number(
+        database.prepare("SELECT posting_id FROM saved_job").get()?.posting_id,
+      ),
+      isContract: true,
+      now: CHOSEN_AT,
+    });
+    const before = countJobsByView(database, VIEWED_AT);
+
+    setHidingContracts(database, true);
+
+    expect(countJobsByView(database, VIEWED_AT)).toEqual({
+      ...before,
+      new: 2,
+      unverified: 2,
+      low: 2,
+    });
+    expect(countJobsByView(database, VIEWED_AT).saved).toBe(1);
+  });
+
+  test("each switch hides its own jobs, and both together hide both", () => {
+    const ids = seedContracts();
+    insertAgencyMark(database, {
+      postingId: ids["new copperline maps"],
+      isAgency: true,
+      now: CHOSEN_AT,
+    });
+    setCompanyAgency(database, {
+      postingId: ids["new lumen staffing"],
+      isAgency: false,
+      now: CHOSEN_AT,
+    });
+
+    setHidingContracts(database, true);
+    expect(keysIn("new")).toEqual([
+      "copperline maps|match",
+      "harborlight|match",
+    ]);
+
+    setHidingAgencies(database, true);
+    expect(keysIn("new")).toEqual(["harborlight|match"]);
+    expect(countIn("new")).toBe(1);
+
+    setHidingContracts(database, false);
+    expect(keysIn("new")).toEqual([
+      "harborlight|match",
+      "lumen staffing|match",
+    ]);
   });
 });
 

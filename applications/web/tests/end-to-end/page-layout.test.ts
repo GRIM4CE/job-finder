@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "./database-state.ts";
+import { boxAround, card, listInput } from "./entry-list-actions.ts";
 import { seedReadJob } from "./read-job-state.ts";
 import { publishFakeResumeFile, pullBankOnPage } from "./portfolio-file.ts";
 import {
@@ -38,7 +39,7 @@ function sharedPages(postingId: number): SharedPage[] {
   return [
     {
       address: "/profile",
-      content: (page) => field(page, "About you and what you want"),
+      content: (page) => field(page, "Lowest salary"),
     },
     {
       address: "/profile/resume-material",
@@ -77,7 +78,7 @@ function sharedPages(postingId: number): SharedPage[] {
 const TEXT_PAGES: SharedPage[] = [
   {
     address: "/profile",
-    content: (page) => field(page, "About you and what you want"),
+    content: (page) => field(page, "Lowest salary"),
   },
   {
     address: "/settings",
@@ -186,7 +187,7 @@ test.describe(`a job's page at ${String(PHONE.width)} px wide`, () => {
 test.describe(`running text at ${String(LAPTOP.width)} px wide`, () => {
   test.use({ viewport: LAPTOP });
 
-  test("no paragraph of About you, Settings or Bank pull is wider than the reading width, and the text box fills its card", async ({
+  test("no paragraph of About you, Settings or Bank pull is wider than the reading width, and a list's box fills its card", async ({
     page,
   }) => {
     await startSignedIn(page);
@@ -198,10 +199,11 @@ test.describe(`running text at ${String(LAPTOP.width)} px wide`, () => {
     }
 
     await page.goto("/profile");
-    const textBox = await boxOf(field(page, "About you and what you want"));
-    // The text's card is the form's first part.
-    const card = page.getByRole("main").locator("form > div").first();
-    expect(textBox.width).toBe(await insideWidth(card));
+    const listBox = await boxOf(boxAround(listInput(page, "Roles", "Want")));
+    expect(listBox.width).toBeCloseTo(
+      await insideWidth(card(page, "Roles")),
+      1,
+    );
   });
 });
 

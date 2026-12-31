@@ -174,7 +174,7 @@ function saveComparedRead(
 
 // Opus's read of a saved job's posting, then the second model's check of it,
 // then the build that waits for them. A run that finds the read goes on with
-// what is missing. No score is queued: the posting is not scored again (0136).
+// what is missing. No score is queued: the posting is not scored again.
 export function createReadSavedPosting(
   dependencies: ReadSavedPostingDependencies,
 ) {

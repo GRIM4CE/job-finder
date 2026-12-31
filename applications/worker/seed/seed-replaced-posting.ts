@@ -12,11 +12,10 @@ import { createFakeListingClient } from "@job-finder/job-posting-client/fake-lis
 import { createFakeTypeSafeClient } from "@job-finder/typesafe-client/fake-typesafe-client";
 import { createDeepReadPosting } from "../deep-read-posting-handler.ts";
 import { createFilterPosting } from "../filter-posting-handler.ts";
-import { readPostingTask } from "../posting-task.ts";
 import { createReadOwnerListing } from "../read-owner-listing-handler.ts";
 import { createScorePosting } from "../score-posting-handler.ts";
 import type { TaskHandlers } from "../tick.ts";
-import { runDueTasks } from "./run-due-tasks.ts";
+import { runTasksOfPosting } from "./run-due-tasks.ts";
 import { seedReadPosting } from "./seed-read-posting.ts";
 
 const DAILY_CAP_DOLLARS = 5;
@@ -71,17 +70,6 @@ const HANDLERS: TaskHandlers = {
   [SCORE_POSTING_TASK_KIND]: createScorePosting(dependencies),
 };
 
-// Runs the posting's own tasks, and leaves the other postings' tasks queued.
-function runTasksOf(database: Database, postingId: number): Promise<void> {
-  return runDueTasks(
-    database,
-    HANDLERS,
-    (task) =>
-      readPostingTask(JSON.parse(task.payload), task.kind).postingId !==
-      postingId,
-  );
-}
-
 // A job whose alert's page could not be read.
 function seedUnread(
   database: Database,
@@ -113,7 +101,7 @@ async function seedLinks(
   for (const { company, link } of LINKS_TO_READ) {
     const id = seedUnread(database, profileVersionId, company);
     giveLink(database, id, link);
-    await runTasksOf(database, id);
+    await runTasksOfPosting(database, HANDLERS, id);
   }
 }
 
@@ -137,6 +125,6 @@ export async function seedReplacedPosting(
   if (!isSaved) {
     throw new Error("The seed could not replace a posting.");
   }
-  await runTasksOf(database, id);
+  await runTasksOfPosting(database, HANDLERS, id);
   await seedLinks(database, profileVersionId);
 }

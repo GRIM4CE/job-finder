@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { getSharedDatabase } from "@job-finder/database/database-connection";
 import { findMailAccount } from "@job-finder/database/mail-account-queries";
-import { isHidingAgencies as readHidingAgencies } from "@job-finder/database/search-setting-queries";
+import {
+  readSearchSwitches,
+  type SearchSwitches,
+} from "@job-finder/database/search-setting-queries";
 import {
   type JobsSort,
   listFeedPostings,
@@ -48,7 +51,12 @@ import {
 } from "../views/page-number";
 import { isNewList, type NewList } from "../views/jobs-views";
 import { SearchRow } from "../search-filters/search-row";
-import { AgenciesHiddenLine, EmptyJobs, NoNewJobs } from "./empty-search";
+import {
+  EmptyJobs,
+  HiddenLines,
+  isFirstRunSearch,
+  NoNewJobs,
+} from "./empty-search";
 import { SortSelect } from "./list-selects";
 import { PageControls } from "./page-controls";
 import { SavedJobWeeks } from "./saved-job-weeks";
@@ -71,13 +79,19 @@ function PostingsColumn({
   );
 }
 
-function NothingHere({ isHidingAgencies }: { isHidingAgencies: boolean }) {
+// A list of saved jobs hides nothing.
+const NOTHING_HIDDEN: SearchSwitches = {
+  isHidingAgencies: false,
+  isHidingContracts: false,
+};
+
+function NothingHere({ switches }: { switches: SearchSwitches }) {
   return (
     <div className={styles.nothingHere}>
       <Text as="p" variant="muted">
         Nothing here yet.
       </Text>
-      {isHidingAgencies ? <AgenciesHiddenLine /> : undefined}
+      <HiddenLines {...switches} />
     </div>
   );
 }
@@ -303,7 +317,7 @@ function StageView({
   });
   return savedJobs.length === 0 ? (
     <PostingsColumn>
-      <NothingHere isHidingAgencies={false} />
+      <NothingHere switches={NOTHING_HIDDEN} />
     </PostingsColumn>
   ) : (
     <SavedJobList
@@ -333,34 +347,24 @@ type JobsPageProps = {
   readonly counts: ViewCounts;
 };
 
-function isFirstRun(counts: ViewCounts): boolean {
-  return (
-    Object.values(counts).every((count) => count === 0) &&
-    findMailAccount(getSharedDatabase(process.env)) === undefined
-  );
-}
-
 type NewViewProps = Pick<
   JobsPageProps,
   "counts" | "mailSentence" | "requestedPage" | "sort"
-> & { view: NewList; isHidingAgencies: boolean };
+> & { view: NewList; switches: SearchSwitches };
 
 function NewListBody({
   view,
   counts,
   mailSentence,
-  isHidingAgencies,
+  switches,
   ...order
 }: NewViewProps) {
   const total = counts[view];
   if (total === 0) {
     return view === "new" ? (
-      <NoNewJobs
-        mailSentence={mailSentence}
-        isHidingAgencies={isHidingAgencies}
-      />
+      <NoNewJobs mailSentence={mailSentence} switches={switches} />
     ) : (
-      <NothingHere isHidingAgencies={isHidingAgencies} />
+      <NothingHere switches={switches} />
     );
   }
   return view === "unverified" ? (
@@ -371,15 +375,10 @@ function NewListBody({
 }
 
 function NewView(props: NewViewProps) {
-  const { view, counts, isHidingAgencies, sort } = props;
+  const { view, counts, switches, sort } = props;
   return (
     <PostingsColumn isCentered={view === "new" && counts.new === 0}>
-      <SearchRow
-        view={view}
-        counts={counts}
-        sort={sort}
-        isHidingAgencies={isHidingAgencies}
-      />
+      <SearchRow view={view} counts={counts} sort={sort} switches={switches} />
       <NewListBody {...props} />
     </PostingsColumn>
   );
@@ -389,15 +388,15 @@ function ViewBody({
   view,
   counts,
   mailSentence,
-  isHidingAgencies,
+  switches,
   ...order
-}: Omit<JobsPageProps, "band"> & { isHidingAgencies: boolean }) {
+}: Omit<JobsPageProps, "band"> & { switches: SearchSwitches }) {
   return isNewList(view) ? (
     <NewView
       view={view}
       counts={counts}
       mailSentence={mailSentence}
-      isHidingAgencies={isHidingAgencies}
+      switches={switches}
       {...order}
     />
   ) : (
@@ -405,12 +404,12 @@ function ViewBody({
   );
 }
 
-// With the switch on, a Search that shows nothing is not a first run: the
-// icon that turns it off must stay in reach.
 export async function JobsPage({ band, ...list }: JobsPageProps) {
   await requireSignedInSession();
-  const isHidingAgencies = readHidingAgencies(getSharedDatabase(process.env));
-  if (!isHidingAgencies && list.view === "new" && isFirstRun(list.counts)) {
+  const database = getSharedDatabase(process.env);
+  const switches = readSearchSwitches(database);
+  const hasMailAccount = () => findMailAccount(database) !== undefined;
+  if (isFirstRunSearch(list.view, list.counts, switches, hasMailAccount)) {
     return (
       <>
         {band}
@@ -421,7 +420,7 @@ export async function JobsPage({ band, ...list }: JobsPageProps) {
   return (
     <>
       {band}
-      <ViewBody {...list} isHidingAgencies={isHidingAgencies} />
+      <ViewBody {...list} switches={switches} />
     </>
   );
 }

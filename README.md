@@ -68,8 +68,8 @@ More detail:
   current
 - [Code conventions](documentation/code-conventions.md)
 
-Some comments name a "record". Those are design notes kept outside this
-repository.
+Some database migrations name a "record". Those are design notes kept outside
+this repository.
 
 ## Run it
 

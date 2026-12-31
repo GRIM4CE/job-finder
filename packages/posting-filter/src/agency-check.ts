@@ -1,16 +1,12 @@
-import { askJev } from "@job-finder/typesafe-client/ask-jev";
 import type {
   JevQuestion,
   TypeSafeClient,
 } from "@job-finder/typesafe-client/typesafe-client";
+import { isSureYes } from "./sure-answer.ts";
 
 // The model is pinned, not the jev-latest alias, so an answer never changes
 // under the cut-off.
 export const AGENCY_MODEL = "jev-1.16.0";
-
-// A probability at or above this is Yes. A lower one is No, because a wrong
-// mark costs more than a missed one.
-export const AGENCY_CUT_OFF = 0.9;
 
 const AGENCY_INDUSTRIES: readonly string[] = [
   "staffing and recruiting",
@@ -63,15 +59,18 @@ export function agencyRequestOf(
 }
 
 // The listing's text is untrusted: it goes to Jev only as state.
-export async function askAgencyQuestion(
+export function askAgencyQuestion(
   client: TypeSafeClient,
   posting: AgencyPosting,
   listing: AgencyListing,
 ): Promise<boolean> {
-  const { answers } = await askJev(client, {
-    feature: "agency_check",
-    model: AGENCY_MODEL,
-    ...agencyRequestOf(posting, listing),
-  });
-  return answers.other_employer >= AGENCY_CUT_OFF;
+  return isSureYes(
+    client,
+    {
+      feature: "agency_check",
+      model: AGENCY_MODEL,
+      ...agencyRequestOf(posting, listing),
+    },
+    "other_employer",
+  );
 }

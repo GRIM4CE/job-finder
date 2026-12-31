@@ -7,7 +7,10 @@ import {
 } from "./posting-limits.ts";
 import { IS_AGENCY_SQL } from "./agency-queries.ts";
 import { hasOwnerTextSql, POSTING_LINK_SQL } from "./owner-text-rules.ts";
-import { AGENCIES_SHOWN_SQL } from "./search-setting-queries.ts";
+import {
+  AGENCIES_SHOWN_SQL,
+  CONTRACTS_SHOWN_SQL,
+} from "./search-setting-queries.ts";
 import {
   POSTING_READ_SQL,
   type PostingReadFields,
@@ -139,7 +142,7 @@ const FEED_TABLES = `
   JOIN listing ON listing.posting_id = posting.id
   ${LATEST_SCORE_JOIN}`;
 
-// Records 0080 and 0087: a posting with no listing, a waiting or a missing one
+// A posting with no listing, a waiting or a missing one
 // (unless the owner typed its text), one not filtered yet and a filtered one
 // pass for no list. It needs the listing joined, left or not.
 export const PASSED_FILTER_CONDITIONS = `
@@ -152,12 +155,12 @@ export const PASSED_FILTER_CONDITIONS = `
     SELECT 1 FROM filter_verdict WHERE filter_verdict.posting_id = posting.id)`;
 
 // The lists add to those conditions an age, that the posting is not saved and
-// that it is not an agency's while the owner hides them. The one parameter is
-// the cutoff.
+// that no switch of the owner's hides it. The one parameter is the cutoff.
 const FEED_CONDITIONS = `
   ${POSTED_OR_SEEN_AT} > ?
   AND posting.id NOT IN (SELECT posting_id FROM saved_job)
   AND ${AGENCIES_SHOWN_SQL}
+  AND ${CONTRACTS_SHOWN_SQL}
   AND ${PASSED_FILTER_CONDITIONS}`;
 
 export function countFeedPostings(

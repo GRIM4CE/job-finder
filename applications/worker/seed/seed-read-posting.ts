@@ -83,6 +83,8 @@ export type ReadPostingSpec = {
   readonly hasNoLink?: boolean;
   // Too little text to be read, so the posting is marked.
   readonly isDescriptionTooShort?: boolean;
+  // A line the description ends with, that says the job is a contract.
+  readonly contractLine?: string;
   // When the page was read, for a listing not read just now.
   readonly readAt?: string;
 };
@@ -244,6 +246,15 @@ function insertVerdicts(
   }
 }
 
+function descriptionFor(spec: ReadPostingSpec, content: JobContent): string {
+  if (spec.isDescriptionTooShort === true) {
+    return TWO_LINE_DESCRIPTION;
+  }
+  return spec.contractLine === undefined
+    ? content.description
+    : `${content.description}\n${spec.contractLine}`;
+}
+
 function saveRead(
   database: Database,
   postingId: number,
@@ -265,10 +276,7 @@ function saveRead(
       ),
       salaryPeriod: "year",
       salaryCurrency: "USD",
-      description:
-        spec.isDescriptionTooShort === true
-          ? TWO_LINE_DESCRIPTION
-          : content.description,
+      description: descriptionFor(spec, content),
       industry: content.industry,
       postedAt: hoursAgo(spec.hoursOld),
     },

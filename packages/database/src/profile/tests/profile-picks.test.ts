@@ -53,4 +53,15 @@ describe("picksOf", () => {
   test("gives the lists of a version that has them, each in its order", () => {
     expect(picksOf(savedVersion(PICKS))).toEqual(PICKS);
   });
+
+  test("gives the level, the office days and the salary looked for of a version that has them", () => {
+    const picks: ProfilePicks = {
+      ...PICKS,
+      levelsWanted: ["Senior", "Staff"],
+      mostOfficeDays: 0,
+      targetSalaryCents: 14_000_000,
+    };
+
+    expect(picksOf(savedVersion(picks))).toStrictEqual(picks);
+  });
 });

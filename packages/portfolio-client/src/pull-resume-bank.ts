@@ -1,9 +1,13 @@
-import type { Database } from "@job-finder/database/database-connection";
+import {
+  type Database,
+  runInTransaction,
+} from "@job-finder/database/database-connection";
 import { getBankSource } from "@job-finder/database/bank-source-queries";
 import {
   addBankVersionIfNewer,
   type BankVersionAddition,
 } from "@job-finder/database/bank-version-queries";
+import { queueRoleSuggestionTask } from "@job-finder/database/suggested-role-queries";
 import type { Environment } from "@job-finder/utilities/environment";
 import { fetchResumeFile } from "./fetch-resume-file.ts";
 import { type PullFailure, readResumeBank } from "./resume-bank.ts";
@@ -59,11 +63,18 @@ export async function pullResumeBank(
   if (!reading.isRead) {
     return { kind: "failed", failure: reading.failure };
   }
-  const addition = addBankVersionIfNewer(database, {
-    fileVersion: reading.bank.version,
-    fileModifiedAt: reading.bank.modifiedAt,
-    pulledAt: now.toISOString(),
-    body: file.body,
+  // A new copy has no suggested roles yet.
+  const addition = runInTransaction(database, () => {
+    const added = addBankVersionIfNewer(database, {
+      fileVersion: reading.bank.version,
+      fileModifiedAt: reading.bank.modifiedAt,
+      pulledAt: now.toISOString(),
+      body: file.body,
+    });
+    if (added.outcome === "added") {
+      queueRoleSuggestionTask(database, now);
+    }
+    return added;
   });
   return outcomeOf(addition, reading.bank.version);
 }

@@ -8,7 +8,18 @@ export type ProfilePicks = {
   readonly industriesRuledOut: readonly string[];
   readonly technologiesWanted: readonly string[];
   readonly technologiesRuledOut: readonly string[];
+  // Optional, so that a version saved before them can still be read.
+  readonly levelsWanted?: readonly string[];
+  // From 0, which is remote only, to 5.
+  readonly mostOfficeDays?: number;
+  readonly targetSalaryCents?: number;
 };
+
+// The keys that hold a list of entries.
+export type PickListKey = Exclude<
+  keyof ProfilePicks,
+  "mostOfficeDays" | "targetSalaryCents"
+>;
 
 // Undefined for a version saved before picks were kept.
 export function picksOf(

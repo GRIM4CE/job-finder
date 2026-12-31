@@ -142,7 +142,7 @@ describe("the filter_posting task, marking an agency", () => {
 
     await handlerWith(jev)(database, NOW, { postingId });
 
-    expect(jev.createTypeSafeClient).toHaveBeenCalledTimes(2);
+    expect(jev.createTypeSafeClient).toHaveBeenCalledTimes(3);
   });
 
   test("still checks a posting with no home country in the profile, so with no location call", async () => {
@@ -152,7 +152,7 @@ describe("the filter_posting task, marking an agency", () => {
 
     await handlerWith(jev)(database, NOW, { postingId });
 
-    expect(jev.asks).toHaveBeenCalledTimes(1);
+    expect(jev.asks).toHaveBeenCalledTimes(2);
     expect(marks(database)).toEqual([{ posting_id: postingId, is_agency: 1 }]);
   });
 });

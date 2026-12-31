@@ -214,7 +214,7 @@ describe("what is never cut", () => {
   });
 });
 
-describe("one that record 0147 never takes off for its pair", () => {
+describe("one that a build never takes off for its pair", () => {
   // Preferred, so that no bullet is kept as the only proof of one.
   const asks = [
     askOf(1, "React", "preferred"),

@@ -190,7 +190,7 @@ describe("filter_posting", () => {
 
     await filter(createTypeSafeClient, postingId);
 
-    expect(createTypeSafeClient).toHaveBeenCalledTimes(2);
+    expect(createTypeSafeClient).toHaveBeenCalledTimes(3);
     expect(rowsOf("filter_verdict")).toHaveLength(3);
     expect(readTasks()).toHaveLength(1);
     expect(scoreTasks()).toEqual([]);

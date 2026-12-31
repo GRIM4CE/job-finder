@@ -104,6 +104,19 @@ describe("checkSalary, with yearly pay", () => {
     });
   });
 
+  test("passes a top between the minimum and the salary the owner is looking for", () => {
+    const wanting = {
+      ...profile,
+      picks: JSON.stringify({ targetSalaryCents: 14_000_000 }),
+    };
+
+    expect(checkSalary(detailsWith(yearly(12_500_000)), wanting)).toEqual({
+      outcome: "pass",
+      reason:
+        "Pay tops out at $125,000 a year, at or above the minimum of $110,000.",
+    });
+  });
+
   test("compares the top, not the bottom, of a range", () => {
     const range = {
       minimumCents: 9_000_000,
