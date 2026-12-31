@@ -1,6 +1,6 @@
 # Worker
 
-The Node process that turns job-alert email into read and scored postings. It shares the database with the web app and works through the `task` table one task at a time: each tick takes the next due task and runs its handler.
+The Node process that turns job-alert email, and the jobs of a job board, into read and scored postings. It shares the database with the web app and works through the `task` table one task at a time: each tick takes the next due task and runs its handler.
 
 `pnpm lint` fails when a task kind or a file here is missing from this page.
 
@@ -11,6 +11,10 @@ flowchart TD
   clock(["Every tick"]) -- "every 15 minutes" --> poll["poll_mail"]
   clock -- "once a day" --> close["close_silent_applications"]
   clock -- "once a week" --> names["suggest_skill_names"]
+  clock -- "every 4 hours" --> check["check_himalayas"]
+  check -- "each new job the free rules keep" --> sortJob["sort_board_job"]
+  sortJob -- "added: a posting with its listing read" --> filter
+  sortJob -- "left out" --> leftOut(["Not added"])
   start(["Worker starts"]) -- "stuck postings" --> read
   start -- "stuck postings" --> filter
   start -- "postings with no posted time" --> postedTime["read_posted_time"]
@@ -49,6 +53,12 @@ flowchart TD
 `filter_posting` also asks Jev, of a posting no rule filtered out, whether it is an agency's and whether it is a contract job. The two are asked apart and stored with the verdicts. One that fails, or is over the budget, stores no mark and holds nothing back.
 
 `read_owner_listing`, `read_listing` and `read_posted_time` keep a gap between reads of one site, so a site that limits requests is not asked too often. A site that refuses a page is paused for 15 minutes, or for as long as it asks, up to an hour. A link the owner gave is still read during a pause. Handlers are safe to run twice. `deep_read_posting` does not read a description under 700 characters: it stores a `too_short` read and makes no call, from Retry too. The score waits for the read: the read's task queues it however the read ended, done, failed, over the budget or too short, after the second check of what could rule the owner out. Until then the posting's score shows as waiting.
+
+## Jobs from a board
+
+A board is a source of jobs other than alert email. Himalayas is the only one. `check_himalayas` searches it for the roles and then the technologies wanted, narrowed to the home country of the resume bank. With no picks or no bank copy it asks nothing. It drops a job that is old, volunteer work, of an unwanted title, paid too little or one the app has, and stores each other one in `board_job`, which keeps it from being sorted twice. A search that fails keeps what was found and is tried again.
+
+`sort_board_job` has Claude Haiku 5.5 sort one job, in one call, after asking whether the job's page is gone. A job sorted in becomes a posting with its board and a listing already read, so the filter and the score take it as they take any other. Over the budget, and after the last failed try, it is added unsorted. Both tasks come after every task of a job from an alert, so no job from an alert waits behind them. `JOB_BOARD_CLIENT` set to `fake` asks no board: the fake reads what `JOB_BOARD_FAKE_PATH` holds.
 
 ## The profile a score reads
 
@@ -111,10 +121,12 @@ The order is the order in which due tasks are taken, set in [`worker.ts`](worker
 | `sort_by_profile_filters`   | [`sort-by-profile-filters-handler.ts`](sort-by-profile-filters-handler.ts)                                                                                                         | `posting-reading`, `anthropic-client`                                                      | `profile-filter-task.ts` in the database, on each cause above; the worker at start; the web app's Retry                       |
 | `read_listing`              | [`read-listing-handler.ts`](read-listing-handler.ts), with [`listing-retries.ts`](listing-retries.ts)                                                                              | `job-posting-client`, `anthropic-client` when Claude reads the page                        | `record-parsed-postings.ts` in `gmail-client` for a new posting; the web app's Retry; the worker at start for a stuck posting |
 | `read_posted_time`          | [`read-posted-time-handler.ts`](read-posted-time-handler.ts)                                                                                                                       | `job-posting-client`                                                                       | The worker at start, for a posting whose posted time is not known                                                             |
+| `check_himalayas`           | [`check-himalayas-handler.ts`](check-himalayas-handler.ts)                                                                                                                         | `himalayas-client`, `posting-sorting`, `posting-filter`, `portfolio-client`                | [`tick.ts`](tick.ts), every 4 hours                                                                                           |
+| `sort_board_job`            | [`sort-board-job-handler.ts`](sort-board-job-handler.ts)                                                                                                                           | `posting-sorting`, `anthropic-client`, `himalayas-client`, `portfolio-client`              | `board-job-queries.ts` in the database, when the check stores a job                                                           |
 | `close_silent_applications` | [`close-silent-applications-handler.ts`](close-silent-applications-handler.ts)                                                                                                     | The database only                                                                          | [`tick.ts`](tick.ts), once a day                                                                                              |
 | `suggest_skill_names`       | [`suggest-skill-names-handler.ts`](suggest-skill-names-handler.ts)                                                                                                                 | `posting-reading`, `anthropic-client`                                                      | [`tick.ts`](tick.ts), once a week                                                                                             |
 
-A task that throws is tried again later, and after its last try it fails. Seven then run a failure step, so a crash never hides a job or leaves the replace page reading for good: a failed `read_owner_listing` marks the link missing, unless the task of a later link is still open, a failed `read_listing` marks the listing missing, which puts the posting in Unverified with Retry, a failed `filter_posting` passes each rule it had no answer for, and a failed `deep_read_posting` stores a failed read, so the job page says that the job could not be read, and queues the score. It stores none when the posting has a done first read: then only the second check of what could rule the owner out was lost, the warnings of the read still show, and the score is queued all the same. A failed `read_saved_posting` stores a failed save read, unless a done one is there, and ends the build that waits for it; with a done one the build goes on. A failed `build_resume` leaves its resume failed, and a failed `review_resume` leaves its review failed and the resume built.
+A task that throws is tried again later, and after its last try it fails. Eight then run a failure step, so a crash never hides a job or leaves the replace page reading for good: a failed `read_owner_listing` marks the link missing, unless the task of a later link is still open, a failed `read_listing` marks the listing missing, which puts the posting in Unverified with Retry, a failed `filter_posting` passes each rule it had no answer for, and a failed `deep_read_posting` stores a failed read, so the job page says that the job could not be read, and queues the score. It stores none when the posting has a done first read: then only the second check of what could rule the owner out was lost, the warnings of the read still show, and the score is queued all the same. A failed `read_saved_posting` stores a failed save read, unless a done one is there, and ends the build that waits for it; with a done one the build goes on. A failed `build_resume` leaves its resume failed, and a failed `review_resume` leaves its review failed and the resume built. A failed `sort_board_job` adds its job unsorted, unless the app has it by then.
 
 ## Other files
 

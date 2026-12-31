@@ -71,6 +71,24 @@ describe("validateWorkerSettings", () => {
       validateWorkerSettings({ ...VALID, LISTING_CLIENT: "mock" }),
     ).toThrow(/LISTING_CLIENT/);
   });
+
+  test.each([
+    [undefined, "real"],
+    ["", "real"],
+    ["real", "real"],
+    ["fake", "fake"],
+  ])("accepts JOB_BOARD_CLIENT %j and says %s", (value, chosen) => {
+    expect(
+      validateWorkerSettings({ ...VALID, JOB_BOARD_CLIENT: value })
+        .jobBoardClient,
+    ).toBe(chosen);
+  });
+
+  test("names JOB_BOARD_CLIENT when it is anything else", () => {
+    expect(() =>
+      validateWorkerSettings({ ...VALID, JOB_BOARD_CLIENT: "mock" }),
+    ).toThrow(/JOB_BOARD_CLIENT/);
+  });
 });
 
 describe("the Claude settings", () => {

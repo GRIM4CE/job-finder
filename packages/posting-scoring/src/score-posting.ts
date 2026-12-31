@@ -10,6 +10,7 @@ import {
   type ClaudeRequest,
   UnusableAnswerError,
 } from "@job-finder/anthropic-client/ask-claude";
+import { labeled, lines } from "@job-finder/utilities/labeled-lines";
 import { amountText, salaryText } from "@job-finder/utilities/salary-text";
 import { isFilled, trimmedText } from "@job-finder/utilities/text-checks";
 import { isObject } from "@job-finder/utilities/type-checks";
@@ -172,13 +173,9 @@ function homeText(home: OwnerHome): string | undefined {
   return parts.length === 0 ? undefined : `Home: ${parts.join(", ")}`;
 }
 
-function lines(fields: readonly (string | null | undefined)[]): string {
-  return fields.filter(isFilled).join("\n");
-}
-
 // A version with picks is scored from them and the resume, and its long text is
 // not sent. An older version is scored from its text.
-function profileText(
+export function profileText(
   profile: ScoringProfile,
   home: OwnerHome,
   bank: ResumeBank | undefined,
@@ -198,10 +195,6 @@ function profileText(
     blocks = [profileTextOf(picks, bank), lines(rest)];
   }
   return neutralizeTags(blocks.filter(isFilled).join("\n\n"), WRAPPER_TAGS);
-}
-
-function labeled(label: string, value: string | null | undefined) {
-  return isFilled(value) ? `${label}: ${value}` : undefined;
 }
 
 function postingText(posting: ScoredPosting, details: ListingDetails): string {

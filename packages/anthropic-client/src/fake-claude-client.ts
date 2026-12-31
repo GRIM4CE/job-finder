@@ -6,6 +6,7 @@ import type {
   ClaudeClient,
   ClaudeMessage,
 } from "./claude-client.ts";
+import { fakeBoardSort } from "./fake-board-sort.ts";
 import { joinedText } from "./message-content.ts";
 
 export const FAKE_LISTING_DESCRIPTION = [
@@ -376,6 +377,7 @@ const ANSWERS_FROM_TEXT: Readonly<
   resume_review: fakeResumeReview,
   profile_filtering: fakeFilterMatches,
   skill_name_grouping: fakeSkillNames,
+  board_sorting: fakeBoardSort,
 };
 
 function fakeAnswerOf(

@@ -54,6 +54,7 @@ function insertReadPosting(overrides: Partial<NewPosting> = {}): PostingRow {
 function asNew(row: PostingRow) {
   return {
     ...row,
+    link_board: null,
     industry: null,
     is_agency: 0,
     posted_at: null,
@@ -80,6 +81,7 @@ describe("insertPosting", () => {
       url: "https://jobs.example.com/frontend-engineer",
       first_seen_at: FIRST_SEEN_AT,
       last_seen_at: LAST_SEEN_AT,
+      board: null,
     });
     expect(database.prepare("SELECT * FROM posting").all()).toEqual([row]);
   });

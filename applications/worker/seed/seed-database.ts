@@ -7,6 +7,7 @@ import {
 } from "@job-finder/database/migration-runner";
 import { validateGmailSettings } from "@job-finder/gmail-client/gmail-settings";
 import { seedBank } from "./seed-bank.ts";
+import { scoreBoardJobLow, writeFakeBoard } from "./seed-board-jobs.ts";
 import { seedContractPostings } from "./seed-contract-postings.ts";
 import { seedDeepReads, seedSkillNames } from "./seed-deep-reads.ts";
 import {
@@ -25,6 +26,7 @@ import { seedSavedJobs } from "./seed-saved-jobs.ts";
 
 export const DATABASE_FILE_NAME = "job-finder.sqlite";
 export const MESSAGES_FOLDER_NAME = "fake-messages";
+const BOARD_FOLDER_NAME = "fake-boards";
 
 // What the mail cannot make, added once the worker has read it.
 async function seedBesideMail(
@@ -43,6 +45,7 @@ async function seedBesideMail(
     await seedReplacedPosting(seeded, profileVersionId);
     await seedContractPostings(seeded, profileVersionId);
     await seedSkillNames(seeded, new Date());
+    scoreBoardJobLow(seeded, profileVersionId);
     await seedProfileFilters(seeded);
   } finally {
     seeded.close();
@@ -50,8 +53,8 @@ async function seedBesideMail(
 }
 
 // The folder is deleted first, so a run starts empty. The profile and the bank
-// are stored before the worker reads the mail, so its jobs are checked against
-// them. Everything the mail cannot make is added afterward.
+// are stored before the worker reads the mail and checks the board, so its jobs
+// are checked against them. Everything the mail cannot make is added afterward.
 export async function seedDatabase(
   folder: string,
   tokenKeyBase64: string,
@@ -64,6 +67,7 @@ export async function seedDatabase(
   mkdirSync(folder, { recursive: true });
   const databasePath = path.join(folder, DATABASE_FILE_NAME);
   const messagesFolder = path.join(folder, MESSAGES_FOLDER_NAME);
+  const boardFolder = path.join(folder, BOARD_FOLDER_NAME);
 
   const database = openDatabase(databasePath);
   migrateDatabase(database, MIGRATIONS_FOLDER);
@@ -71,12 +75,14 @@ export async function seedDatabase(
   await seedBank(database);
   connectFakeMailAccount(database, tokenKey);
   copyAlertEmails(messagesFolder);
+  writeFakeBoard(boardFolder, new Date());
   queueMailCheck(database);
   database.close();
 
   await runWorkerUntilIdle({
     databasePath,
     messagesFolder,
+    boardFolder,
     tokenKey: tokenKeyBase64,
   });
 

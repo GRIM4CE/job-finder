@@ -256,6 +256,28 @@ describe("the fake Claude client", () => {
     expect(fakeResumeReview(userText).comments).toHaveLength(1);
   });
 
+  test.each([
+    ["A frontend job.", 80],
+    ["This job fits nobody who reads it.", 10],
+  ])("sorts %j with a fit of %i, and records the call", async (text, fit) => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "board_sorting",
+      userText: text,
+    });
+
+    expect(answer).toEqual({ isOpenToHome: "yes", ruledOut: "", fit });
+    expect(database.prepare("SELECT * FROM model_call").all()).toMatchObject([
+      { feature: "board_sorting", model: "claude-haiku-5-5" },
+    ]);
+  });
+
   test("throws for any other feature, and records nothing", async () => {
     const client = createFakeClaudeClient({
       database,

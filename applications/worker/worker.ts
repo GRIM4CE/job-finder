@@ -7,6 +7,9 @@ import {
   migrateDatabase,
 } from "@job-finder/database/migration-runner";
 import { chooseGmailClient } from "@job-finder/gmail-client/choose-gmail-client";
+import { SORT_BOARD_JOB_TASK_KIND } from "@job-finder/database/board-job-queries";
+import { chooseHimalayasClient } from "@job-finder/himalayas-client/choose-himalayas-client";
+import { CHECK_HIMALAYAS_TASK_KIND } from "@job-finder/himalayas-client/himalayas-client";
 import { POLL_MAIL_TASK_KIND } from "@job-finder/gmail-client/gmail-client";
 import {
   FILTER_POSTING_TASK_KIND,
@@ -36,6 +39,7 @@ import { REVIEW_RESUME_TASK_KIND } from "@job-finder/database/review-finding-que
 import { chooseTypeSafeClient } from "@job-finder/typesafe-client/typesafe-client";
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { createBuildResume, failBuildResume } from "./build-resume-handler.ts";
+import { createCheckHimalayas } from "./check-himalayas-handler.ts";
 import { closeSilentApplicationsTask } from "./close-silent-applications-handler.ts";
 import {
   createDeepReadPosting,
@@ -66,6 +70,10 @@ import {
 } from "./review-resume-handler.ts";
 import { createScorePosting } from "./score-posting-handler.ts";
 import {
+  createSortBoardJob,
+  failSortBoardJob,
+} from "./sort-board-job-handler.ts";
+import {
   createSortByProfileFilters,
   queueMissingFilterSorting,
 } from "./sort-by-profile-filters-handler.ts";
@@ -86,6 +94,7 @@ const FAILURE_STEPS: FailureSteps = {
   [REVIEW_RESUME_TASK_KIND]: failReviewResume,
   [FILTER_POSTING_TASK_KIND]: failFilterPosting,
   [DEEP_READ_POSTING_TASK_KIND]: failDeepReadPosting,
+  [SORT_BOARD_JOB_TASK_KIND]: failSortBoardJob,
 };
 const USAGE =
   "Start it with one argument: run (keep going), once (one tick) or until-idle (ticks until no task is due).";
@@ -138,6 +147,18 @@ function modelsOf({
   };
 }
 
+// Jobs from a board, which wait behind every job from an alert.
+function boardHandlersOf(models: ReturnType<typeof modelsOf>): TaskHandlers {
+  const himalayasClient = chooseHimalayasClient(process.env);
+  return {
+    [CHECK_HIMALAYAS_TASK_KIND]: createCheckHimalayas({ himalayasClient }),
+    [SORT_BOARD_JOB_TASK_KIND]: createSortBoardJob({
+      himalayasClient,
+      ...models,
+    }),
+  };
+}
+
 // The order is the order in which due tasks of each kind are taken.
 function handlersOf(
   settings: ReturnType<typeof validateWorkerSettings>,
@@ -175,6 +196,7 @@ function handlersOf(
       client: chooseListingClient(process.env),
       siteGap,
     }),
+    ...boardHandlersOf(models),
     [CLOSE_SILENT_APPLICATIONS_TASK_KIND]: closeSilentApplicationsTask,
     [SUGGEST_SKILL_NAMES_TASK_KIND]: createSuggestSkillNames(models),
   };

@@ -1,3 +1,4 @@
+import type { JobBoard } from "@job-finder/database/board-job-queries";
 import { Card } from "@job-finder/design-system/card";
 import { Text } from "@job-finder/design-system/text";
 import { isWebAddress } from "@job-finder/utilities/web-address";
@@ -19,6 +20,8 @@ type JobFactsCardProps = {
   // place.
   readonly isAgency?: boolean;
   readonly url: string | null;
+  // The board whose link url is, when it is a board's.
+  readonly linkBoard?: JobBoard | null;
   // Set on a card that opens the job's page from its title.
   readonly titleHref?: string;
   // The score badge, or what stands in its place on Search.
@@ -80,18 +83,24 @@ function Foot({
   title,
   company,
   url,
+  linkBoard,
   timeText,
   moveLines,
   end,
 }: Pick<
   JobFactsCardProps,
-  "title" | "company" | "url" | "timeText" | "moveLines" | "end"
+  "title" | "company" | "url" | "linkBoard" | "timeText" | "moveLines" | "end"
 >) {
   return (
     <div className={styles.foot}>
       <Text as="p" variant="hint" className={styles.details}>
         {isWebAddress(url) ? (
-          <PostingLink url={url} title={title} company={company} />
+          <PostingLink
+            url={url}
+            title={title}
+            company={company}
+            linkBoard={linkBoard}
+          />
         ) : null}
         {timeText === undefined ? null : (
           <span className={styles.time}>{timeText}</span>
@@ -168,6 +177,7 @@ export function JobFactsCard(props: JobFactsCardProps) {
         title={props.title}
         company={props.company}
         url={props.url}
+        linkBoard={props.linkBoard}
         timeText={props.timeText}
         moveLines={props.moveLines}
         end={props.end}

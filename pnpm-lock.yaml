@@ -324,6 +324,9 @@ importers:
       '@job-finder/gmail-client':
         specifier: workspace:*
         version: link:../../packages/gmail-client
+      '@job-finder/himalayas-client':
+        specifier: workspace:*
+        version: link:../../packages/himalayas-client
       '@job-finder/job-posting-client':
         specifier: workspace:*
         version: link:../../packages/job-posting-client
@@ -339,6 +342,9 @@ importers:
       '@job-finder/posting-scoring':
         specifier: workspace:*
         version: link:../../packages/posting-scoring
+      '@job-finder/posting-sorting':
+        specifier: workspace:*
+        version: link:../../packages/posting-sorting
       '@job-finder/resume-building':
         specifier: workspace:*
         version: link:../../packages/resume-building
@@ -414,6 +420,25 @@ importers:
       postal-mime:
         specifier: 4.2.1
         version: 4.2.1
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/himalayas-client:
+    dependencies:
+      '@job-finder/database':
+        specifier: workspace:*
+        version: link:../database
+      '@job-finder/http-client':
+        specifier: workspace:*
+        version: link:../http-client
+      '@job-finder/job-posting-client':
+        specifier: workspace:*
+        version: link:../job-posting-client
+      '@job-finder/utilities':
+        specifier: workspace:*
+        version: link:../utilities
     devDependencies:
       vitest:
         specifier: ^5.1.2
@@ -521,6 +546,28 @@ importers:
       '@job-finder/portfolio-client':
         specifier: workspace:*
         version: link:../portfolio-client
+      '@job-finder/utilities':
+        specifier: workspace:*
+        version: link:../utilities
+    devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/posting-sorting:
+    dependencies:
+      '@job-finder/anthropic-client':
+        specifier: workspace:*
+        version: link:../anthropic-client
+      '@job-finder/database':
+        specifier: workspace:*
+        version: link:../database
+      '@job-finder/portfolio-client':
+        specifier: workspace:*
+        version: link:../portfolio-client
+      '@job-finder/posting-scoring':
+        specifier: workspace:*
+        version: link:../posting-scoring
       '@job-finder/utilities':
         specifier: workspace:*
         version: link:../utilities

@@ -24,6 +24,7 @@ export type WorkerSettings = {
   readonly database: DatabaseSettings;
   readonly gmail: GmailSettings;
   readonly listingClient: ClientChoice;
+  readonly jobBoardClient: ClientChoice;
   readonly anthropic: AnthropicSettings;
   readonly typesafe: TypeSafeSettings;
 };
@@ -36,6 +37,7 @@ export function validateWorkerSettings(
     database: validateDatabaseSettings(environment),
     gmail: validateGmailSettings(environment),
     listingClient: readClientChoice(environment, "LISTING_CLIENT"),
+    jobBoardClient: readClientChoice(environment, "JOB_BOARD_CLIENT"),
     anthropic: validateAnthropicSettings(environment),
     typesafe: validateTypeSafeSettings(environment),
   };
