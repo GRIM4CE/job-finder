@@ -11,6 +11,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const CONTRACT_CHECK_MIGRATION = "0051-create-contract-check.sql";
@@ -70,7 +71,7 @@ describe("the contract check migration", () => {
 
     migrateFully(database);
 
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     expect(before).toHaveLength(OLD_FEATURES.length);
     insertCall(database, "contract_check");
     expect(callsOf(database).at(-1)).toMatchObject({

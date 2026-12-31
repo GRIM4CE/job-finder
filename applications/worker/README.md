@@ -54,6 +54,8 @@ flowchart TD
 
 `score_posting` writes the owner's side of the prompt from the newest profile version and the newest copy of the resume bank: what they picked, then the facts of the resume. It is not stored. A version saved before the picks is scored from its long text. With picks and no bank copy the task fails: it is tried again, and after its last try the job shows no score.
 
+`score_posting` stores the start of its prompt, up to the posting, in Anthropic's prompt cache when another score is due, or when the last one used the cache less than 4 minutes ago ([`score-cache.ts`](score-cache.ts)). A score alone is sent without it, because storing costs more than sending once. No job waits for another.
+
 ## Suggested roles
 
 `suggest_roles` has Claude Opus 5.6 suggest kinds of role from the profile a score reads and the dismissed roles. It is queued, unless one is queued already, when a newer copy of the resume bank is pulled and when a new profile version is saved, each in the transaction of its cause, and only while there is a copy, the newest version has picks and the newest copy has no suggestions. With any of those gone by its turn it makes no call. Over the budget it makes none either, until Retry on About you, which runs past it. A call that fails, or an answer that leaves no role, is tried again.
@@ -120,6 +122,7 @@ A task that throws is tried again later, and after its last try it fails. Seven 
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [`worker.ts`](worker.ts)                           | The entry point: settings, the handlers in order, and `run`, `once` or `until-idle`            |
 | [`reset-sign-in.ts`](reset-sign-in.ts)             | The command for a lost passkey: deletes every passkey and session                              |
+| [`score-cache.ts`](score-cache.ts)                 | When a score stores the start of its prompt in Anthropic's prompt cache                        |
 | [`worker-loop.ts`](worker-loop.ts)                 | The loop of ticks, and stopping between two tasks on a signal                                  |
 | [`tick.ts`](tick.ts)                               | One tick: schedule the timed tasks, take the next due one, run it, record how it ended         |
 | [`worker-settings.ts`](worker-settings.ts)         | Reading and checking the environment variables                                                 |

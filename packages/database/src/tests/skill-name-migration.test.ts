@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const SKILL_NAME_MIGRATION = "0032-create-suggested-skill-name.sql";
@@ -43,7 +44,7 @@ describe("the suggested skill name migration", () => {
 
     migrateFully(database);
 
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     insertCall(database, "skill_name_grouping");
     expect(callsOf(database).at(-1)).toMatchObject({ id: 8 });

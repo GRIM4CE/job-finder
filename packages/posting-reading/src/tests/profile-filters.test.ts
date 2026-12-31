@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import type {
   ClaudeCallDetails,
@@ -139,7 +140,7 @@ Build the screens of an invented clinic product.
       },
     );
 
-    const userText = String(sent[0]?.messages[0]?.content);
+    const userText = joinedText(sent[0]?.messages[0]?.content);
     expect(userText.match(/<\s*\/?\s*posting/gi)).toEqual([
       "<posting",
       "</posting",

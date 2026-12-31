@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import type { Database } from "@job-finder/database/database-connection";
 import {
   insertDeepRead,
@@ -148,7 +149,7 @@ async function promptFor(postingId: number): Promise<string> {
     createClaudeClient: claude.createClaudeClient,
     dailyCapDollars: DAILY_CAP_DOLLARS,
   })(database, NOW, { postingId });
-  return String(claude.create.mock.calls[0][0].messages[0].content);
+  return joinedText(claude.create.mock.calls[0][0].messages[0].content);
 }
 
 describe("scoringReadOf", () => {

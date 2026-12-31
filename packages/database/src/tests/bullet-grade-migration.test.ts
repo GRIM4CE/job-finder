@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const BULLET_GRADE_MIGRATION = "0035-add-bullet-grades.sql";
@@ -44,7 +45,7 @@ describe("the bullet grade migration", () => {
 
     migrateFully(database);
 
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     insertCall(database, "bullet_grading");
     expect(callsOf(database).at(-1)).toMatchObject({ id: 9 });

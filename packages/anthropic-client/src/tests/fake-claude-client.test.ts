@@ -109,6 +109,35 @@ describe("the fake Claude client", () => {
     ]);
   });
 
+  test("given a cachedText, reads the two blocks joined and answers with 500 input, 0 written and 2,500 read tokens", async () => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "deep_read",
+      cachedText: "<posting>\nTitle: Engineer\n\nAbout",
+      userText: " the team\n</posting>",
+    });
+
+    expect(answer).toMatchObject({
+      asks: expect.arrayContaining([
+        expect.objectContaining({ quotes: ["About the team"] }),
+      ]) as unknown,
+    });
+    expect(database.prepare("SELECT * FROM model_call").all()).toMatchObject([
+      {
+        input_tokens: 500,
+        output_tokens: 500,
+        cache_write_tokens: 0,
+        cache_read_tokens: 2500,
+      },
+    ]);
+  });
+
   test("answers a deep_read request from the posting it was sent, and records 450 microdollars", async () => {
     const client = createFakeClaudeClient({
       database,

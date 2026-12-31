@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const SUGGESTED_ROLE_MIGRATION = "0052-create-suggested-role.sql";
@@ -57,7 +58,7 @@ describe("the suggested role migration", () => {
 
     migrateFully(database);
 
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     insertCall(database, "role_suggestion");
     expect(callsOf(database)).toHaveLength(OLD_FEATURES.length + 1);
     expect(() => insertCall(database, "something_else")).toThrow(/CHECK/);

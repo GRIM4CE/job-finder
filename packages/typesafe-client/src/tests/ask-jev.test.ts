@@ -127,6 +127,8 @@ describe("askJev", () => {
         model: "jev-1.16.0",
         input_tokens: 1000,
         output_tokens: 12,
+        cache_write_tokens: null,
+        cache_read_tokens: null,
         cost_microdollars: 42,
         posting_id: postingId,
         created_at: NOW.toISOString(),

@@ -27,6 +27,15 @@ export function callsOf(database: Database) {
     .map((row) => ({ ...row }));
 }
 
+// Calls read before a full migration, as they read after it.
+export function withNoCacheCounts(calls: readonly object[]) {
+  return calls.map((call) => ({
+    ...call,
+    cache_write_tokens: null,
+    cache_read_tokens: null,
+  }));
+}
+
 // Posting 1, which the calls of `insertCall` name.
 export function addCalledPosting(database: Database): void {
   database.exec(`

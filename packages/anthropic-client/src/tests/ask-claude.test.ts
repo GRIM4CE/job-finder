@@ -1,4 +1,5 @@
 import type { Database } from "@job-finder/database/database-connection";
+import { sumMonthSpend } from "@job-finder/database/model-call-queries";
 import { insertPosting } from "@job-finder/database/posting-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -24,6 +25,13 @@ const REQUEST: ClaudeRequest = {
   system: "A system prompt.",
   userText: "A page.",
   schema: SCHEMA,
+};
+
+const CACHED_USAGE = {
+  input_tokens: 500,
+  output_tokens: 1000,
+  cache_creation_input_tokens: 3000,
+  cache_read_input_tokens: 5000,
 };
 
 let database: Database;
@@ -74,6 +82,71 @@ describe("askClaude", () => {
     expect(details).toEqual({ feature: "listing_reading" });
   });
 
+  test("with a cachedText sends it and the user text as two blocks, the first marked for the cache", async () => {
+    const { client, create } = stubClient(database, [answerOf({})]);
+
+    await askClaude(client, { ...REQUEST, cachedText: "A start. " });
+
+    expect(create.mock.calls[0][0].messages).toEqual([
+      {
+        role: "user",
+        content: [
+          {
+            type: "text",
+            text: "A start. ",
+            cache_control: { type: "ephemeral" },
+          },
+          { type: "text", text: "A page." },
+        ],
+      },
+    ]);
+  });
+
+  test.each([
+    ["an answer that is used", "end_turn", "fulfilled"],
+    ["an answer that cannot be used", "refusal", "rejected"],
+  ])(
+    "records the four counts Anthropic gave, and their cost, for %s",
+    async (_name, stopReason, status) => {
+      const { client } = stubClient(database, [
+        answerOf({}, { stop_reason: stopReason, usage: CACHED_USAGE }),
+      ]);
+
+      const [outcome] = await Promise.allSettled([askClaude(client, REQUEST)]);
+
+      expect(outcome.status).toBe(status);
+      expect(rows()).toMatchObject([
+        {
+          input_tokens: 500,
+          output_tokens: 1000,
+          cache_write_tokens: 3000,
+          cache_read_tokens: 5000,
+          cost_microdollars: 975,
+        },
+      ]);
+    },
+  );
+
+  test("counts a cached call in the month's spend at its own price", async () => {
+    const { client } = stubClient(database, [
+      answerOf(
+        {},
+        {
+          usage: {
+            input_tokens: 500,
+            output_tokens: 1000,
+            cache_creation_input_tokens: 0,
+            cache_read_input_tokens: 2500,
+          },
+        },
+      ),
+    ]);
+
+    await askClaude(client, { ...REQUEST, model: "claude-opus-5-6" });
+
+    expect(sumMonthSpend(database, NOW)).toBe(22_500);
+  });
+
   test("records a model_call row with the tokens, cost, posting and time, and returns the parsed answer", async () => {
     const { client } = stubClient(
       database,
@@ -92,6 +165,8 @@ describe("askClaude", () => {
         model: "claude-haiku-5-5",
         input_tokens: 2000,
         output_tokens: 500,
+        cache_write_tokens: null,
+        cache_read_tokens: null,
         cost_microdollars: 450,
         posting_id: postingId,
         created_at: NOW.toISOString(),

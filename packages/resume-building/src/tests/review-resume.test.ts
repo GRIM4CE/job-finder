@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import type {
   ClaudeClient,
@@ -135,7 +136,7 @@ function missing(keyword: string, note = "A note.") {
 }
 
 function sentText(): string {
-  return String(sent[0].messages[0].content);
+  return joinedText(sent[0].messages[0].content);
 }
 
 describe("what reviewResume sends", () => {

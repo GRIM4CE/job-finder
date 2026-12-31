@@ -35,6 +35,22 @@ export function hasOpenTask(database: Database, kind: string): boolean {
   );
 }
 
+// Queued with its time come. A running task does not count.
+export function hasDueTask(
+  database: Database,
+  kind: string,
+  now: Date,
+): boolean {
+  return (
+    database
+      .prepare(
+        `SELECT 1 FROM task
+          WHERE kind = ? AND status = 'queued' AND run_after <= ? LIMIT 1`,
+      )
+      .get(kind, now.toISOString()) !== undefined
+  );
+}
+
 // For a task whose payload names a posting, in any status.
 export function hasPostingTask(
   database: Database,

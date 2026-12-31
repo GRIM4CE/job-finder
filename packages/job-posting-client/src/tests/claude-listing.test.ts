@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import type { Database } from "@job-finder/database/database-connection";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
@@ -143,7 +144,7 @@ describe("readListingWithClaude, text that is untrusted", () => {
 
     await readListingWithClaude(client, URL, hostile);
 
-    const content = create.mock.calls[0][0].messages[0].content;
+    const content = joinedText(create.mock.calls[0][0].messages[0].content);
     expect(content.startsWith(`<listing url="${URL}">`)).toBe(true);
     expect(content.endsWith("</listing>")).toBe(true);
     const inside = content.slice(

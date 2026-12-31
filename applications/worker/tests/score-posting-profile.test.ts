@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import type { Database } from "@job-finder/database/database-connection";
 import { findJobDetails } from "@job-finder/database/job-details-queries";
 import type { ProfilePicks } from "@job-finder/database/profile-picks";
@@ -79,7 +80,7 @@ function addQueued(): number {
 }
 
 function sentPrompt(claude: ReturnType<typeof claudeStub>): string {
-  return String(claude.create.mock.lastCall?.[0].messages[0].content);
+  return joinedText(claude.create.mock.lastCall?.[0].messages[0].content ?? "");
 }
 
 function scores() {

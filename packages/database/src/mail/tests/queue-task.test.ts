@@ -4,6 +4,7 @@ import type { Database } from "../../database-connection.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import {
   claimDueTask,
+  hasDueTask,
   queuePostingTaskNow,
   queueTask,
   scheduleTask,
@@ -143,5 +144,32 @@ describe("queuePostingTaskNow with a task of the kind running", () => {
 
     expect(tasks()[0]).toEqual(running);
     expect(tasks()).toHaveLength(2);
+  });
+});
+
+describe("hasDueTask", () => {
+  test.each([
+    ["due now", NOW],
+    ["due since yesterday", daysBefore(NOW, 1)],
+  ])("is true with a queued task of the kind %s", (_name, runAfter) => {
+    queueTask(database, KIND, { postingId: 1 }, runAfter, NOW);
+
+    expect(hasDueTask(database, KIND, NOW)).toBe(true);
+  });
+
+  test("is false with none, one queued for later, or one of another kind", () => {
+    expect(hasDueTask(database, KIND, NOW)).toBe(false);
+
+    queueTask(database, KIND, { postingId: 1 }, daysAfter(NOW, 1), NOW);
+    queueTask(database, "another_kind", { postingId: 1 }, NOW, NOW);
+
+    expect(hasDueTask(database, KIND, NOW)).toBe(false);
+  });
+
+  test("is false with the kind's only task running", () => {
+    queueTask(database, KIND, { postingId: 1 }, NOW, NOW);
+    claimDueTask(database, NOW, [KIND]);
+
+    expect(hasDueTask(database, KIND, NOW)).toBe(false);
   });
 });
