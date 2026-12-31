@@ -319,6 +319,36 @@ type FakeAnswer = {
   readonly outputTokens: number;
 };
 
+// Invented roles, none of them among the seed's picks or dismissed roles.
+const ROLE_ANSWER = {
+  roles: [
+    {
+      name: "Product engineer",
+      why: "You planned a checkout rebuild with product and design and shipped it end to end.",
+    },
+    {
+      name: "Growth engineer",
+      why: "You ran experiments on the sign-up flow and measured what each change did.",
+    },
+    {
+      name: "Developer experience engineer",
+      why: "You built the shared tooling that other teams used to ship their screens.",
+    },
+    {
+      name: "Full stack engineer",
+      why: "You wrote the services behind the screens you built.",
+    },
+    {
+      name: "Accessibility engineer",
+      why: "You made a component library work with a keyboard and a screen reader.",
+    },
+    {
+      name: "AI engineer",
+      why: "You added a model-written summary to a product that people use daily.",
+    },
+  ],
+};
+
 // The usage costs 450 microdollars on claude-haiku-5-5 and 32,000 on
 // claude-opus-5-6. A posting's reads are answered from what they were sent.
 const ANSWERS: Readonly<Partial<Record<ModelCallFeature, FakeAnswer>>> = {
@@ -328,6 +358,11 @@ const ANSWERS: Readonly<Partial<Record<ModelCallFeature, FakeAnswer>>> = {
     outputTokens: 500,
   },
   scoring: { answer: SCORING_ANSWER, inputTokens: 3000, outputTokens: 1000 },
+  role_suggestion: {
+    answer: ROLE_ANSWER,
+    inputTokens: 3000,
+    outputTokens: 1000,
+  },
 };
 
 // The other features answered from what they were sent, each at the usage of a

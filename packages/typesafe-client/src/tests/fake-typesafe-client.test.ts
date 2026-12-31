@@ -161,6 +161,41 @@ describe("the fake TypeSafe client, for agency_check", () => {
   });
 });
 
+describe("the fake TypeSafe client, for contract_check", () => {
+  function askContract(description: unknown, id = "contract_or_temporary") {
+    const client = createFakeTypeSafeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+    return askJev(client, {
+      feature: "contract_check",
+      model: "jev-1.16.0",
+      state: { company: "Copperline Maps", description },
+      questions: { [id]: QUESTION },
+    });
+  }
+
+  test.each([
+    ["A 6 month contract.", 0.95],
+    ["A SIX MONTH CONTRACT.", 0.95],
+    ["A twelve-Month Contract to hire.", 0.95],
+    ["A contract of six months.", 0.05],
+    ["We keep our API contracts stable.", 0.05],
+    [undefined, 0.05],
+  ])("answers a description of %j with %s", async (description, noul) => {
+    const result = await askContract(description);
+
+    expect(result.answers).toEqual({ contract_or_temporary: noul });
+  });
+
+  test("throws for another question", async () => {
+    await expect(askContract("A month contract.", "other")).rejects.toThrow(
+      /other/,
+    );
+  });
+});
+
 describe("the fake TypeSafe client, for knockout_check", () => {
   function askKnockout<Id extends string>(state: unknown, ids: readonly Id[]) {
     const client = createFakeTypeSafeClient({

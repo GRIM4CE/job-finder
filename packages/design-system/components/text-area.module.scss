@@ -8,10 +8,6 @@
   display: block;
 }
 
-.hint {
-  @include field-hint;
-}
-
 .control {
   @include field-control;
   resize: vertical;

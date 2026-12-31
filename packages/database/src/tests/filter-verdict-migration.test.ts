@@ -121,9 +121,9 @@ describe("the filter verdict migration", () => {
     ).toThrow(/FOREIGN KEY/);
   });
 
-  test("the runner applies a file numbered below ones already applied, as it would a later issue's 0020", () => {
+  test("the runner applies a file numbered below ones already applied, as it would a later issue's 0023", () => {
     const files = readMigrationFiles(MIGRATIONS_FOLDER);
-    const lowerFile = files.find((file) => file.fileName.startsWith("0020-"));
+    const lowerFile = files.find((file) => file.fileName.startsWith("0023-"));
     expect(lowerFile).toBeDefined();
     applyMigrations(
       database,

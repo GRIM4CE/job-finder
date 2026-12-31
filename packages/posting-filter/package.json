@@ -5,6 +5,7 @@
   "exports": {
     "./agency-check": "./src/agency-check.ts",
     "./closed-rule": "./src/closed-rule.ts",
+    "./contract-check": "./src/contract-check.ts",
     "./location-questions": "./src/location-questions.ts",
     "./location-rule": "./src/location-rule.ts",
     "./rule-result": "./src/rule-result.ts",

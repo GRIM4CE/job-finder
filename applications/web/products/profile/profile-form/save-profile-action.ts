@@ -23,12 +23,13 @@ export async function saveProfile(formData: FormData): Promise<void> {
     return;
   }
   const salary = readMinimumSalary(readFormText(formData.get("minimumSalary")));
+  // readPicks takes this one's value: here it only refuses the whole save.
+  const wanted = readMinimumSalary(readFormText(formData.get("targetSalary")));
   const number = readPhoneNumber(readFormText(formData.get("phoneNumber")));
-  if (salary.isRefused || number.isRefused) {
+  if (salary.isRefused || wanted.isRefused || number.isRefused) {
     return;
   }
   const values = {
-    body: readFormText(formData.get("body")),
     minimumSalaryCents: salary.cents,
     picks: readPicks(formData),
   };
@@ -39,7 +40,12 @@ export async function saveProfile(formData: FormData): Promise<void> {
     if (isProfileUnchanged(findLatestProfileVersion(database), values)) {
       return;
     }
-    insertProfileVersion(database, { ...values, createdAt: now.toISOString() });
+    // The text stays with the versions that have one.
+    insertProfileVersion(database, {
+      ...values,
+      body: "",
+      createdAt: now.toISOString(),
+    });
     queueScoresForUnscoredPostings(database, now);
   });
   revalidatePath("/profile");

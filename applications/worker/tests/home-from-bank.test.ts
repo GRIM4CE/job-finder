@@ -132,8 +132,8 @@ describe("the location check's home", () => {
         { outcome: "pass", reason: "No home in the resume bank." },
       ]);
       expect(locationRequests(jev)).toEqual([]);
-      // The one call is the agency check.
-      expect(jev.asks).toHaveBeenCalledTimes(1);
+      // The two calls are the agency and contract checks.
+      expect(jev.asks).toHaveBeenCalledTimes(2);
     },
   );
 

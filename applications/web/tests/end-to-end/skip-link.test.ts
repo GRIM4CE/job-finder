@@ -39,7 +39,7 @@ function signedInPages(postingId: number): [address: string, words: string][] {
     [`${job}/replace`, "Link to the company's posting"],
     ["/analytics", "This week"],
     ["/analytics/app-quality", "Skill names"],
-    ["/profile", "About you and what you want"],
+    ["/profile", "Pay and office"],
     ["/profile/resume-material", "Nothing pulled yet."],
     ["/profile/growth", "No resumes built yet."],
     ["/profile/improve-your-resume", "No saved jobs read yet."],

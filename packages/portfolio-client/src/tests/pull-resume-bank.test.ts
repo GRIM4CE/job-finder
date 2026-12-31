@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { saveBankSource } from "@job-finder/database/bank-source-queries";
 import type { Database } from "@job-finder/database/database-connection";
+import { insertProfileVersion } from "@job-finder/database/profile-version-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import {
   afterAll,
@@ -181,5 +182,49 @@ describe("pullResumeBank", () => {
       version: "1.0.0",
     });
     expect(asked).toEqual(["https://example.com/resume.json"]);
+  });
+});
+
+function saveProfileWithPicks(database: Database): void {
+  insertProfileVersion(database, {
+    body: "Ten years of web products.",
+    minimumSalaryCents: undefined,
+    picks: {
+      rolesWanted: ["Frontend"],
+      rolesRuledOut: [],
+      industriesPreferred: [],
+      industriesRuledOut: [],
+      technologiesWanted: [],
+      technologiesRuledOut: [],
+    },
+    createdAt: NOW.toISOString(),
+  });
+}
+
+function suggestionTasks(database: Database): unknown[] {
+  return database
+    .prepare("SELECT status FROM task WHERE kind = 'suggest_roles'")
+    .all();
+}
+
+describe("pullResumeBank and suggested roles", () => {
+  it("queues one task when it adds a copy, and none when it adds none", async () => {
+    const database = databaseWithAddress();
+    saveProfileWithPicks(database);
+
+    await pullResumeBank(database, fake(FIRST), NOW);
+    expect(suggestionTasks(database)).toHaveLength(1);
+
+    database.exec("DELETE FROM task");
+    await pullResumeBank(database, fake(FIRST), LATER);
+    expect(suggestionTasks(database)).toEqual([]);
+  });
+
+  it("queues none while no profile version has picks", async () => {
+    const database = databaseWithAddress();
+
+    await pullResumeBank(database, fake(FIRST), NOW);
+
+    expect(suggestionTasks(database)).toEqual([]);
   });
 });

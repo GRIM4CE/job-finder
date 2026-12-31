@@ -28,7 +28,7 @@ export const AGENCY_FAILURE = "TypeSafe returned 500: Broken.";
 // failing is the feature whose calls throw, or undefined for none. A
 // probability replaces the fake's answer to the agency question.
 export function typesafe(
-  failing?: "agency_check" | "location_check",
+  failing?: "agency_check" | "contract_check" | "location_check",
   probability?: number,
 ) {
   const asks = vi.fn<(request: JevRequest, feature: string) => void>();
@@ -43,7 +43,8 @@ export function typesafe(
             if (details.feature === failing) {
               return Promise.reject(new Error(AGENCY_FAILURE));
             }
-            return probability === undefined
+            return probability === undefined ||
+              details.feature !== "agency_check"
               ? fake.systemOne.ask(request, details)
               : Promise.resolve({
                   model: "jev-1.16.0",

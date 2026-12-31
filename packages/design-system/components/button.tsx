@@ -2,9 +2,9 @@ import type { ComponentPropsWithRef } from "react";
 import styles from "./button.module.scss";
 import { joinClassNames } from "./class-names.ts";
 
-// failed: after a press failed (0140). danger: removes. text: acts in place.
-// small-text: at hint size. quiet-text: that in gray (0148). menu: the page
-// name. icon: no box. small-icon: in a line. chip: pressable. line: opens a card.
+// failed: a press failed. danger: removes. text: acts in place, and
+// small-text and quiet-text are smaller and gray. menu: the page name.
+// icon, small-icon: no box. chip: pressable. line, disclosure: they open.
 export type ButtonVariant =
   | "primary"
   | "secondary"
@@ -18,7 +18,8 @@ export type ButtonVariant =
   | "icon"
   | "small-icon"
   | "chip"
-  | "line";
+  | "line"
+  | "disclosure";
 
 const VARIANT_CLASS_NAMES: Readonly<Record<ButtonVariant, string>> = {
   primary: styles.primary,
@@ -34,6 +35,7 @@ const VARIANT_CLASS_NAMES: Readonly<Record<ButtonVariant, string>> = {
   "small-icon": styles.smallIcon,
   chip: styles.chip,
   line: styles.line,
+  disclosure: styles.disclosure,
 };
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {

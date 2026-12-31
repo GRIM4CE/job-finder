@@ -19,7 +19,7 @@ type UnreadJob = Pick<
 >;
 
 // What a job's page says in place of its summary. Undefined for a job that was
-// read or never tried. A saved job's posting is not replaced (0133).
+// read or never tried. A saved job's posting is not replaced.
 export function unreadPostingOf(
   job: UnreadJob,
   now: Date,

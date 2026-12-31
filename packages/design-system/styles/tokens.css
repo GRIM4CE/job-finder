@@ -21,7 +21,7 @@
   --color-warning-text: #6b1a00;
 
   /* Tag backgrounds by the tag's kind, and skill green a strong
-     tile (0179). */
+     tile. */
   --color-technology-tag: #dcedf1;
   --color-skill-tag: #e1eadb;
 

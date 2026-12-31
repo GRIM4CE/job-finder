@@ -13,7 +13,7 @@ export const PAGE = {
 
 export const TEXT_WIDTH = PAGE.right - PAGE.left;
 
-// Each is a file of the design system's fonts, without its ".ttf" (0145).
+// Each is a file of the design system's fonts, without its ".ttf".
 export const FONTS = [
   "outfit-extra-bold",
   "outfit-bold",

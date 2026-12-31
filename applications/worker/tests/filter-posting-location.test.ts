@@ -183,7 +183,7 @@ describe("the filter_posting handler, asking Jev about the location", () => {
         reason: "Nothing in the listing rules out applying from home.",
       },
     ]);
-    expect(jev.ask).toHaveBeenCalledTimes(2);
+    expect(jev.ask).toHaveBeenCalledTimes(3);
   });
 
   test("sends the bank's home and the listing's place and description, and asks both questions", async () => {
@@ -269,7 +269,7 @@ describe("the filter_posting handler, when no call is made", () => {
 
     await handlerWith(jev)(database, NOW, { postingId });
 
-    expect(jev.ask).toHaveBeenCalledTimes(2);
+    expect(jev.ask).toHaveBeenCalledTimes(3);
   });
 
   test("passes over the model budget, with no call and no row", async () => {
@@ -347,7 +347,7 @@ describe("the filter_posting handler, when the call fails", () => {
         reason: "The location check failed: TypeSafe returned 500: Broken.",
       },
     ]);
-    expect(jev.ask).toHaveBeenCalledTimes(2);
+    expect(jev.ask).toHaveBeenCalledTimes(3);
     expect(verdictCount()).toBe(3);
   });
 
@@ -392,7 +392,7 @@ describe("the filter_posting handler, run again", () => {
 
     await handlerWith(jev)(database, NOW, { postingId });
 
-    expect(jev.ask).toHaveBeenCalledTimes(1);
+    expect(jev.ask).toHaveBeenCalledTimes(2);
     expect(Object.keys(jev.ask.mock.calls[0][0].questions)).toEqual([
       "other_employer",
     ]);
@@ -414,7 +414,7 @@ describe("the filter_posting handler, run again", () => {
 
     await handlerWith(jev)(database, NOW, { postingId });
 
-    expect(jev.ask).toHaveBeenCalledTimes(1);
+    expect(jev.ask).toHaveBeenCalledTimes(2);
     expect(Object.keys(jev.ask.mock.calls[0][0].questions)).toEqual([
       "other_employer",
     ]);
@@ -432,7 +432,7 @@ describe("the filter_posting handler, run again", () => {
 
     await handler(database, NOW, { postingId });
 
-    expect(jev.ask).toHaveBeenCalledTimes(3);
+    expect(jev.ask).toHaveBeenCalledTimes(4);
     expect(locationVerdicts()).toHaveLength(2);
   });
 });

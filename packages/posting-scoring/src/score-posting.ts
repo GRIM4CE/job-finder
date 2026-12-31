@@ -4,6 +4,7 @@ import type { ProfileVersionRow } from "@job-finder/database/profile-version-que
 import type { SummarySections } from "@job-finder/database/score-queries";
 import type { ListingDetails } from "@job-finder/job-posting-client/listing-details";
 import type { OwnerHome } from "@job-finder/portfolio-client/owner-home";
+import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import {
   askClaude,
   UnusableAnswerError,
@@ -13,16 +14,17 @@ import { isFilled, trimmedText } from "@job-finder/utilities/text-checks";
 import { isObject } from "@job-finder/utilities/type-checks";
 import type { ClaudeClient } from "@job-finder/anthropic-client/claude-client";
 import { neutralizeTags } from "@job-finder/anthropic-client/prompt-tags";
-import { picksText } from "./picks-text.ts";
+import { profileTextOf } from "./profile-text.ts";
 import {
   type ScoringRead,
   scoringReadText,
   WRAPPER_TAGS,
 } from "./scoring-read-text.ts";
 
-// Record 0141 sets the model, at medium effort. It always thinks, and the
+// The model runs at medium effort. It always thinks, and the
 // thinking counts toward MAX_TOKENS, so the limit leaves room for both.
 export const SCORING_MODEL = "claude-opus-5-6";
+export const NO_BANK_MESSAGE = "No resume bank to score against.";
 const MAX_TOKENS = 16_000;
 const HIGHEST_SCORE = 100;
 const MOST_ITEMS: Readonly<Record<keyof SummarySections, number>> = {
@@ -173,16 +175,27 @@ function lines(fields: readonly (string | null | undefined)[]): string {
   return fields.filter(isFilled).join("\n");
 }
 
-function profileText(profile: ScoringProfile, home: OwnerHome): string {
+// A version with picks is scored from them and the resume, and its long text is
+// not sent. An older version is scored from its text.
+function profileText(
+  profile: ScoringProfile,
+  home: OwnerHome,
+  bank: ResumeBank | undefined,
+): string {
   const minimum =
     profile.minimum_salary_cents === null
       ? undefined
       : `Minimum yearly salary: $${amountText(profile.minimum_salary_cents)}`;
   const picks = picksOf(profile);
-  const blocks = [
-    picks === undefined ? "" : picksText(picks),
-    lines([profile.body, minimum, homeText(home)]),
-  ];
+  const rest = [minimum, homeText(home)];
+  let blocks: string[];
+  if (picks === undefined) {
+    blocks = [lines([profile.body, ...rest])];
+  } else if (bank === undefined) {
+    throw new Error(NO_BANK_MESSAGE);
+  } else {
+    blocks = [profileTextOf(picks, bank), lines(rest)];
+  }
   return neutralizeTags(blocks.filter(isFilled).join("\n\n"), WRAPPER_TAGS);
 }
 
@@ -298,14 +311,16 @@ type ScoringInput = {
   readonly details: ListingDetails;
   readonly profile: ScoringProfile;
   readonly home: OwnerHome;
+  // The newest copy of the resume bank. A version with picks needs one.
+  readonly bank: ResumeBank | undefined;
   // Undefined when the posting has no finished read.
   readonly read: ScoringRead | undefined;
 };
 
 function userTextOf(input: ScoringInput): string {
-  const { posting, details, profile, home, read } = input;
+  const { posting, details, profile, home, bank, read } = input;
   const blocks = [
-    `<profile>\n${profileText(profile, home)}\n</profile>`,
+    `<profile>\n${profileText(profile, home, bank)}\n</profile>`,
     `<posting>\n${postingText(posting, details)}\n</posting>`,
   ];
   if (read !== undefined) {

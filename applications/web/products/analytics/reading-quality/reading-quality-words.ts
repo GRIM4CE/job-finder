@@ -9,7 +9,7 @@ export const READER_NAMES: Readonly<Record<PostingReader, string>> = {
   sonnet: "Sonnet",
 };
 
-// The limits of record 0139: must-haves found, and asks with no skill name.
+// The limits: must-haves found, and asks with no skill name.
 const FEWEST_FOUND = 9;
 const OF_MUST_HAVES = 10;
 const MOST_NAMELESS = 3;

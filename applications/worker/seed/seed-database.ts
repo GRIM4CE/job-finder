@@ -7,6 +7,7 @@ import {
 } from "@job-finder/database/migration-runner";
 import { validateGmailSettings } from "@job-finder/gmail-client/gmail-settings";
 import { seedBank } from "./seed-bank.ts";
+import { seedContractPostings } from "./seed-contract-postings.ts";
 import { seedDeepReads, seedSkillNames } from "./seed-deep-reads.ts";
 import {
   connectFakeMailAccount,
@@ -40,6 +41,7 @@ async function seedBesideMail(
     seedOwnerNotes(seeded);
     finishWrittenTasks(seeded);
     await seedReplacedPosting(seeded, profileVersionId);
+    await seedContractPostings(seeded, profileVersionId);
     await seedSkillNames(seeded, new Date());
     await seedProfileFilters(seeded);
   } finally {

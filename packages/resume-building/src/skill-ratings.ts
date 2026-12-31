@@ -186,7 +186,7 @@ function technologyAskOf(name: string): AskRow {
   };
 }
 
-// What a resume build says of each bullet for an ask of this name (0138).
+// What a resume build says of each bullet for an ask of this name.
 function technologyRatingOf(
   name: string,
   { bank, rules }: RatingSources,

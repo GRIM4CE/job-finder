@@ -1,5 +1,13 @@
 import type { Database } from "../database-connection.ts";
 import { companyKeySql } from "./owner-text-rules.ts";
+import {
+  hasPostingMark,
+  insertPostingMark,
+  type MarkTable,
+  postingMarkSql,
+} from "./posting-mark-queries.ts";
+
+const AGENCY_MARK: MarkTable = { table: "agency_check", column: "is_agency" };
 
 // For a query that has posting: 1 when the job is an agency's, else 0. The
 // owner's choice for the company comes first, then the app's mark for this one
@@ -8,8 +16,7 @@ export const IS_AGENCY_SQL = `
   COALESCE(
     (SELECT company_agency.is_agency FROM company_agency
       WHERE company_agency.company_key = ${companyKeySql("posting")}),
-    (SELECT agency_check.is_agency FROM agency_check
-      WHERE agency_check.posting_id = posting.id),
+    ${postingMarkSql(AGENCY_MARK)},
     0)`;
 
 type CompanyAgencyChoice = {
@@ -37,14 +44,9 @@ export function setCompanyAgency(
 }
 
 export function hasAgencyMark(database: Database, postingId: number): boolean {
-  return (
-    database
-      .prepare("SELECT 1 FROM agency_check WHERE posting_id = ?")
-      .get(postingId) !== undefined
-  );
+  return hasPostingMark(database, AGENCY_MARK, postingId);
 }
 
-// A mark already stored for the posting is kept, so a second run adds no row.
 export function insertAgencyMark(
   database: Database,
   mark: {
@@ -53,10 +55,9 @@ export function insertAgencyMark(
     readonly now: string;
   },
 ): void {
-  database
-    .prepare(
-      `INSERT OR IGNORE INTO agency_check (posting_id, is_agency, created_at)
-       VALUES (?, ?, ?)`,
-    )
-    .run(mark.postingId, mark.isAgency ? 1 : 0, mark.now);
+  insertPostingMark(database, AGENCY_MARK, {
+    postingId: mark.postingId,
+    isMarked: mark.isAgency,
+    now: mark.now,
+  });
 }

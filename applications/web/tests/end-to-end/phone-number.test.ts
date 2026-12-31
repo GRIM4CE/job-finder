@@ -22,8 +22,8 @@ import {
 import { smokeAtLaptop } from "./smoke-tier.ts";
 
 const LABEL = "Phone number";
-const BODY_LABEL = "About you and what you want";
 const SALARY_LABEL = "Lowest salary";
+const WANTED_LABEL = "Salary I want";
 // Invented: no number that starts 555-01 reaches anyone.
 const NUMBER = "(555) 010-0142";
 const OTHER_NUMBER = "+1 555.010.0142";
@@ -96,9 +96,9 @@ test("a save of the phone number alone adds no profile version and queues no sco
   expect(scoreTaskPayloads()).toEqual([]);
 
   // Both at once, which saves both.
-  await field(page, BODY_LABEL).fill("A new line about me.");
+  await field(page, SALARY_LABEL).fill("160000");
   await saveNumber(page, OTHER_NUMBER);
-  await expect(field(page, BODY_LABEL)).toHaveText("A new line about me.");
+  await expect(field(page, SALARY_LABEL)).toHaveValue("$160,000");
   expect(listProfileVersions()).toHaveLength(2);
   expect(scoreTaskPayloads()).toHaveLength(1);
 
@@ -116,7 +116,7 @@ test("the browser refuses text that is not a phone number, and nothing is saved 
   page.on("request", (request) => {
     presses += request.method() === "POST" ? 1 : 0;
   });
-  await field(page, BODY_LABEL).fill("Ten years building web products.");
+  await field(page, SALARY_LABEL).fill("150000");
   const input = field(page, LABEL);
   await input.fill("call me");
 
@@ -145,7 +145,7 @@ test("the server refuses a number the browser let through, and saves nothing on 
   });
   await startSignedIn(page);
   await page.goto("/profile");
-  await field(page, BODY_LABEL).fill("Ten years building web products.");
+  await field(page, WANTED_LABEL).fill("140000");
   await field(page, SALARY_LABEL).fill("150000");
   await field(page, LABEL).fill("555");
   await field(page, LABEL).evaluate((element) => {

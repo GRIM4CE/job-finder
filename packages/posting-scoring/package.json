@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./profile-text": "./src/profile-text.ts",
     "./score-band": "./src/score-band.ts",
     "./score-posting": "./src/score-posting.ts",
-    "./scoring-read-text": "./src/scoring-read-text.ts"
+    "./scoring-read-text": "./src/scoring-read-text.ts",
+    "./suggest-roles": "./src/suggest-roles.ts"
   },
   "scripts": {
     "test": "vitest run",

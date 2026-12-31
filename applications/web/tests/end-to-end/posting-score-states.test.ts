@@ -4,6 +4,7 @@ import { recordModelCall } from "@job-finder/database/model-call-queries";
 import { seedTechnologyRead } from "./card-tags-screen.ts";
 import { summaryCard } from "./job-page-screen.ts";
 import {
+  listProfileVersions,
   posting,
   seedModelSpend,
   seedPostings,
@@ -17,10 +18,12 @@ import { badgeOf, cardOf, GREEN, scoreButton, tagsOf } from "./score-screen.ts";
 import {
   cards,
   expectNoSidewaysScroll,
+  field,
   LAPTOP,
   pressFromOrigin,
   runWorker,
   runWorkerUntilIdle,
+  saveButton,
   startSignedIn,
 } from "./screen-actions.ts";
 import { OUTSIDE_REQUESTS, TEST_DAILY_CAP_DOLLARS } from "./test-server.ts";
@@ -202,23 +205,21 @@ test.describe("saving the first profile", () => {
     );
     await startSignedIn(page);
     await page.goto("/profile");
-    const save = async (body: string) => {
-      await page
-        .getByRole("main")
-        .getByLabel("About you and what you want", { exact: true })
-        .fill(body);
-      await page.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(page.getByText(body)).toBeVisible();
+    const save = async (salary: string, versions: number) => {
+      await field(page, "Lowest salary").fill(salary);
+      await saveButton(page).click();
+      await expect.poll(() => listProfileVersions()).toHaveLength(versions);
     };
 
-    await save("Ten years of web products.");
+    await save("150000", 1);
 
     expect(scoreTaskPayloads()).toEqual([
       { postingId: first.id },
       { postingId: second.id },
     ]);
 
-    await save("Eleven years of web products.");
+    await page.reload();
+    await save("160000", 2);
 
     expect(scoreTaskPayloads()).toHaveLength(2);
   });

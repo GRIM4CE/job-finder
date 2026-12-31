@@ -18,7 +18,7 @@ export function hasOwnerText(database: Database, postingId: number): boolean {
 }
 
 // Where the posting link goes: the link the owner gave, read or not, and else
-// the alert's (0133). For a query that has posting.
+// the alert's. For a query that has posting.
 export const POSTING_LINK_SQL = `IFNULL(
     (SELECT owner_listing.url FROM owner_listing
       WHERE owner_listing.posting_id = posting.id),

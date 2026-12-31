@@ -118,7 +118,7 @@ function readJob(database: Database, postingId: number) {
   };
 }
 
-// Record 0091: a saved job has a page in every status but dismissed. A job
+// A saved job has a page in every status but dismissed. A job
 // that is not saved has one when it passed the filter, at any age. An unread job
 // and one with the owner's text have one unless a filter rule filtered them out.
 export function findJobDetails(

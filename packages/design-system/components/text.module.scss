@@ -1,6 +1,6 @@
 @use "../styles/breakpoints" as *;
 
-// The colors come from record 0023. Margins and boxes belong to the screen.
+// Margins and boxes belong to the screen.
 @mixin display-type {
   color: var(--color-control);
   font-size: 1.75rem;
@@ -185,7 +185,7 @@
 }
 
 // The word of a status that is fine, such as "Connected, read-only": the
-// success green of record 0023.
+// success green.
 .statusGood {
   @include status-type(var(--color-good));
 }
@@ -205,7 +205,7 @@
 
 // A side note that must not read as the description under it. Its gray, under
 // 4.5:1 on white, has two uses: a card's application notes, here,
-// and the words in an empty note box (0161). Use it for nothing else.
+// and the words in an empty note box. Use it for nothing else.
 .faintNote {
   @include running-type(0.75rem, 1.35);
   color: var(--color-faint-text);

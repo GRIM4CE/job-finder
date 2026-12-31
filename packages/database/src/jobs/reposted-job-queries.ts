@@ -13,7 +13,7 @@ export type AlertEntry = {
   readonly receivedAt: string;
 };
 
-// Records 0094 and 0099. The import wrote a whole history at once, so one
+// The import wrote a whole history at once, so one
 // recorded_at; a move in the app has its own. COALESCE: with no saved job the
 // status is NULL, and a NULL here would make the NOT around this NULL too.
 const LETS_JOB_COME_BACK = `

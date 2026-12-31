@@ -31,6 +31,7 @@ const INPUT = {
   details: FULL_DETAILS,
   profile: FULL_PROFILE,
   home: FULL_HOME,
+  bank: undefined,
   read: undefined,
 };
 

@@ -1,11 +1,11 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
-// The filter icon over a list of Search, named "Filters" or "Filters, 1 on".
+// The filter icon over a list of Search, named "Filters" or "Filters, 2 on".
 export function filtersButton(page: Page): Locator {
   return page.getByRole("button", { name: /^Filters/ });
 }
 
-// The menu that opens under the icon: the three lists and the switch.
+// The menu that opens under the icon: the three lists and the two switches.
 export function filtersMenu(page: Page): Locator {
   return page.locator("#search-filters");
 }
@@ -13,6 +13,13 @@ export function filtersMenu(page: Page): Locator {
 export function hideAgenciesSwitch(page: Page): Locator {
   return filtersMenu(page).getByRole("switch", {
     name: "Hide agencies",
+    exact: true,
+  });
+}
+
+export function hideContractsSwitch(page: Page): Locator {
+  return filtersMenu(page).getByRole("switch", {
+    name: "Hide contracts",
     exact: true,
   });
 }

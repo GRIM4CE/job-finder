@@ -21,7 +21,7 @@ const LAST_ERROR_LIMIT = 500;
 
 export type DeepReadState = "done" | "too_short" | "over_budget" | "failed";
 
-// The read made as a posting arrived, or the one a save asked for (0136).
+// The read made as a posting arrived, or the one a save asked for.
 export type DeepReadKind = "arrival" | "save";
 
 export const FRAMEWORK_LEADS = ["react", "vue", "both", "neither"] as const;

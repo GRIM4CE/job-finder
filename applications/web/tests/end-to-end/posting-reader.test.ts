@@ -5,7 +5,7 @@ import { test, withDatabase } from "./database-state.ts";
 import { seedFullJob } from "./job-page-screen.ts";
 import { LAPTOP, runWorkerUntilIdle, startSignedIn } from "./screen-actions.ts";
 
-// The control color and the unselected chip color of record 0023.
+// The control color and the unselected chip color.
 const BLACK = "rgb(32, 38, 43)";
 const UNSELECTED = "rgb(237, 228, 215)";
 // Padded past the shortest text that is read.

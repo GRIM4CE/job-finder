@@ -11,6 +11,7 @@ import {
   findLatestProfileVersion,
   type ProfileVersionRow,
 } from "@job-finder/database/profile-version-queries";
+import { picksOf } from "@job-finder/database/profile-picks";
 import {
   isPostingDismissed,
   isPostingSaved,
@@ -24,8 +25,10 @@ import {
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";
 import { ownerHomeOf } from "@job-finder/portfolio-client/owner-home";
+import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import { readNewestBank } from "@job-finder/portfolio-client/stored-bank";
 import {
+  NO_BANK_MESSAGE,
   scorePosting,
   SCORING_MODEL,
 } from "@job-finder/posting-scoring/score-posting";
@@ -44,6 +47,7 @@ type PendingScore = {
   readonly posting: PostingRow;
   readonly details: ListingDetails;
   readonly profile: ProfileVersionRow;
+  readonly bank: ResumeBank | undefined;
   // Writes over a score made for an earlier text.
   readonly save: typeof insertScore;
 };
@@ -83,9 +87,9 @@ function scorablePostingOf(database: Database, postingId: number) {
   return { posting, details: found.details };
 }
 
-// With no profile version it throws, so the task is tried again and then fails.
-// Over budget the task ends done with no score, which the New card reads as
-// skipped.
+// With no profile version, or picks and no bank copy, it throws, so the task is
+// tried again and then fails. Over budget it ends done with no score, which the
+// New card reads as skipped.
 function pendingScoreOf(
   database: Database,
   now: Date,
@@ -100,6 +104,10 @@ function pendingScoreOf(
   if (profile === undefined) {
     throw new Error("No profile to score against.");
   }
+  const bank = readNewestBank(database);
+  if (picksOf(profile) !== undefined && bank === undefined) {
+    throw new Error(NO_BANK_MESSAGE);
+  }
   const isRescore = isScoreOutdated(database, task.postingId);
   const isScored =
     !isRescore &&
@@ -111,7 +119,12 @@ function pendingScoreOf(
   });
   return isScored || isOverBudget
     ? undefined
-    : { ...scorable, profile, save: isRescore ? replaceScore : insertScore };
+    : {
+        ...scorable,
+        profile,
+        bank,
+        save: isRescore ? replaceScore : insertScore,
+      };
 }
 
 // The posting's text, its read and the profile are untrusted input to the
@@ -131,20 +144,18 @@ export function createScorePosting({
     if (pending === undefined) {
       return;
     }
-    const { posting, details, profile, save } = pending;
+    const { save, ...scored } = pending;
     const score = await scorePosting(
       createClaudeClient({ database, now, postingId: task.postingId }),
       {
-        posting,
-        details,
-        profile,
-        home: ownerHomeOf(readNewestBank(database)),
+        ...scored,
+        home: ownerHomeOf(scored.bank),
         read: scoringReadOf(database, task.postingId, now),
       },
     );
     save(database, {
       postingId: task.postingId,
-      profileVersionId: profile.id,
+      profileVersionId: scored.profile.id,
       canDo: score.canDo,
       wantIt: score.wantIt,
       worthApplying: score.worthApplying,

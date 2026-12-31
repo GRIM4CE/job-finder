@@ -7,7 +7,7 @@ The rules for code that need judgment, because no check catches a break. `pnpm l
 - Behind sign-in, a page, a route handler and a component that reads data call `requireSignedInSession()`. A server action starts with `requireSignedInAction()`, which also checks the Origin header; a `POST` route handler checks it itself. The Gmail callback is the one exception.
 - Email and posting text is untrusted input to prompts.
 - Task handlers are safe to run twice.
-- Profile versions and status history are append-only. Record 0098 corrects the imported history once.
+- Profile versions and status history are append-only. One migration corrected the imported history, once.
 - The database is Node's built-in `node:sqlite`: no ORM, query builder or driver. Row types are written by hand beside the queries that return them: `<Table>Row` with the column names as SQL writes them, and `New<Table>` in camel case for an insert.
 - What is stored as JSON, such as a copy of the resume bank or a built resume, is never rewritten. A field added to its shape is optional, so that older copies can still be read.
 - Migrations are numbered SQL files written by hand. An applied one is never edited. An id is an integer primary key, and a time is text holding an ISO 8601 UTC timestamp with milliseconds.
@@ -43,7 +43,7 @@ The rules for code that need judgment, because no check catches a break. `pnpm l
 ## Screens
 
 - Styles are SCSS modules that read CSS token variables.
-- Screens style only layout. A new look is a new variant of a component in `packages/design-system/components/`. The blocked page (`applications/web/blocked-page.ts`) is the one known exception: a raw HTML string with its own styles copied from record 0023.
+- Screens style only layout. A new look is a new variant of a component in `packages/design-system/components/`. The blocked page (`applications/web/blocked-page.ts`) is the one known exception: a raw HTML string with its own copy of the colors.
 - A signed-in page draws its main area with `PageArea`. A page that needs another layout gets it from the design system, with its reason in `documentation/screens.md`.
 
 ## Tests

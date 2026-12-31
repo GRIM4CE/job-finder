@@ -53,20 +53,25 @@ function descriptionOf(state: unknown): unknown {
   return isObject(state) ? state.description : undefined;
 }
 
-// "Our client" in any letter case in the description is an agency.
-function agencyAnswerTo(request: JevRequest): Record<string, unknown> {
-  const description = descriptionOf(request.state);
-  const isAgency =
-    typeof description === "string" &&
-    description.toLowerCase().includes("our client");
-  return Object.fromEntries(
-    Object.keys(request.questions).map((id) => {
-      if (id !== "other_employer") {
-        throw new Error(`The fake TypeSafe client has no answer for "${id}".`);
-      }
-      return [id, { type: "noul", noul: isAgency ? SURE : UNLIKELY }];
-    }),
-  );
+// A yes when the description holds the words, in any letter case, to the one
+// question of the check.
+function descriptionAnswerTo(questionId: string, words: string) {
+  return (request: JevRequest): Record<string, unknown> => {
+    const description = descriptionOf(request.state);
+    const isHeld =
+      typeof description === "string" &&
+      description.toLowerCase().includes(words);
+    return Object.fromEntries(
+      Object.keys(request.questions).map((id) => {
+        if (id !== questionId) {
+          throw new Error(
+            `The fake TypeSafe client has no answer for "${id}".`,
+          );
+        }
+        return [id, { type: "noul", noul: isHeld ? SURE : UNLIKELY }];
+      }),
+    );
+  };
 }
 
 // Each knockout question is a yes when its text holds its words.
@@ -124,7 +129,11 @@ const ANSWERERS: Readonly<
   >
 > = {
   location_check: answerTo,
-  agency_check: agencyAnswerTo,
+  agency_check: descriptionAnswerTo("other_employer", "our client"),
+  contract_check: descriptionAnswerTo(
+    "contract_or_temporary",
+    "month contract",
+  ),
   knockout_check: knockoutAnswerTo,
 };
 

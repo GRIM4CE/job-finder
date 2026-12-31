@@ -1,5 +1,6 @@
 import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { ViewCounts } from "@job-finder/database/saved-job-queries";
+import type { SearchSwitches } from "@job-finder/database/search-setting-queries";
 import { Text } from "@job-finder/design-system/text";
 import { SortSelect } from "../jobs-screen/list-selects";
 import type { NewList } from "../views/jobs-views";
@@ -11,7 +12,7 @@ type SearchRowProps = {
   readonly view: NewList;
   readonly counts: ViewCounts;
   readonly sort: JobsSort;
-  readonly isHidingAgencies: boolean;
+  readonly switches: SearchSwitches;
 };
 
 // An order says nothing about an empty list, and Unverified has one order only.
@@ -53,7 +54,7 @@ export function SearchRow(props: SearchRowProps) {
           low: props.counts.low,
         }}
         sort={props.sort}
-        isHidingAgencies={props.isHidingAgencies}
+        switches={props.switches}
       />
     </div>
   );
