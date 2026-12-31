@@ -7,6 +7,11 @@ import {
   migrateDatabase,
 } from "@job-finder/database/migration-runner";
 import { chooseGmailClient } from "@job-finder/gmail-client/choose-gmail-client";
+import { chooseCompanyBoardClient } from "@job-finder/company-board-client/choose-company-board-client";
+import {
+  CHECK_COMPANY_BOARDS_TASK_KIND,
+  type CompanyBoardClient,
+} from "@job-finder/company-board-client/company-board-client";
 import { SORT_BOARD_JOB_TASK_KIND } from "@job-finder/database/board-job-queries";
 import { chooseHimalayasClient } from "@job-finder/himalayas-client/choose-himalayas-client";
 import { CHECK_HIMALAYAS_TASK_KIND } from "@job-finder/himalayas-client/himalayas-client";
@@ -41,6 +46,7 @@ import { REVIEW_RESUME_TASK_KIND } from "@job-finder/database/review-finding-que
 import { chooseTypeSafeClient } from "@job-finder/typesafe-client/typesafe-client";
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { createBuildResume, failBuildResume } from "./build-resume-handler.ts";
+import { createCheckCompanyBoards } from "./check-company-boards-handler.ts";
 import { createCheckHackerNews } from "./check-hacker-news-handler.ts";
 import { createCheckHimalayas } from "./check-himalayas-handler.ts";
 import { closeSilentApplicationsTask } from "./close-silent-applications-handler.ts";
@@ -151,7 +157,10 @@ function modelsOf({
 }
 
 // Jobs from a board, which wait behind every job from an alert.
-function boardHandlersOf(models: ReturnType<typeof modelsOf>): TaskHandlers {
+function boardHandlersOf(
+  models: ReturnType<typeof modelsOf>,
+  companyBoardClient: CompanyBoardClient,
+): TaskHandlers {
   const himalayasClient = chooseHimalayasClient(process.env);
   return {
     [CHECK_HIMALAYAS_TASK_KIND]: createCheckHimalayas({ himalayasClient }),
@@ -160,7 +169,22 @@ function boardHandlersOf(models: ReturnType<typeof modelsOf>): TaskHandlers {
     }),
     [SORT_BOARD_JOB_TASK_KIND]: createSortBoardJob({
       himalayasClient,
+      companyBoardClient,
       ...models,
+    }),
+  };
+}
+
+// The tasks that wait behind the rest.
+function lastHandlersOf(
+  models: ReturnType<typeof modelsOf>,
+  companyBoardClient: CompanyBoardClient,
+): TaskHandlers {
+  return {
+    [CLOSE_SILENT_APPLICATIONS_TASK_KIND]: closeSilentApplicationsTask,
+    [SUGGEST_SKILL_NAMES_TASK_KIND]: createSuggestSkillNames(models),
+    [CHECK_COMPANY_BOARDS_TASK_KIND]: createCheckCompanyBoards({
+      companyBoardClient,
     }),
   };
 }
@@ -171,6 +195,7 @@ function handlersOf(
   siteGap: SiteGap,
 ): TaskHandlers {
   const models = modelsOf(settings);
+  const companyBoardClient = chooseCompanyBoardClient(process.env);
   return {
     [POLL_MAIL_TASK_KIND]: createPollMail({
       client: chooseGmailClient(process.env).client,
@@ -202,9 +227,8 @@ function handlersOf(
       client: chooseListingClient(process.env),
       siteGap,
     }),
-    ...boardHandlersOf(models),
-    [CLOSE_SILENT_APPLICATIONS_TASK_KIND]: closeSilentApplicationsTask,
-    [SUGGEST_SKILL_NAMES_TASK_KIND]: createSuggestSkillNames(models),
+    ...boardHandlersOf(models, companyBoardClient),
+    ...lastHandlersOf(models, companyBoardClient),
   };
 }
 

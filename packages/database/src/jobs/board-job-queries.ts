@@ -50,7 +50,17 @@ export type NewBoardJob = {
   readonly postedAt: string | undefined;
 };
 
-// The four salary columns, in the order the insert names them.
+// What a company's own board says of a job, with what a posting needs.
+export type FullBoardJob = {
+  readonly title: string;
+  readonly company: string;
+  readonly locationText: string | undefined;
+  readonly salary: BoardSalary | undefined;
+  readonly description: string;
+  readonly postedAt: string | undefined;
+};
+
+// The four salary columns, in the order a statement names them.
 function salaryValues(salary: BoardSalary | undefined) {
   return salary === undefined
     ? [null, null, null, null]
@@ -112,6 +122,32 @@ export function insertBoardJob(
     );
     return true;
   });
+}
+
+// Writes what a company's own board says of a job over what was stored.
+export function storeFullJob(
+  database: Database,
+  boardJobId: number,
+  job: FullBoardJob,
+): void {
+  database
+    .prepare(
+      `UPDATE board_job
+          SET title = ?, company = ?, location_text = ?,
+              salary_minimum_cents = ?, salary_maximum_cents = ?,
+              salary_period = ?, salary_currency = ?, description = ?,
+              posted_at = ?
+        WHERE id = ?`,
+    )
+    .run(
+      job.title,
+      job.company,
+      job.locationText ?? null,
+      ...salaryValues(job.salary),
+      job.description,
+      job.postedAt ?? null,
+      boardJobId,
+    );
 }
 
 // Queues a new sort for each Hacker News post still waiting or failed, written

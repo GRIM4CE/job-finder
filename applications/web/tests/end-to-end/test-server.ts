@@ -134,6 +134,10 @@ const FAKE_THREAD_FILE = path.join(
   fakeBoardFolder(WORKER_NUMBER),
   "hacker-news.json",
 );
+const FAKE_COMPANY_BOARDS_FILE = path.join(
+  fakeBoardFolder(WORKER_NUMBER),
+  "company-boards.json",
+);
 
 // The server and the worker both run with this cap.
 export const TEST_DAILY_CAP_DOLLARS = 5;
@@ -280,7 +284,21 @@ export function writeFakeThread(posts: readonly unknown[]): void {
   );
 }
 
+// The collection of company boards the fake gives from now on, and under each
+// row's url the job its company's board gives.
+export function writeFakeCompanyBoards(
+  rows: readonly unknown[],
+  jobs: Readonly<Record<string, unknown>>,
+): void {
+  mkdirSync(path.dirname(FAKE_COMPANY_BOARDS_FILE), { recursive: true });
+  writeFileSync(
+    FAKE_COMPANY_BOARDS_FILE,
+    JSON.stringify({ lastUpdated: new Date().toISOString(), rows, jobs }),
+  );
+}
+
 export function removeFakeBoard(): void {
   rmSync(FAKE_BOARD_FILE, { force: true });
   rmSync(FAKE_THREAD_FILE, { force: true });
+  rmSync(FAKE_COMPANY_BOARDS_FILE, { force: true });
 }

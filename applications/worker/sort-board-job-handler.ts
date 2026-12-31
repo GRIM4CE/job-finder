@@ -1,4 +1,5 @@
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
+import type { CompanyBoardClient } from "@job-finder/company-board-client/company-board-client";
 import { isCallOverBudget } from "@job-finder/anthropic-client/rolling-budget";
 import {
   addBoardPosting,
@@ -9,6 +10,7 @@ import {
   type BoardJobRow,
   findBoardJob,
   settleBoardJob,
+  storeFullJob,
 } from "@job-finder/database/board-job-queries";
 import {
   type Database,
@@ -38,6 +40,7 @@ import { isPaidTooLittle } from "./board-rules.ts";
 
 type SortBoardJobDependencies = {
   readonly himalayasClient: HimalayasClient;
+  readonly companyBoardClient: CompanyBoardClient;
   readonly createClaudeClient: ClaudeClientFactory;
   readonly dailyCapDollars: number;
 };
@@ -148,16 +151,21 @@ async function sortAndSettle(
   settleBoardJob(database, boardJobId, "left_out", sort);
 }
 
+function requirePostingOf(job: BoardJobRow) {
+  const posting = boardPostingOf(job);
+  if (posting === undefined) {
+    throw new Error("The board job has no title, company or description.");
+  }
+  return posting;
+}
+
 async function sortHimalayasJob(
   database: Database,
   now: Date,
   job: BoardJobRow,
   dependencies: SortBoardJobDependencies,
 ): Promise<void> {
-  const posting = boardPostingOf(job);
-  if (posting === undefined) {
-    throw new Error("The board job has no title, company or description.");
-  }
+  const posting = requirePostingOf(job);
   if (isKnownBoardJob(database, posting, now)) {
     settleBoardJob(database, job.id, "left_out");
     return;
@@ -167,6 +175,62 @@ async function sortHimalayasJob(
     return;
   }
   if (await dependencies.himalayasClient.isJobClosed(job.board_key)) {
+    settleBoardJob(database, job.id, "left_out");
+    return;
+  }
+  await sortAndSettle(database, now, job.id, {
+    ...dependencies,
+    posting,
+    person,
+  });
+}
+
+// The job with what its company's board says of it, which is stored as soon as
+// it is read, so the board is asked once. Undefined for a job it no longer has.
+async function readFullJob(
+  database: Database,
+  job: BoardJobRow,
+  client: CompanyBoardClient,
+): Promise<BoardJobRow | undefined> {
+  if (job.description !== null) {
+    return job;
+  }
+  const { url, title, company } = job;
+  if (title === null || company === null) {
+    throw new Error("The board job has no title or company.");
+  }
+  const locationText = job.location_text ?? undefined;
+  const full = await client.readJob({ url, title, company, locationText });
+  if (full === "gone") {
+    return undefined;
+  }
+  storeFullJob(database, job.id, full);
+  return findBoardJob(database, job.id);
+}
+
+// The title and pay rules run here, on what the company's own board says.
+async function sortCompanyBoardJob(
+  database: Database,
+  now: Date,
+  job: BoardJobRow,
+  dependencies: SortBoardJobDependencies,
+): Promise<void> {
+  const person = findPerson(database);
+  if (person === undefined) {
+    return;
+  }
+  const full = await readFullJob(
+    database,
+    job,
+    dependencies.companyBoardClient,
+  );
+  const posting = full === undefined ? undefined : requirePostingOf(full);
+  if (
+    posting === undefined ||
+    !isTitleWanted(posting.title) ||
+    isPaidTooLittle(posting, person.profile) ||
+    isKnownBoardJob(database, posting, now)
+  ) {
     settleBoardJob(database, job.id, "left_out");
     return;
   }
@@ -245,9 +309,15 @@ async function sortHackerNewsPost(
   addRoles(database, now, { ...job, description }, split, person.profile);
 }
 
+const SORTS = {
+  himalayas: sortHimalayasJob,
+  hacker_news: sortHackerNewsPost,
+  company_board: sortCompanyBoardJob,
+};
+
 // The one look at what a board listed. A job is left out when the app has it,
-// its page is gone or the sort says no, and added when not. A Hacker News post
-// adds each of its roles that passes. With nobody to sort by, either waits.
+// it is gone or the sort says no, and added when not. A Hacker News post adds
+// each of its roles that passes. With nobody to sort by, any of them waits.
 export function createSortBoardJob(dependencies: SortBoardJobDependencies) {
   return async function sortBoardJobTask(
     database: Database,
@@ -258,9 +328,7 @@ export function createSortBoardJob(dependencies: SortBoardJobDependencies) {
     if (job === undefined) {
       return;
     }
-    const sort =
-      job.board === "hacker_news" ? sortHackerNewsPost : sortHimalayasJob;
-    await sort(database, now, job, dependencies);
+    await SORTS[job.board](database, now, job, dependencies);
   };
 }
 

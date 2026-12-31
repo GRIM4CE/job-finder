@@ -14,6 +14,7 @@
     "@job-finder/job-posting-client": "workspace:*",
     "@job-finder/portfolio-client": "workspace:*",
     "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/company-board-client": "workspace:*",
     "@job-finder/posting-filter": "workspace:*",
     "@job-finder/posting-reading": "workspace:*",
     "@job-finder/posting-scoring": "workspace:*",

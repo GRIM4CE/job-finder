@@ -1,0 +1,26 @@
+{
+  "name": "@job-finder/company-board-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./choose-company-board-client": "./src/choose-company-board-client.ts",
+    "./company-board-client": "./src/company-board-client.ts",
+    "./fake-company-board-client": "./src/fake-company-board-client.ts",
+    "./read-collection": "./src/read-collection.ts",
+    "./real-company-board-client": "./src/real-company-board-client.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/posting-sorting": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

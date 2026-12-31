@@ -56,12 +56,13 @@ RUN cp -R ../static applications/web/.next/static \
     && cp /repository/packages/database/migrations/*.sql packages/database/migrations/ \
     && mkdir -p applications/worker/node_modules/@job-finder \
     && cp /repository/applications/worker/package.json /repository/applications/worker/*.ts applications/worker/ \
-    && for package in database gmail-client hacker-news-client himalayas-client http-client job-posting-client anthropic-client portfolio-client posting-filter posting-reading posting-scoring posting-sorting resume-building resume-pdf sign-in typesafe-client utilities; do \
+    && for package in company-board-client database gmail-client hacker-news-client himalayas-client http-client job-posting-client anthropic-client portfolio-client posting-filter posting-reading posting-scoring posting-sorting resume-building resume-pdf sign-in typesafe-client utilities; do \
          mkdir -p "packages/$package/node_modules/@job-finder" \
          && cp "/repository/packages/$package/package.json" "packages/$package/" \
          && cp -R "/repository/packages/$package/src" "packages/$package/" \
          && find "packages/$package/src" -type d -name tests -prune -exec rm -rf {} + ; \
        done \
+    && ln -s ../../../../packages/company-board-client applications/worker/node_modules/@job-finder/company-board-client \
     && ln -s ../../../../packages/database applications/worker/node_modules/@job-finder/database \
     && ln -s ../../../../packages/gmail-client applications/worker/node_modules/@job-finder/gmail-client \
     && ln -s ../../../../packages/hacker-news-client applications/worker/node_modules/@job-finder/hacker-news-client \
@@ -143,6 +144,11 @@ RUN cp -R ../static applications/web/.next/static \
     && ln -s ../../../http-client packages/himalayas-client/node_modules/@job-finder/http-client \
     && ln -s ../../../job-posting-client packages/himalayas-client/node_modules/@job-finder/job-posting-client \
     && ln -s ../../../utilities packages/himalayas-client/node_modules/@job-finder/utilities \
+    && ln -s ../../../database packages/company-board-client/node_modules/@job-finder/database \
+    && ln -s ../../../http-client packages/company-board-client/node_modules/@job-finder/http-client \
+    && ln -s ../../../job-posting-client packages/company-board-client/node_modules/@job-finder/job-posting-client \
+    && ln -s ../../../posting-sorting packages/company-board-client/node_modules/@job-finder/posting-sorting \
+    && ln -s ../../../utilities packages/company-board-client/node_modules/@job-finder/utilities \
     && ln -s ../../../anthropic-client packages/posting-sorting/node_modules/@job-finder/anthropic-client \
     && ln -s ../../../database packages/posting-sorting/node_modules/@job-finder/database \
     && ln -s ../../../portfolio-client packages/posting-sorting/node_modules/@job-finder/portfolio-client \

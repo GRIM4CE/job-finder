@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { get, post } from "../send-request.ts";
+import { get, getStream, post } from "../send-request.ts";
 
 const ADDRESS = "https://example.test/a";
 const LONG_TIMEOUT = 5000;
@@ -264,5 +264,102 @@ describe("get and post", () => {
     await expect(
       get(address, { timeoutMilliseconds: SHORT_TIMEOUT }),
     ).rejects.toThrow();
+  });
+});
+
+const FOUND = 302;
+
+async function textOf(body: AsyncIterable<Uint8Array>): Promise<string> {
+  const pieces: Uint8Array[] = [];
+  for await (const piece of body) {
+    pieces.push(piece);
+  }
+  return Buffer.concat(pieces).toString("utf8");
+}
+
+describe("a redirect", () => {
+  async function redirecting() {
+    return listen((request, response) => {
+      if (request.url === "/") {
+        response.writeHead(FOUND, { Location: "/there" });
+        response.end();
+        return;
+      }
+      response.end("followed");
+    });
+  }
+
+  test("is followed by get", async () => {
+    const address = await redirecting();
+
+    const response = await get(address, { timeoutMilliseconds: LONG_TIMEOUT });
+
+    expect(response).toMatchObject({ status: 200, body: "followed" });
+  });
+
+  test("is answered as it is by a get that does not follow it", async () => {
+    const address = await redirecting();
+
+    const response = await get(address, {
+      timeoutMilliseconds: LONG_TIMEOUT,
+      redirect: "manual",
+    });
+
+    expect(response.status).toBe(FOUND);
+    expect(response.headers.get("Location")).toBe("/there");
+  });
+});
+
+describe("getStream", () => {
+  test("gives a piece of the body before the answer has ended", async () => {
+    let endAnswer: (() => void) | undefined;
+    const address = await listen((_request, response) => {
+      response.writeHead(200);
+      response.write("the first part");
+      endAnswer = () => response.end(", the last part");
+    });
+
+    const response = await getStream(address, {
+      timeoutMilliseconds: LONG_TIMEOUT,
+    });
+    const pieces = response.body[Symbol.asyncIterator]();
+    const first = await pieces.next();
+    endAnswer?.();
+    const rest = await textOf({ [Symbol.asyncIterator]: () => pieces });
+
+    expect(response.status).toBe(200);
+    expect(Buffer.from(first.value as Uint8Array).toString()).toBe(
+      "the first part",
+    );
+    expect(rest).toBe(", the last part");
+  });
+
+  test("gives the status, the headers and an empty body for one with none", async () => {
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        new Response(null, { status: 204, headers: { "X-Reason": "none" } }),
+      ),
+    );
+
+    const response = await getStream(ADDRESS, {
+      timeoutMilliseconds: LONG_TIMEOUT,
+    });
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get("X-Reason")).toBe("none");
+    expect(await textOf(response.body)).toBe("");
+  });
+
+  test("throws when the time limit passes while the body is read", async () => {
+    const address = await listen((_request, response) => {
+      response.writeHead(200);
+      response.write("the first part");
+    });
+
+    const response = await getStream(address, {
+      timeoutMilliseconds: SHORT_TIMEOUT,
+    });
+
+    await expect(textOf(response.body)).rejects.toThrow();
   });
 });

@@ -51,6 +51,15 @@ describe("foundOnOf", () => {
     ).toEqual({ siteName: "Hacker News" });
   });
 
+  test("names the company site for a posting from a company's board", () => {
+    expect(
+      foundOnOf(
+        { savedJob: undefined, board: "company_board" },
+        "company_board",
+      ),
+    ).toEqual({ siteName: "Company site" });
+  });
+
   test("keeps the replace link with no known site", () => {
     expect(foundOnOf({ savedJob: undefined, board: null }, undefined)).toEqual({
       siteName: undefined,

@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Database } from "@job-finder/database/database-connection";
 import { replaceScore } from "@job-finder/database/score-queries";
+import { htmlToText } from "@job-finder/job-posting-client/html-to-text";
 import { daysBefore, hoursBefore } from "@job-finder/utilities/moments";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -119,6 +120,45 @@ function fakeThread(now: Date) {
   };
 }
 
+// An invented job on a company's own board: its row in the collection, and the
+// full job as the board gives it.
+const COMPANY_BOARD_LINK =
+  "https://job-boards.greenhouse.io/harborlanternco/jobs/4000000001";
+const COMPANY_BOARD_TITLE = "Senior Frontend Engineer, Design Systems";
+
+function fakeCompanyBoards(now: Date) {
+  const posted = hoursBefore(now, HOURS_SINCE_UPDATE).toISOString();
+  return {
+    lastUpdated: now.toISOString(),
+    rows: [
+      {
+        company: "harborlanternco",
+        title: COMPANY_BOARD_TITLE,
+        location: "Remote, United States",
+        url: COMPANY_BOARD_LINK,
+        ats: "Greenhouse",
+        is_recruiter: false,
+        first_seen: posted,
+      },
+    ],
+    jobs: {
+      [COMPANY_BOARD_LINK]: {
+        title: COMPANY_BOARD_TITLE,
+        company: "Harbor Lantern",
+        locationText: "Remote, United States",
+        salary: {
+          minimumCents: 17_000_000,
+          maximumCents: 20_000_000,
+          period: "year",
+          currency: "USD",
+        },
+        description: `Harbor Lantern builds tide tables for small ports.\n\n${htmlToText(DUTIES)}`,
+        postedAt: posted,
+      },
+    },
+  };
+}
+
 // What the fake board clients read, dated so that the checks keep it.
 export function writeFakeBoards(folder: string, now: Date): void {
   mkdirSync(folder, { recursive: true });
@@ -129,6 +169,10 @@ export function writeFakeBoards(folder: string, now: Date): void {
   writeFileSync(
     path.join(folder, "hacker-news.json"),
     JSON.stringify(fakeThread(now)),
+  );
+  writeFileSync(
+    path.join(folder, "company-boards.json"),
+    JSON.stringify(fakeCompanyBoards(now)),
   );
 }
 
