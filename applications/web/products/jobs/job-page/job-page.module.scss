@@ -1,0 +1,318 @@
+@use "@job-finder/design-system/breakpoints" as *;
+@use "@job-finder/design-system/screen-reader-only" as *;
+@use "@job-finder/design-system/scrolling-row" as *;
+@use "./side-column" as *;
+
+.back {
+  margin: 0 0 0.25rem;
+}
+
+.card {
+  min-width: 0;
+}
+
+.cardHeading {
+  margin: 0;
+}
+
+.cardText {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0.5rem 0 0;
+}
+
+// The tabs and what is under them. The area is at least as tall as the window,
+// so that a short tab leaves a scrolled page room to stay where the tabs are
+// stuck, and no ancestor sets overflow, which would stop them sticking.
+.tabsArea {
+  min-width: 0;
+  min-height: 100vh;
+}
+
+// Under the popover of the score badge (2) and the phone's menu (10). On a
+// phone the row is a band the width of the screen, which scrolls on its own.
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-block: 1px solid var(--color-divider);
+  background: var(--color-page);
+
+  @include phone {
+    @include scrolling-row;
+  }
+
+  @include laptop {
+    margin: 0;
+    padding: 0.5rem 0;
+    border-block: 0;
+    background: var(--color-card-area);
+  }
+}
+
+// A wrapper with no box of its own.
+.unwrapped {
+  display: contents;
+}
+
+// The back link and the job's card, which a phone leaves out when the resume
+// stands alone.
+.hiddenAboveTabs {
+  display: contents;
+
+  @include phone {
+    display: none;
+  }
+}
+
+// The Resume tab's cards, which lay themselves out across the page's width.
+.wideBody {
+  margin-top: 0.5rem;
+}
+
+// With the tabs out of a phone's page, what is under them starts at its top.
+.hiddenOnPhone {
+  @include phone {
+    display: none;
+
+    + .wideBody {
+      margin-top: 0;
+    }
+  }
+}
+
+// Each tab's cards. On a laptop Details and What they ask for, then Score and
+// History, are a column at the right beside every tab; the content spans both
+// rows. A phone shows the two, the content, then the rest, under Overview only.
+.body {
+  @include content-and-side-column;
+  margin-top: 0.5rem;
+
+  @include laptop {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.main {
+  min-width: 0;
+
+  @include laptop {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+
+.detailsAndAsks {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  @include laptop {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.side {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+
+  @include laptop {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.sideLaptopOnly {
+  @include phone {
+    display: none;
+  }
+}
+
+.facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: baseline;
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  // A block, so that the line height is the text's own and not the row's.
+  span {
+    display: block;
+  }
+}
+
+.factValue {
+  overflow-wrap: anywhere;
+}
+
+.updateLine {
+  margin: 0.5rem 0 0;
+}
+
+.scores {
+  display: grid;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+}
+
+.scoreRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+
+  dt,
+  dd {
+    margin: 0;
+  }
+}
+
+.scoreNumber {
+  text-align: right;
+}
+
+.scoreReason {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+}
+
+.reasonText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+}
+
+.descriptionHeading {
+  margin: 1rem 0 0;
+}
+
+.descriptionParagraph {
+  margin: 0.5rem 0 0;
+}
+
+// The posting's own lines, over a divider that sets them off from the summary.
+.instructions {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.instructionLine {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.screenReaderOnly {
+  @include screen-reader-only;
+}
+
+.summarySection {
+  margin-top: 1rem;
+}
+
+// The Summary card has no heading, so what it starts with is at its top.
+.summarySection:first-child,
+.cardText:first-child {
+  margin-top: 0;
+}
+
+.instructions + .cardText {
+  margin-top: 1rem;
+}
+
+.summaryHeading {
+  margin: 0;
+}
+
+.summaryText {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.descriptionList,
+.summaryList {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+  padding-left: 1.25rem;
+
+  li {
+    margin-top: 0.25rem;
+  }
+}
+
+.descriptionHeading + .descriptionParagraph,
+.descriptionHeading + .descriptionList {
+  margin-top: 0.25rem;
+}
+
+.history {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The left space is the dot and its gap, in every row, so the words line up.
+.event {
+  position: relative;
+  display: grid;
+  padding-left: 1rem;
+}
+
+// Centered on the first line: the body line is 1.5rem tall.
+.appliedDot {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+// It keeps its height when a press takes its only button away.
+.unreadActions {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin-top: 0.75rem;
+}
+
+.notFound {
+  margin: 0;
+}

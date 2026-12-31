@@ -1,0 +1,58 @@
+import { elapsedTimeText } from "@job-finder/utilities/time-formatting";
+
+const NO_LOCATION_TEXT = "Location not stated";
+
+// The job's page gives no location, so its card names the company alone.
+export function companyLineText(
+  company: string,
+  location: string | null | undefined,
+  industry?: string | null,
+): string {
+  if (location === undefined) {
+    return company;
+  }
+  const place =
+    location === null || location === "" ? NO_LOCATION_TEXT : location;
+  const hasIndustry =
+    industry !== undefined && industry !== null && industry !== "";
+  return hasIndustry
+    ? `${company}, ${industry}, ${place}`
+    : `${company}, ${place}`;
+}
+
+// A screen reader lists links by name, so each posting link's name has its job.
+export function postingLinkName(title: string, company: string): string {
+  return `Posting link: ${title} at ${company} (opens in a new tab)`;
+}
+
+// The posted time once the listing gave one, else when the alert came.
+export function postingTimeRow(
+  posting: {
+    readonly first_seen_at: string;
+    readonly posted_at: string | null;
+  },
+  now: Date,
+  timeZone: string,
+): { readonly name: "Posted" | "Seen"; readonly text: string } {
+  return posting.posted_at === null
+    ? {
+        name: "Seen",
+        text: elapsedTimeText(posting.first_seen_at, now, timeZone),
+      }
+    : {
+        name: "Posted",
+        text: elapsedTimeText(posting.posted_at, now, timeZone),
+      };
+}
+
+export function postingTimeText(
+  posting: {
+    readonly first_seen_at: string;
+    readonly posted_at: string | null;
+  },
+  now: Date,
+  timeZone: string,
+): string {
+  const { name, text } = postingTimeRow(posting, now, timeZone);
+  return `${name} ${text}`;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@job-finder/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/gmail-client": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/posting-filter": "workspace:*",
+    "@job-finder/posting-reading": "workspace:*",
+    "@job-finder/posting-scoring": "workspace:*",
+    "@job-finder/resume-building": "workspace:*",
+    "@job-finder/resume-pdf": "workspace:*",
+    "@job-finder/typesafe-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

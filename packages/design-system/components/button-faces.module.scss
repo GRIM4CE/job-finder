@@ -1,0 +1,14 @@
+.faces {
+  display: grid;
+}
+
+.face {
+  grid-area: 1 / 1;
+
+  // Words that are not shown are drawn by the style, to keep their room, so
+  // that the button's text is only what it says now.
+  &[data-room]::before {
+    visibility: hidden;
+    content: attr(data-room);
+  }
+}

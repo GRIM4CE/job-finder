@@ -1,0 +1,124 @@
+import { Link } from "@job-finder/design-system/link";
+import { Text } from "@job-finder/design-system/text";
+import { useId } from "react";
+import { RouteLink } from "../../../layout/route-link";
+import { ClipboardButton } from "../clipboard/clipboard-button";
+import styles from "./posting-card.module.scss";
+import { companyLineText, postingLinkName } from "./posting-text";
+
+type PostingSummaryProps = {
+  readonly title: string;
+  readonly company: string;
+  readonly location?: string | null;
+  readonly industry?: string | null;
+  readonly isAgency?: boolean;
+  readonly titleHref?: string;
+};
+
+// The mark takes the industry's place, after the company's name. The line
+// always starts with the company, so what follows it is cut off by length. The
+// name's own span takes the chip color while its copy button is pointed at.
+function CompanyLine({
+  company,
+  location,
+  industry,
+  isAgency,
+}: Pick<
+  PostingSummaryProps,
+  "company" | "location" | "industry" | "isAgency"
+>) {
+  const name = <span className={styles.companyName}>{company}</span>;
+  if (isAgency !== true) {
+    return (
+      <>
+        {name}
+        {companyLineText(company, location, industry).slice(company.length)}
+      </>
+    );
+  }
+  return (
+    <>
+      {name}{" "}
+      <Text as="span" variant="medium-hint">
+        (agency)
+      </Text>
+      {companyLineText(company, location).slice(company.length)}
+    </>
+  );
+}
+
+// The heading's name is the title alone, without its copy button's.
+function TitleHeading({
+  title,
+  titleHref,
+}: Pick<PostingSummaryProps, "title" | "titleHref">) {
+  const titleId = useId();
+  const titleText = (
+    <span id={titleId} className={styles.lineText}>
+      {title}
+    </span>
+  );
+  return (
+    <Text
+      as="h2"
+      variant="section-heading"
+      className={`${styles.title} ${styles.copyLine}`}
+      aria-labelledby={titleId}
+    >
+      {titleHref === undefined ? (
+        titleText
+      ) : (
+        <Link as={RouteLink} variant="card" href={titleHref} draggable={false}>
+          {titleText}
+        </Link>
+      )}
+      <ClipboardButton label="Copy title" text={title} />
+    </Text>
+  );
+}
+
+// Posting text comes from an email: render it as text, never as markup.
+export function PostingSummary({
+  title,
+  titleHref,
+  ...line
+}: PostingSummaryProps) {
+  return (
+    <>
+      <TitleHeading title={title} titleHref={titleHref} />
+      <Text
+        as="p"
+        variant="hint"
+        className={`${styles.company} ${styles.copyLine}`}
+      >
+        <span className={styles.lineText}>
+          <CompanyLine {...line} />
+        </span>
+        <ClipboardButton label="Copy company name" text={line.company} />
+      </Text>
+    </>
+  );
+}
+
+// The caller checks that the address is a web address.
+export function PostingLink({
+  url,
+  title,
+  company,
+}: {
+  readonly url: string;
+  readonly title: string;
+  readonly company: string;
+}) {
+  return (
+    <Link
+      variant="navigation"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={postingLinkName(title, company)}
+    >
+      Posting link
+    </Link>
+  );
+}

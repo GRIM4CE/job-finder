@@ -1,0 +1,24 @@
+{
+  "name": "@job-finder/posting-scoring",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./score-band": "./src/score-band.ts",
+    "./score-posting": "./src/score-posting.ts",
+    "./scoring-read-text": "./src/scoring-read-text.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

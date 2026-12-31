@@ -1,0 +1,79 @@
+// As tall as the card area, so the message can sit in the middle of it.
+.emptyColumn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+// A message alone in the card area. The space under it is larger, because the
+// exact middle looks low.
+.middleMessage {
+  margin: auto 0;
+  padding-bottom: 20vh;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.middleMessage .firstRunText {
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+// As tall as the row of Search, which holds the filter icon.
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  margin: 0 0 0.5rem;
+}
+
+.sort {
+  margin-left: auto;
+}
+
+// The first line sits where the text of an empty list always did: 1rem under
+// the row.
+.nothingHere {
+  margin-top: 1rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+// The label, then a line to the right edge of the cards.
+.weekLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.5rem;
+
+  &::after {
+    flex: 1;
+    height: 1px;
+    background: var(--color-divider);
+    content: "";
+  }
+}
+
+.week + .week .weekLabel {
+  margin-top: 1.5rem;
+}
+
+// The gap between cards is each card's bottom margin (posting-card.module.scss),
+// and the list takes the last one back.
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 -8px;
+  padding: 0;
+  list-style: none;
+}

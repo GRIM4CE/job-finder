@@ -1,0 +1,50 @@
+@use "../styles/field" as *;
+
+$-short-width: 11rem;
+$-inline-width: 4rem;
+
+.field {
+  @include field;
+}
+
+.inlineField {
+  @include field;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.short {
+  max-width: $-short-width;
+}
+
+.label {
+  display: block;
+}
+
+.hint {
+  @include field-hint;
+}
+
+.control {
+  @include field-control;
+  height: 2.5rem;
+}
+
+// As tall as a button (button.module.scss), and wide enough for two digits.
+.inlineControl {
+  @include field-control;
+  width: $-inline-width;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+// As tall as a button (button.module.scss). The text keeps its size: iOS zooms
+// in on a field whose text is under 16px.
+.buttonHeightControl {
+  @include field-control;
+  height: 2rem;
+  padding-block: 0;
+}

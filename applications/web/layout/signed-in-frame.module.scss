@@ -1,0 +1,19 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
+.frame {
+  min-height: 100vh;
+
+  @include laptop {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+}
+
+// A column, so that a page's main area can take the rest of the window's
+// height.
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}

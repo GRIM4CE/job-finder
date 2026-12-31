@@ -1,0 +1,54 @@
+{
+  "name": "@job-finder/design-system",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./styles/tokens.css",
+    "./base.scss": "./styles/base.scss",
+    "./lens-logo.svg": "./lens-logo.svg",
+    "./breakpoints": "./styles/breakpoints.scss",
+    "./badge": "./components/badge.tsx",
+    "./button": "./components/button.tsx",
+    "./button-faces": "./components/button-faces.tsx",
+    "./busy-dots": "./components/busy-dots.tsx",
+    "./card": "./components/card.tsx",
+    "./clipboard-result": "./components/clipboard-result.tsx",
+    "./page-area": "./components/page-area.tsx",
+    "./section-card": "./components/section-card.tsx",
+    "./link": "./components/link.tsx",
+    "./text": "./components/text.tsx",
+    "./tile": "./components/tile.tsx",
+    "./resume-text": "./components/resume-text.tsx",
+    "./chip": "./components/chip.tsx",
+    "./chip-button": "./components/chip-button.tsx",
+    "./floating-panel": "./components/floating-panel.tsx",
+    "./progress-bar": "./components/progress-bar.tsx",
+    "./strength-dot": "./components/strength-dot.tsx",
+    "./weekly-columns": "./components/weekly-columns.tsx",
+    "./goal-meter": "./components/goal-meter.tsx",
+    "./highlight": "./components/highlight.tsx",
+    "./miss-note": "./components/miss-note.tsx",
+    "./count-bars": "./components/count-bars.tsx",
+    "./select": "./components/select.tsx",
+    "./switch": "./components/switch.tsx",
+    "./menu-surface": "./styles/menu-surface.scss",
+    "./lifted-surface": "./styles/lifted-surface.scss",
+    "./scrolling-row": "./styles/scrolling-row.scss",
+    "./screen-reader-only": "./styles/screen-reader-only.scss",
+    "./text-field": "./components/text-field.tsx",
+    "./text-area": "./components/text-area.tsx",
+    "./compose-box": "./components/compose-box.tsx",
+    "./entry-field": "./components/entry-field.tsx",
+    "./value-rows": "./components/value-rows.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/utilities": "workspace:*"
+  },
+  "peerDependencies": {
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1"
+  }
+}

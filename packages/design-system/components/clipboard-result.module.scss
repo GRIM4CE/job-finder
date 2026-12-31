@@ -1,0 +1,5 @@
+@use "../styles/screen-reader-only" as *;
+
+.announcement {
+  @include screen-reader-only;
+}

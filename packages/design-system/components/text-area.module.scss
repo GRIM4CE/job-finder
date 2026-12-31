@@ -1,0 +1,18 @@
+@use "../styles/field" as *;
+
+.field {
+  @include field;
+}
+
+.label {
+  display: block;
+}
+
+.hint {
+  @include field-hint;
+}
+
+.control {
+  @include field-control;
+  resize: vertical;
+}

@@ -1,0 +1,59 @@
+// A 32 by 20 track and a 16 px thumb, 2 px in from the edge. On it is black,
+// and off it is the muted text color.
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-control);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-muted-text);
+  cursor: inherit;
+
+  &::before {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-card);
+    content: "";
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 120ms ease;
+    }
+  }
+
+  &:checked {
+    background: var(--color-control);
+  }
+
+  &:checked::before {
+    transform: translateX(0.75rem);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+  }
+}

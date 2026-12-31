@@ -1,0 +1,38 @@
+.testMode {
+  margin: 0.75rem 0 0;
+}
+
+.failure {
+  margin: 0.75rem 0 0;
+}
+
+.text {
+  margin: 0.75rem 0 0;
+}
+
+.button {
+  margin: 1rem 0 0;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+}
+
+.reconnectCard {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: var(--color-warning-band);
+
+  p {
+    margin: 0;
+  }
+}
+
+.reconnectCard .reconnectText {
+  margin: 0.25rem 0 0;
+}
+
+.reconnectCard .button {
+  margin: 1rem 0 0;
+}

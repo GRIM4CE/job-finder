@@ -1,0 +1,43 @@
+// A zero-width box after the last word of the line: the button hangs from it
+// and takes no room. The line's style file shows the button while the line's
+// text is hovered.
+.anchor {
+  position: relative;
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+// Once the pointer is on the button, it stays shown and takes presses, also
+// after the pointer has left the text.
+.button {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow-wrap: normal;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible,
+  &[data-state] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &[data-state="copied"] {
+    background: var(--color-chip);
+  }
+
+  &[data-state="failed"],
+  &[data-state="failed"]:hover {
+    left: var(--copy-shift, 0);
+    width: max-content;
+    height: auto;
+    padding: 0 0.25rem;
+    background: var(--color-card);
+  }
+}

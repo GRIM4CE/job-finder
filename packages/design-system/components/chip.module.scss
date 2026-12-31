@@ -1,0 +1,94 @@
+%pill {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.muted {
+  @extend %pill;
+  background: var(--color-chip);
+  color: var(--color-control);
+}
+
+%tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+  color: var(--color-body-text);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.technology {
+  @extend %tag;
+  background: var(--color-technology-tag);
+}
+
+.skill {
+  @extend %tag;
+  background: var(--color-skill-tag);
+}
+
+.canLead {
+  @extend %tag;
+  background: var(--color-chip);
+  font-weight: 700;
+}
+
+.condition {
+  @extend %tag;
+  background: var(--color-chip);
+}
+
+.warning {
+  @extend %tag;
+  background: var(--color-warning-band);
+  color: var(--color-warning-text);
+  font-weight: 500;
+}
+
+// Dashed and with no fill (record 0135). The border comes out of the padding,
+// so that the tag is as tall as the others.
+.missing {
+  @extend %tag;
+  padding: calc(0.125rem - 1px) calc(0.5rem - 1px);
+  border: 1px dashed var(--color-field-border);
+  color: var(--color-muted-text);
+}
+
+// A tag that is a button (record 0135): underlined, and in the control color
+// while what it opens shows.
+.button {
+  margin: 0;
+  border: 0;
+  font-family: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition:
+    background-color 100ms cubic-bezier(0.2, 0, 0, 1),
+    color 100ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded="true"] {
+    background: var(--color-control);
+    color: var(--color-card);
+    text-decoration: none;
+  }
+}

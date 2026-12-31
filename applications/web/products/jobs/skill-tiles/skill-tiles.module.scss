@@ -1,0 +1,78 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.words {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// A press can move the focus here.
+.focusTarget:focus-visible {
+  outline: 2px solid var(--color-control);
+  outline-offset: 2px;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyEntry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The gap is the one a tile's box counts, so the rows cut for it fit.
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+// The full width of the column, under the row of its tile.
+.panel {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.panelName {
+  min-width: 0;
+}
+
+.panelActions {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+}
+
+.panelList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}

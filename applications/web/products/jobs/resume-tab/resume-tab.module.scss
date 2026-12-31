@@ -1,0 +1,572 @@
+@use "@job-finder/design-system/breakpoints" as *;
+@use "@job-finder/design-system/screen-reader-only" as *;
+@use "../job-page/side-column" as *;
+
+.card {
+  min-width: 0;
+}
+
+// A built resume, with the Gaps and Review cards at its right on a laptop and
+// under it on a phone.
+.withGaps {
+  @include content-and-side-column;
+}
+
+// At full size the resume has the whole column.
+.alone {
+  @include laptop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Before .laptopOnly, which hides it on a phone.
+.sideCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.words {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  margin: 0.5rem 0 0;
+}
+
+.screenReaderOnly {
+  @include screen-reader-only;
+}
+
+.bar {
+  margin-top: 0.5rem;
+}
+
+// The resume alone is a phone's page, so only a phone has the way back.
+.back {
+  margin: 0 0 0.75rem;
+
+  @include laptop {
+    display: none;
+  }
+}
+
+.unbuilt {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+  text-align: center;
+}
+
+// A build that failed or was skipped: its button stands further off.
+.stopped {
+  gap: 1.25rem;
+
+  .reason {
+    max-width: 24rem;
+    margin: 0.375rem auto 0;
+    text-wrap: balance;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// It takes a line of its own and keeps it, so that a press moves no button.
+.copyMessage {
+  flex-basis: 100%;
+  min-height: 1.2rem;
+}
+
+// A phone's two buttons under the heading. A laptop shows the sheet, and its
+// download is in the heading's row.
+.view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+
+  @include laptop {
+    display: none;
+  }
+}
+
+.sheet {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-divider);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+
+  @include laptop {
+    padding: 1.75rem 2rem;
+  }
+}
+
+// The PDF's page at the size it prints, 612 points at 96 to the inch, or as wide
+// as the card where that is less. Its margins are the page's 72 points of 612,
+// inside the two borders.
+$sheet-width: 816px;
+
+.fullSizeSheet {
+  @include laptop {
+    box-sizing: border-box;
+    width: min(#{$sheet-width}, 100%);
+    margin-inline: auto;
+    padding: calc((min(#{$sheet-width}, 100%) - 2px) * 72 / 612);
+  }
+}
+
+.laptopOnly {
+  @include phone {
+    display: none;
+  }
+}
+
+.phoneOnly {
+  @include laptop {
+    display: none;
+  }
+}
+
+// The heading, and at its right what turns the notes off, or the download.
+.headingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+
+  > :first-child {
+    flex: 1;
+  }
+}
+
+// The buttons are taller than the heading. They take no height and overflow
+// both ways, so the heading and the sheet stand where they do without them.
+.headingDownload {
+  @include laptop {
+    display: flex;
+    gap: 0.5rem;
+    align-self: center;
+    align-items: center;
+    height: 0;
+  }
+}
+
+.notesAction {
+  margin: 0.5rem 0 0;
+}
+
+// Not shown or read out, and its place kept, so that nothing moves.
+.emptied {
+  visibility: hidden;
+}
+
+.noteLine {
+  margin: 0.25rem 0 0;
+}
+
+// The dots wrap together, with the last word.
+.dots {
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  margin-left: 0.25rem;
+}
+
+// A card above its line that is typed in is held at its foot, so that the box
+// grows up and the browser does not scroll the page to follow it down.
+.linePanel[data-side="above"]:popover-open:focus-within {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  // The margin keeps the card's content where it stands under its line.
+  > * {
+    flex: none;
+    margin-bottom: 0.25rem;
+  }
+}
+
+// The card of a line, which scrolls where the window has no room for it. The
+// room around it keeps the focus ring of its box inside the scroll.
+.bulletCard {
+  display: grid;
+  gap: 0.625rem;
+  max-height: var(--panel-room);
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  scroll-padding-block: 0.25rem;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+
+  // Fills the room between the bullet and the card, so that a pointer can cross
+  // it without leaving both.
+  &::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 8px;
+    content: "";
+  }
+}
+
+[data-side="above"] > .bulletCard::before {
+  top: 100%;
+  bottom: auto;
+}
+
+.cardAsks {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardAsk {
+  display: grid;
+  gap: 0.375rem;
+
+  // The posting's lines, closer than the asks, so that each ask is a group.
+  > :last-child {
+    gap: 0.25rem;
+  }
+}
+
+// The verdict keeps a column of its own, level with the tag's first line.
+.cardAskTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.cardAskName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.cardPart {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+// The name, the title and the contacts, over the sheet's dark line.
+.paperHeader {
+  padding-bottom: 0.875rem;
+  border-bottom: 2px solid var(--color-control);
+
+  > * + * {
+    margin-top: 0.5rem;
+  }
+}
+
+// The first section may follow the header, or nothing.
+* + .section {
+  margin-top: 1.5rem;
+}
+
+.sectionName {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.4375rem;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.paragraph {
+  margin: 0;
+
+  & + & {
+    margin-top: 0.375rem;
+  }
+}
+
+.entry + .entry {
+  margin-top: 1.375rem;
+}
+
+// The dates stand at the role's right. They stand under it on a phone, and where
+// a narrow laptop would leave the role less than its flex basis.
+.entryTop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem 0.75rem;
+
+  @include laptop {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+
+    > :first-child {
+      flex: 1 1 12rem;
+    }
+  }
+}
+
+.underRole {
+  margin: 0.25rem 0 0;
+}
+
+.lines {
+  margin: 0.375rem 0 0;
+  padding-left: 1rem;
+
+  li + li {
+    margin-top: 0.3125rem;
+  }
+}
+
+// A span in a list item takes the item's taller line step unless it is a block.
+.listText {
+  display: block;
+}
+
+.gapsTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gapGroups {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+.gapGroup + .gapGroup {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+// The label at the left and how many of its asks are missing at the right.
+.gapGroupTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.gapList {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The dot hangs at the left of the name, so that the lines of a long name and
+// the line under it start where the name does.
+.gapName {
+  margin: 0;
+  padding-left: 0.875rem;
+  overflow-wrap: anywhere;
+  text-indent: -0.875rem;
+}
+
+.gapDot {
+  display: inline-block;
+  width: 0.875rem;
+  text-indent: 0;
+}
+
+.gapNote {
+  margin: 0.25rem 0 0;
+  padding-left: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+// The line at the foot of a resume that is out of date. The link is as wide as
+// its words, and the words at its left give way where the column is narrow.
+.outOfDate {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+
+  > form {
+    flex: none;
+  }
+}
+
+// The heading, and at its right how many comments there are.
+.reviewTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.reviewList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewComment + .reviewComment {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+// What follows the box in the Review card: each part under a divider.
+.reviewPart {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+.ownerNoteList {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The day at the left and Remove at the right.
+.ownerNoteFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.addNote {
+  margin-top: 0.75rem;
+}
+
+// First in a line's card, with a divider over what the app says of the line.
+.bulletCard > .addNote {
+  margin-top: 0;
+
+  + * {
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--color-divider);
+  }
+}
+
+// On a laptop, a sheet with the PDF's layout is the PDF's page (record 0163):
+// the distances between its parts in its points, as near as boxes allow.
+@function points($count) {
+  @return calc(var(--resume-point) * #{$count});
+}
+
+.paged {
+  @include laptop {
+    .paperHeader {
+      padding-bottom: points(12.5);
+      border-bottom-width: 1px;
+    }
+
+    .paperHeader > * + .headerTitle {
+      margin-top: points(14.2);
+    }
+
+    .paperHeader > * + .headerContact {
+      margin-top: points(9.6);
+    }
+
+    * + .section {
+      margin-top: points(16.2);
+    }
+
+    .section:has(.entry) + .section {
+      margin-top: points(20.2);
+    }
+
+    .paperHeader + .section {
+      margin-top: points(14.7);
+    }
+
+    .sectionName {
+      margin-bottom: points(6.5);
+      padding-bottom: points(6.4);
+    }
+
+    // The first role's baseline is headingToEntry less headingToRule, 20.01,
+    // under the rule: 11.64 of it in the role's line and 0.47 half the rule.
+    .sectionName:has(+ .entry) {
+      margin-bottom: points(7.9);
+    }
+
+    .paragraph + .paragraph {
+      margin-top: points(4);
+    }
+
+    .skillRow + .skillRow {
+      margin-top: points(5);
+    }
+
+    .entry + .entry {
+      margin-top: points(18.1);
+    }
+
+    // The role and its dates share a line, the dates at the right, a little
+    // higher and at least the PDF's margin away.
+    .entryTop {
+      flex-wrap: nowrap;
+      column-gap: points(12);
+
+      > :first-child {
+        flex: 1 1 auto;
+      }
+
+      > * + * {
+        position: relative;
+        top: points(-1.2);
+      }
+    }
+
+    .underRole {
+      margin-top: points(6.2);
+    }
+
+    .lines {
+      margin-top: points(6);
+      padding-left: points(10.5);
+      list-style-type: "";
+
+      // The PDF's dot, on the content's edge, its center 3.165 above the first
+      // baseline. An empty marker keeps the list a list to Safari.
+      > li::before {
+        content: "";
+        position: absolute;
+        width: points(3.17);
+        height: points(3.17);
+        margin: points(6.72) 0 0 points(-10.5);
+        border-radius: 50%;
+        background-color: currentcolor;
+      }
+
+      li + li {
+        margin-top: points(4);
+      }
+    }
+
+    // A row's first line stands after its label.
+    .row > span:not([data-resume-line]) + [data-resume-line] {
+      display: inline-block;
+    }
+  }
+}

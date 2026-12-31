@@ -1,0 +1,34 @@
+{
+  "name": "@job-finder/resume-building",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./build-fingerprint": "./src/build-fingerprint.ts",
+    "./bullet-line": "./src/bullet-line.ts",
+    "./bullet-wording": "./src/bullet-wording.ts",
+    "./fit-pages": "./src/fit-pages.ts",
+    "./grade-bullets": "./src/grade-bullets.ts",
+    "./pick-bullets": "./src/pick-bullets.ts",
+    "./resume-content": "./src/resume-content.ts",
+    "./resume-grade": "./src/resume-grade.ts",
+    "./resume-sheet": "./src/resume-sheet.ts",
+    "./review-kinds": "./src/review-kinds.ts",
+    "./review-resume": "./src/review-resume.ts",
+    "./skill-names": "./src/skill-names.ts",
+    "./skill-ratings": "./src/skill-ratings.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/database": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/posting-reading": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
+.band {
+  padding: 0.625rem 0.75rem;
+  background: var(--color-warning-band);
+
+  p {
+    margin: 0;
+  }
+
+  @include laptop {
+    padding: 0.75rem 2.5rem;
+  }
+}

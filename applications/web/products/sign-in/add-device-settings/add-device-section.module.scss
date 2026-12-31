@@ -1,0 +1,24 @@
+.text {
+  margin: 0.75rem 0 0;
+}
+
+.button {
+  margin: 1rem 0 0;
+}
+
+.link {
+  margin: 1rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  margin: 0.5rem 0 0;
+}
+
+.error {
+  margin: 0.75rem 0 0;
+
+  &:empty {
+    margin: 0;
+  }
+}

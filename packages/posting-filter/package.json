@@ -1,0 +1,27 @@
+{
+  "name": "@job-finder/posting-filter",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./agency-check": "./src/agency-check.ts",
+    "./closed-rule": "./src/closed-rule.ts",
+    "./location-questions": "./src/location-questions.ts",
+    "./location-rule": "./src/location-rule.ts",
+    "./rule-result": "./src/rule-result.ts",
+    "./salary-rule": "./src/salary-rule.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/typesafe-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
+// The job page's cards: one column on a phone, and on a laptop the content
+// with a column at its right.
+@mixin content-and-side-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+
+  @include laptop {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+  }
+}

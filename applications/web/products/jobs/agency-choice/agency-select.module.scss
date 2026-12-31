@@ -1,0 +1,5 @@
+// A flex container has no line box, so the select adds no height of its own to
+// the row of the Details card.
+.form {
+  display: flex;
+}

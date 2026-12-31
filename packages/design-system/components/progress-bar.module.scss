@@ -1,0 +1,14 @@
+// The track is a warm neutral and the fill is the accent (record 0102).
+.track {
+  box-sizing: border-box;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-divider);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+}

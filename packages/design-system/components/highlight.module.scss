@@ -1,0 +1,46 @@
+// A mark sets its own text color unless told to keep the line's.
+.found,
+.note {
+  background: var(--color-chip);
+  color: inherit;
+}
+
+.warning {
+  background: var(--color-warning-band);
+  color: var(--color-warning-text);
+}
+
+// A marked sentence has room at its sides, on every line it runs over.
+.note,
+.warning {
+  padding: 0 3px;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+// The background reaches past the word and moves no text. Text smaller than the
+// app's sets --highlight-reach.
+%skill-name {
+  margin: 0 calc(-1 * var(--highlight-reach, 2px));
+  padding: 0 var(--highlight-reach, 2px);
+  border-radius: 3px;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.technology {
+  @extend %skill-name;
+  background: var(--color-technology-tag);
+}
+
+.skill {
+  @extend %skill-name;
+  background: var(--color-skill-tag);
+}
+
+.plainSkill {
+  @extend %skill-name;
+  background: var(--color-chip);
+}

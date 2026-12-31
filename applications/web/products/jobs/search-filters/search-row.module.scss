@@ -1,0 +1,26 @@
+// As tall as the filter icon, so the row keeps its height with the order and
+// the pin there or not. It is the box the menu is placed against.
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 2rem;
+  margin: 0 0 0.5rem;
+}
+
+// The text starts 2px in from the cards' edge, and the count is set 3px
+// further from it than the space alone.
+.name {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 0.125rem;
+}
+
+.count {
+  margin-left: 0.1875rem;
+}
+
+.hint {
+  margin: 0;
+}

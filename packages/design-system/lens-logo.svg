@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <clipPath id="tile"><rect width="512" height="512" rx="96"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#20262B"/>
+    <path d="M329 329L413 413" stroke="#F2E2D2" stroke-width="60" stroke-linecap="round"/>
+    <circle cx="221" cy="221" r="168" fill="#20262B"/>
+    <circle cx="221" cy="221" r="152" fill="#F2E2D2"/>
+    <circle cx="221" cy="221" r="112" fill="#20262B"/>
+    <circle cx="221" cy="221" r="84" fill="#46B1C9"/>
+    <circle cx="221" cy="221" r="46" fill="#20262B"/>
+  </g>
+</svg>

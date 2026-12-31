@@ -1,0 +1,49 @@
+.card {
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+}
+
+.linkRow {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.linkField {
+  flex: 1;
+  min-width: 0;
+}
+
+// As wide for both its words.
+.read {
+  flex: none;
+  min-width: 6.5rem;
+}
+
+// Holds the line's own margin.
+.linkLine {
+  display: flow-root;
+}
+
+// With the typed form under it, the line keeps its height while it is empty,
+// so that the form does not move.
+.linkForm:not(:last-child) .linkLine {
+  min-height: 2.0625rem;
+}
+
+.fields {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.save {
+  justify-self: start;
+}
+
+.line {
+  margin: 0.75rem 0 0;
+}

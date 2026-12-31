@@ -1,0 +1,25 @@
+@use "@job-finder/design-system/breakpoints" as *;
+@use "@job-finder/design-system/scrolling-row" as *;
+
+.rangeLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.25rem 0;
+
+  @include laptop {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.links {
+  min-width: 0;
+  @include focus-ring-room;
+  @include scrolling-row;
+}
+
+.dates {
+  margin: 0;
+}

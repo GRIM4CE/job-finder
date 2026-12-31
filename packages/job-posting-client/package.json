@@ -1,0 +1,31 @@
+{
+  "name": "@job-finder/job-posting-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./built-in-reader": "./src/built-in-reader.ts",
+    "./choose-listing-client": "./src/choose-listing-client.ts",
+    "./claude-listing": "./src/claude-listing.ts",
+    "./fake-listing-client": "./src/fake-listing-client.ts",
+    "./html-to-text": "./src/html-to-text.ts",
+    "./listing-client": "./src/listing-client.ts",
+    "./listing-details": "./src/listing-details.ts",
+    "./listing-page-text": "./src/listing-page-text.ts",
+    "./read-listing": "./src/read-listing.ts",
+    "./real-listing-client": "./src/real-listing-client.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*",
+    "parse5": "8.1.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

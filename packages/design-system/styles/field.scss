@@ -1,0 +1,38 @@
+// What the fields share: the label, the hint, the control and its focus ring,
+// drawn the same way so that they read as one family.
+$field-block-padding: 0.5rem;
+$field-inline-padding: 0.75rem;
+
+@mixin focus-ring {
+  outline: 2px solid var(--color-control);
+  outline-offset: 2px;
+}
+
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+@mixin field-hint {
+  max-width: var(--reading-width);
+  margin: 0 0 0.25rem;
+}
+
+@mixin field-control {
+  box-sizing: border-box;
+  width: 100%;
+  padding: $field-block-padding $field-inline-padding;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-field-border);
+  border-radius: 10px;
+  color: var(--color-body-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

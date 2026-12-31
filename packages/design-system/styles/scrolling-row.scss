@@ -1,0 +1,20 @@
+// A row of links that stays on one line and scrolls sideways on its own when
+// they do not fit. Include it after the row's own declarations.
+@mixin scrolling-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  & > * {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+// Leaves room for a link's focus ring, which the row would clip, and gives the
+// space back to what is around the row.
+@mixin focus-ring-room {
+  margin: -0.25rem;
+  padding: 0.25rem;
+}

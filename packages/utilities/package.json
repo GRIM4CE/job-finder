@@ -1,0 +1,27 @@
+{
+  "name": "@job-finder/utilities",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./cents": "./src/cents.ts",
+    "./clipboard": "./src/clipboard.ts",
+    "./entry-list": "./src/entry-list.ts",
+    "./environment": "./src/environment.ts",
+    "./error-message": "./src/error-message.ts",
+    "./json-schema": "./src/json-schema.ts",
+    "./key-text": "./src/key-text.ts",
+    "./moments": "./src/moments.ts",
+    "./salary-text": "./src/salary-text.ts",
+    "./text-checks": "./src/text-checks.ts",
+    "./time-formatting": "./src/time-formatting.ts",
+    "./type-checks": "./src/type-checks.ts",
+    "./web-address": "./src/web-address.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

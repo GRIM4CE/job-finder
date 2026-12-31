@@ -1,0 +1,66 @@
+@use "@job-finder/design-system/breakpoints" as *;
+@use "@job-finder/design-system/screen-reader-only" as *;
+
+// The key is under the first line on a phone, and at its right on a laptop.
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  @include laptop {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+// Ten jobs or fewer: a second line where the tile is narrow (record 0181).
+.dots,
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.counts {
+  column-gap: 0.625rem;
+}
+
+// A flex box, so that the line's height is the dot's.
+.dot,
+.newLabel {
+  display: flex;
+}
+
+// The wider gap before a new label is on the dot before it, so that a wrapped
+// line starts flush.
+.dot:has(+ .newLabel),
+.newLabel:has(+ .newLabel) {
+  margin-right: 0.25rem;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+// A flex box, so that the form adds no height to the panel's head.
+.clear {
+  display: flex;
+}
+
+.job {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+}
+
+.jobText {
+  min-width: 0;
+}
+
+.screenReaderOnly {
+  @include screen-reader-only;
+}

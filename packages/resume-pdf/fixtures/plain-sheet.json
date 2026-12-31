@@ -1,0 +1,147 @@
+{
+  "sheet": {
+    "name": "Sample Person",
+    "title": "Senior Frontend Engineer",
+    "contacts": [
+      "Springfield, IL",
+      "(555) 010-0142",
+      "sample.person@example.com",
+      "example.com",
+      "example.com/sample-person"
+    ],
+    "sections": [
+      {
+        "kind": "paragraphs",
+        "heading": "Summary",
+        "paragraphs": [
+          "Engineer who turns rough ideas into shipped screens, and who leaves a team with tools it keeps using. Doubled conversion on a song page and cut page weight by 40%."
+        ]
+      },
+      {
+        "kind": "entries",
+        "heading": "Professional experience",
+        "entries": [
+          {
+            "heading": "Senior UI Engineer",
+            "dates": "March 2022 – Present",
+            "company": "Lumen Audio, Springfield, IL – Remote",
+            "description": "At Lumen Audio I own the listening screens. I build the components other teams start from.",
+            "lines": [
+              {
+                "bankBulletId": 1,
+                "text": "Built the listening screen's queue so that a slow network no longer blocks the first song."
+              },
+              {
+                "bankBulletId": 2,
+                "text": "Led a component library that four product teams build on, with React and TypeScript."
+              },
+              {
+                "bankBulletId": 3,
+                "text": "Cut page weight by 40% by splitting bundles and loading the player only when it is needed."
+              },
+              {
+                "bankBulletId": 4,
+                "text": "Shipped the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 5,
+                "text": "Rewrote an accessibility review into every release, and closed 120 findings in two quarters."
+              },
+              {
+                "bankBulletId": 6,
+                "text": "Designed a design token pipeline that keeps web and mobile in step."
+              },
+              {
+                "bankBulletId": 7,
+                "text": "Moved the map view from a vendor widget to our own tiles, saving $90,000 a year."
+              }
+            ]
+          },
+          {
+            "heading": "Front-end Developer",
+            "dates": "January 2018 – February 2022",
+            "company": "Keystone Realty, Springfield, IL",
+            "description": "Keystone Realty runs listing sites for 1,200 offices.",
+            "lines": [
+              {
+                "bankBulletId": 8,
+                "text": "Rewrote the listening screen's queue so that a slow network no longer blocks the first song."
+              },
+              {
+                "bankBulletId": 9,
+                "text": "Designed a component library that four product teams build on, with React and TypeScript."
+              },
+              {
+                "bankBulletId": 10,
+                "text": "Moved page weight by 40% by splitting bundles and loading the player only when it is needed."
+              },
+              {
+                "bankBulletId": 11,
+                "text": "Measured the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 12,
+                "text": "Replaced an accessibility review into every release, and closed 120 findings in two quarters."
+              },
+              {
+                "bankBulletId": 13,
+                "text": "Introduced a design token pipeline that keeps web and mobile in step."
+              }
+            ]
+          },
+          {
+            "heading": "Web Developer",
+            "dates": "June 2014 – December 2017",
+            "company": "Harbor Print, Springfield, IL",
+            "description": "Harbor Print sells printed goods to small shops.",
+            "lines": [
+              {
+                "bankBulletId": 14,
+                "text": "Replaced the listening screen's queue so that a slow network no longer blocks the first song."
+              },
+              {
+                "bankBulletId": 15,
+                "text": "Introduced a component library that four product teams build on, with React and TypeScript."
+              },
+              {
+                "bankBulletId": 16,
+                "text": "Built page weight by 40% by splitting bundles and loading the player only when it is needed."
+              },
+              {
+                "bankBulletId": 17,
+                "text": "Led the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 18,
+                "text": "Cut an accessibility review into every release, and closed 120 findings in two quarters."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "skills",
+        "heading": "Skills",
+        "lines": [
+          {
+            "label": "Languages, frameworks and tools:",
+            "names": "React, TypeScript, Next.js, CSS, Playwright, Vitest"
+          },
+          {
+            "label": "Technical skills:",
+            "names": "Accessibility, Design systems, Performance, Mentoring"
+          }
+        ]
+      },
+      {
+        "kind": "paragraphs",
+        "heading": "Education & additional experience",
+        "paragraphs": [
+          "Bachelor of Fine Arts, Graphic design, Northfield State University, Springfield, IL",
+          "Designer, Harbor Print, Springfield, IL (2011 – 2014)"
+        ]
+      }
+    ]
+  },
+  "createdAt": "2026-01-15T12:00:00.000Z"
+}

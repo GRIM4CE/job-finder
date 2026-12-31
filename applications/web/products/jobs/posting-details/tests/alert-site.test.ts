@@ -1,0 +1,48 @@
+import { describe, expect, test } from "vitest";
+import { alertSiteName, foundOnOf } from "../alert-site";
+
+const SAVED_JOB = {
+  id: 1,
+  posting_id: 1,
+  status: "saved",
+  closed_from: null,
+  origin: "app",
+  saved_at: "2026-12-10T09:30:00.000Z",
+  updated_at: "2026-12-10T09:30:00.000Z",
+} as const;
+
+describe("alertSiteName", () => {
+  test.each([
+    ["linkedin_alert", "LinkedIn"],
+    ["built_in_alert", "Built In"],
+  ])("names the site of %s", (source, name) => {
+    expect(alertSiteName(source)).toBe(name);
+  });
+
+  test.each(["import", "constructor", "", undefined])(
+    "names no site for %s",
+    (source) => {
+      expect(alertSiteName(source)).toBeUndefined();
+    },
+  );
+});
+
+describe("foundOnOf", () => {
+  test("gives a job that is not saved its row, with the site", () => {
+    expect(foundOnOf({ savedJob: undefined }, "built_in_alert")).toEqual({
+      siteName: "Built In",
+    });
+  });
+
+  test("keeps the replace link with no known site", () => {
+    expect(foundOnOf({ savedJob: undefined }, undefined)).toEqual({
+      siteName: undefined,
+    });
+  });
+
+  test("gives a saved job no row", () => {
+    expect(
+      foundOnOf({ savedJob: SAVED_JOB }, "linkedin_alert"),
+    ).toBeUndefined();
+  });
+});

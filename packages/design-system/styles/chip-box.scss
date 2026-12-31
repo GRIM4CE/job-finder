@@ -1,0 +1,12 @@
+// The size and shape of a chip chosen among others, a link or a button.
+@mixin chip-box {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}

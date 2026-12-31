@@ -1,0 +1,55 @@
+.heading {
+  margin: 0;
+}
+
+.sentence {
+  margin: 0.25rem 0 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.625rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legendEntry {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+%swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.atGoal {
+  @extend %swatch;
+  background: var(--color-accent);
+}
+
+.underGoal {
+  @extend %swatch;
+  background: var(--color-divider);
+}
+
+%legend-line {
+  flex: none;
+  width: 1rem;
+  height: 2px;
+}
+
+.liveLine {
+  @extend %legend-line;
+  background: var(--color-control);
+}
+
+.rejectionsLine {
+  @extend %legend-line;
+  background: var(--color-bad);
+}

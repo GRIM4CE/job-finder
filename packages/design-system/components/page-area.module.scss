@@ -1,0 +1,24 @@
+@use "../styles/breakpoints" as *;
+
+// The card area fills the window under the header (signed-in-frame).
+.area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 1rem 0.75rem 2.5rem;
+  background: var(--color-card-area);
+
+  @include laptop {
+    padding: 1rem 2.5rem 2.5rem;
+  }
+}
+
+// As tall as the card area, so a message can sit in the middle of it.
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 56.25rem;
+}

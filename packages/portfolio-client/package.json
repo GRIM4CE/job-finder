@@ -1,0 +1,24 @@
+{
+  "name": "@job-finder/portfolio-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./fetch-resume-file": "./src/fetch-resume-file.ts",
+    "./owner-home": "./src/owner-home.ts",
+    "./pull-resume-bank": "./src/pull-resume-bank.ts",
+    "./resume-bank": "./src/resume-bank.ts",
+    "./stored-bank": "./src/stored-bank.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

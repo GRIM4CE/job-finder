@@ -1,0 +1,45 @@
+{
+  "name": "job-finder",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @job-finder/web run dev",
+    "dev:seeded": "pnpm seed && DATABASE_PATH=\"$PWD/tmp/seeded/job-finder.sqlite\" GMAIL_CLIENT=fake GMAIL_FAKE_MESSAGES_PATH=\"$PWD/tmp/seeded/fake-messages\" PORTFOLIO_CLIENT=fake PORTFOLIO_FAKE_FILE_PATH=\"$PWD/packages/portfolio-client/fixtures/republished-resume.json\" pnpm dev",
+    "build": "pnpm --filter @job-finder/web run build",
+    "test": "vitest run --dir linting && pnpm --recursive --if-present run test",
+    "test:e2e": "pnpm --filter @job-finder/web run test:e2e",
+    "lint": "eslint . && node linting/check-file-names.ts && node linting/check-styles.ts && node linting/check-code-maps.ts",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit && pnpm --recursive --if-present run typecheck",
+    "worker": "pnpm --filter @job-finder/web exec node --env-file-if-exists=../../.env ../worker/worker.ts run",
+    "worker:once": "node applications/worker/worker.ts once",
+    "reset:sign-in": "pnpm --filter @job-finder/web exec node --env-file-if-exists=../../.env ../worker/reset-sign-in.ts",
+    "seed": "node --env-file-if-exists=.env applications/worker/seed/seed-command.ts",
+    "probe:location": "node --env-file-if-exists=.env packages/posting-filter/probe/run-location-probe.ts"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^10.0.1",
+    "@job-finder/typesafe-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*",
+    "@next/eslint-plugin-next": "^16.5.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-import-x": "^4.19.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "globals": "^17.15.0",
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

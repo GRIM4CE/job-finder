@@ -1,0 +1,214 @@
+@use "../styles/breakpoints" as *;
+
+.graph {
+  --graph-headroom: 1.25rem;
+  --label-gap: 0.375rem;
+
+  display: flex;
+  align-items: flex-start;
+  column-gap: 0.25rem;
+}
+
+%small-label {
+  color: var(--color-muted-text);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.scale,
+.lineEnds {
+  position: relative;
+  height: var(--graph-height);
+  margin-top: var(--graph-headroom);
+}
+
+.scale {
+  flex: none;
+  width: 1.5rem;
+}
+
+.scaleLabel {
+  @extend %small-label;
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+// The goal's number on the scale is for a phone, which has no room for the
+// label at the line's end.
+.goalValue,
+.goalOnly {
+  @include phone {
+    color: var(--color-control);
+    font-weight: 700;
+  }
+}
+
+.goalOnly {
+  @include laptop {
+    display: none;
+  }
+}
+
+.gutter {
+  flex: none;
+  width: 4.75rem;
+
+  @include phone {
+    display: none;
+  }
+}
+
+%end-label {
+  position: absolute;
+  color: var(--color-control);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lineEnd {
+  @extend %end-label;
+  left: 0.5rem;
+  transform: translateY(50%);
+}
+
+.liveLabel {
+  @extend %end-label;
+  z-index: 1;
+  margin-left: 0.75rem;
+  transform: translateY(50%);
+
+  @include phone {
+    display: none;
+  }
+}
+
+// The padding leaves room for the focus ring of the first and last week.
+.scroller {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 0.375rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.plot {
+  box-sizing: border-box;
+  min-width: 100%;
+  padding-top: var(--graph-headroom);
+}
+
+.field {
+  position: relative;
+  height: var(--graph-height);
+}
+
+.gridline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-divider);
+  transform: translateY(50%);
+}
+
+.goalLine {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px dashed var(--color-control);
+  pointer-events: none;
+  transform: translateY(50%);
+}
+
+.columns {
+  position: absolute;
+  display: flex;
+  inset: 0;
+}
+
+.future {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.week {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+  }
+}
+
+// A column has no outline or border, and the chosen one is the control color
+// at full strength, whatever its color was (records 0102 and 0023).
+.column {
+  flex: none;
+  width: min(70%, 48px);
+  background: var(--color-divider);
+}
+
+.atGoal {
+  background: var(--color-accent);
+}
+
+.current {
+  opacity: 0.5;
+}
+
+.atGoal.current {
+  opacity: 0.55;
+}
+
+.week[aria-pressed="true"] .column {
+  background: var(--color-control);
+  opacity: 1;
+}
+
+.labels {
+  display: flex;
+  margin-top: var(--label-gap);
+}
+
+.label {
+  @extend %small-label;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+// Hidden, not removed, so the other labels keep their places.
+.hiddenOnPhone {
+  @include phone {
+    visibility: hidden;
+  }
+}
+
+.footer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+.footerLine {
+  margin: 0;
+}

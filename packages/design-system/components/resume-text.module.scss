@@ -1,0 +1,164 @@
+@use "../styles/breakpoints" as *;
+
+// The fonts of record 0143, for a built resume's sheet alone. The colors come
+// from record 0023.
+@mixin face($family, $file, $weight) {
+  @font-face {
+    font-family: $family;
+    src: url("../fonts/#{$file}.ttf") format("truetype");
+    font-weight: $weight;
+    font-display: swap;
+  }
+}
+
+@include face("Resume Outfit", "outfit-bold", 700);
+@include face("Resume Outfit", "outfit-extra-bold", 800);
+@include face("Resume Plex Mono", "ibm-plex-mono-medium", 500);
+@include face("Resume Plex Mono", "ibm-plex-mono-semi-bold", 600);
+@include face("Resume Plex Sans", "ibm-plex-sans-regular", 400);
+@include face("Resume Plex Sans", "ibm-plex-sans-semi-bold", 600);
+
+$outfit: "Resume Outfit", system-ui, sans-serif;
+$plex-mono: "Resume Plex Mono", ui-monospace, monospace;
+$plex-sans: "Resume Plex Sans", system-ui, sans-serif;
+
+@mixin sheet-type($family, $weight, $size, $line-height, $color) {
+  color: $color;
+  font-family: $family;
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $line-height;
+}
+
+// The PDF's page (record 0163). The sizes and line steps here, in points, copy
+// packages/resume-pdf/src/layout-measures.ts, and change with it.
+$page-width: 468;
+$body-size: 9.5;
+$wrapped-line: 15.81;
+
+@function points($count) {
+  @return calc(var(--resume-point) * #{$count});
+}
+
+// A part with a share in the layout is that share of its size.
+@mixin page-size($size) {
+  &.paged {
+    @include laptop {
+      font-size: calc(var(--resume-point) * #{$size} * var(--resume-share, 1));
+    }
+  }
+}
+
+// A part that may not wrap, on a line step of its own size.
+@mixin page-one-line($size) {
+  @include page-size($size);
+
+  &.paged {
+    @include laptop {
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+  }
+}
+
+@mixin page-wrapped($size) {
+  @include page-size($size);
+
+  &.paged {
+    @include laptop {
+      line-height: points($wrapped-line);
+    }
+  }
+}
+
+// Kerning and ligatures are off, as in the PDF.
+.paged {
+  @include laptop {
+    font-kerning: none;
+    font-variant-ligatures: none;
+  }
+}
+
+// Every point is a share of the width inside the sheet's padding.
+.page {
+  @include laptop {
+    container-type: inline-size;
+    --resume-point: calc(100cqw / #{$page-width});
+  }
+}
+
+// A highlight reaches as far past its word, for its type, as 2px at 14px.
+.line {
+  .paged & {
+    @include laptop {
+      display: block;
+      white-space: nowrap;
+      --highlight-reach: calc(2em / 14);
+    }
+  }
+}
+
+.name {
+  @include sheet-type($outfit, 800, 2rem, 1.2, var(--color-control));
+  @include page-one-line(26);
+
+  @include phone {
+    font-size: 1.625rem;
+  }
+}
+
+.title {
+  @include sheet-type($plex-mono, 600, 0.875rem, 1.4, var(--color-control));
+  @include page-one-line(10);
+}
+
+.contact {
+  @include sheet-type($plex-sans, 400, 0.8125rem, 1.6, var(--color-muted-text));
+  @include page-one-line(9);
+}
+
+.sectionHeading {
+  @include sheet-type($plex-mono, 600, 0.75rem, 1.4, var(--color-control));
+  @include page-one-line(8.8);
+  text-transform: uppercase;
+}
+
+// A job's role and a project's name.
+.role {
+  @include sheet-type($outfit, 700, 1rem, 1.3, var(--color-control));
+  @include page-one-line(12);
+
+  // The line of a full-size role, so that a smaller one moves nothing under it.
+  &.paged {
+    @include laptop {
+      line-height: points(14.4);
+    }
+  }
+}
+
+.dates {
+  @include sheet-type($plex-mono, 500, 0.75rem, 1.4, var(--color-muted-text));
+  @include page-one-line(8.6);
+}
+
+// The company line.
+.strong {
+  @include sheet-type($plex-sans, 600, 0.875rem, 1.6, var(--color-control));
+  @include page-one-line(10);
+}
+
+// A skill group's name or an earlier role, before the rest of its row.
+.rowLabel {
+  @include sheet-type($plex-sans, 600, 0.875rem, 1.6, var(--color-control));
+  @include page-wrapped($body-size);
+}
+
+.description {
+  @include sheet-type($plex-sans, 400, 0.875rem, 1.6, var(--color-muted-text));
+  @include page-wrapped($body-size);
+}
+
+.body {
+  @include sheet-type($plex-sans, 400, 0.875rem, 1.6, var(--color-body-text));
+  @include page-wrapped($body-size);
+}

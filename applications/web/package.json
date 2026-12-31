@@ -1,0 +1,46 @@
+{
+  "name": "@job-finder/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PORTLESS_UNPRIVILEGED=1 portless run --name job-finder node --env-file-if-exists=../../.env start-development-server.ts",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --dir products && vitest run --dir request && vitest run --dir layout",
+    "test:e2e": "next build && playwright test"
+  },
+  "portless": {
+    "worktree": {
+      "prefix": "branch",
+      "base": "job-finder"
+    }
+  },
+  "dependencies": {
+    "@job-finder/sign-in": "workspace:*",
+    "@job-finder/database": "workspace:*",
+    "@job-finder/design-system": "workspace:*",
+    "@job-finder/gmail-client": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/posting-reading": "workspace:*",
+    "@job-finder/posting-scoring": "workspace:*",
+    "@job-finder/resume-building": "workspace:*",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.0",
+    "geist": "^1.9.2",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sass": "^1.109.0",
+    "@job-finder/utilities": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*"
+  },
+  "devDependencies": {
+    "@job-finder/resume-pdf": "workspace:*",
+    "@playwright/test": "^1.65.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "portless": "^0.19.0",
+    "vitest": "^5.1.2"
+  }
+}

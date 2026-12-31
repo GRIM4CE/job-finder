@@ -1,0 +1,26 @@
+// The list ends with its last card's 8px margin taken back (jobs-page), so
+// this is 12px under the last card.
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 320px;
+  margin: 12px auto 0;
+}
+
+.previous {
+  justify-self: start;
+}
+
+.next {
+  justify-self: end;
+}
+
+// The extra selector outranks the link variant's `display: inline`, whatever
+// order the style files load in.
+.controls .link {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+}

@@ -1,0 +1,59 @@
+@use "@job-finder/design-system/breakpoints" as *;
+@use "@job-finder/design-system/scrolling-row" as *;
+
+// A row of filters. On a phone it scrolls sideways by itself.
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  @include phone {
+    @include focus-ring-room;
+    @include scrolling-row;
+    flex-wrap: nowrap;
+  }
+}
+
+// The motion of a press on a filter. Only the tiles move, and the page under
+// them stays pressable, so a second press ends one motion and starts the next.
+:root:has(.filtered) {
+  view-transition-name: none;
+
+  &::view-transition {
+    pointer-events: none;
+  }
+
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation-duration: 0.5s;
+  }
+}
+
+// The filters, the count, the key to the ratings and the line under it.
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// The bullets and then the postings' lines, side by side on a laptop.
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+
+  @include laptop {
+    flex-direction: row;
+    gap: 1rem;
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+}
+
+.showAll {
+  align-self: flex-start;
+}

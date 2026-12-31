@@ -1,0 +1,95 @@
+@use "../styles/field" as *;
+
+$-row-height: 1.5rem;
+
+.field {
+  @include field;
+}
+
+// Looks as a field's control does, and is as tall as a text field when its
+// entries fit one line.
+.box {
+  @include field-control;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem;
+
+  &:has(.input:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+// The button fills the tag's height, so the tag has no padding of its own
+// above, below or past it. Two classes, so that it wins over the chip's.
+.box .entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: $-row-height;
+  padding-block: 0;
+  padding-inline-end: 0;
+}
+
+.words {
+  min-width: 0;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $-row-height;
+  height: $-row-height;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-control);
+  cursor: pointer;
+
+  // White, because the tag is in the chip color. It stops short of the edge, so
+  // that the tag keeps its shape.
+  &:hover {
+    background: var(--color-card) content-box;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  // Inside the box, so that the ring covers no letter of the tag.
+  &:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: -2px;
+  }
+}
+
+.cross {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+// As wide as its text, and grown over what is left of the line. It takes a line
+// of its own only when the text needs more than that.
+.input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 2rem;
+  max-width: 100%;
+  field-sizing: content;
+  height: $-row-height;
+  padding: 0 0.3125rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  // The box shows the ring.
+  outline: none;
+}

@@ -1,0 +1,21 @@
+# Runs on every commit (record 0017). The checks are in eslint.config.js and linting/.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      glob: "*.{ts,tsx,js,mjs,cjs,json,md,css,yml,yaml,html}"
+      # AGENTS.md is a link to CLAUDE.md, and Prettier refuses links.
+      exclude:
+        - AGENTS.md
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: "*.{ts,tsx,js,mjs,cjs}"
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
+
+    - name: file names
+      run: node linting/check-file-names.ts
+
+    - name: styles
+      run: node linting/check-styles.ts

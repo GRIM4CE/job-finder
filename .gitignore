@@ -1,0 +1,36 @@
+# Scratch space, one per worktree. Only the placeholder is tracked.
+tmp/*
+!tmp/.gitkeep
+
+# Deployment details and secrets never go in the repo
+.env
+.env.*
+!.env.example
+
+# Databases
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-changed
+*.db
+data/
+test-data/
+
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local tooling
+.DS_Store
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
+
+# Written by Next.js on every dev, build and typegen run
+next-env.d.ts
+*.tsbuildinfo
+

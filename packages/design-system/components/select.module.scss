@@ -1,0 +1,77 @@
+// Its arrow sits hard
+// against the border, so it is drawn 0.75rem from the right edge. One width for
+// every boxed select: its own would follow its longest option.
+.select {
+  appearance: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  background-color: transparent;
+  color: var(--color-control);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.88;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-control);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.boxed {
+  width: 9rem;
+  height: 2rem;
+  padding: 0 1.625rem 0 0.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-control) 50%),
+    linear-gradient(135deg, var(--color-control) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.0625rem) center,
+    calc(100% - 0.75rem) center;
+  background-repeat: no-repeat;
+  background-size: 0.3125rem 0.3125rem;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+// No box, as wide as the text it shows. A browser without field-sizing makes it
+// as wide as its longest option. The chevron is two strokes, one for each half.
+.plain {
+  width: auto;
+  field-sizing: content;
+  padding: 0 0.875rem 0 0;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 37.5%,
+      var(--color-control) 37.5%,
+      var(--color-control) 62.5%,
+      transparent 62.5%
+    ),
+    linear-gradient(
+      135deg,
+      transparent 37.5%,
+      var(--color-control) 37.5%,
+      var(--color-control) 62.5%,
+      transparent 62.5%
+    );
+  background-position:
+    right 0.25rem center,
+    right 0 center;
+  background-repeat: no-repeat;
+  background-size: 0.25rem 0.25rem;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}

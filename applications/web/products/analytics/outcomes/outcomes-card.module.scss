@@ -1,0 +1,37 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
+.heading {
+  margin: 0;
+}
+
+.sentence {
+  margin: 0.25rem 0 0;
+}
+
+.rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include laptop {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+}
+
+.standingHeading {
+  margin: 1.25rem 0 0.25rem;
+}
+
+.replyTime {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}

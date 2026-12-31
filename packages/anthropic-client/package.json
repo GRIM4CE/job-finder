@@ -1,0 +1,26 @@
+{
+  "name": "@job-finder/anthropic-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./ask-claude": "./src/ask-claude.ts",
+    "./claude-client": "./src/claude-client.ts",
+    "./fake-claude-client": "./src/fake-claude-client.ts",
+    "./anthropic-prices": "./src/anthropic-prices.ts",
+    "./anthropic-settings": "./src/anthropic-settings.ts",
+    "./prompt-tags": "./src/prompt-tags.ts",
+    "./rolling-budget": "./src/rolling-budget.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "@job-finder/database": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

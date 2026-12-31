@@ -1,0 +1,24 @@
+{
+  "name": "@job-finder/typesafe-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./ask-jev": "./src/ask-jev.ts",
+    "./fake-typesafe-client": "./src/fake-typesafe-client.ts",
+    "./typesafe-client": "./src/typesafe-client.ts",
+    "./typesafe-prices": "./src/typesafe-prices.ts",
+    "./typesafe-settings": "./src/typesafe-settings.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

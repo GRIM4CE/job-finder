@@ -1,0 +1,232 @@
+{
+  "sheet": {
+    "name": "Avery Example",
+    "title": "Staff Software Engineer, Web Platform and Design Systems",
+    "contacts": [
+      "Riverton, OH",
+      "(555) 010-0142",
+      "sample.person@example.com",
+      "example.com",
+      "example.com/sample-person"
+    ],
+    "sections": [
+      {
+        "kind": "paragraphs",
+        "heading": "Summary",
+        "paragraphs": [
+          "Engineer who turns rough ideas into shipped screens, and who leaves a team with tools it keeps using. Doubled conversion on a song page and cut page weight by 40%."
+        ]
+      },
+      {
+        "kind": "entries",
+        "heading": "Professional experience",
+        "entries": [
+          {
+            "heading": "Staff Engineer, Web Platform",
+            "dates": "April 2021 – Present",
+            "company": "Northwind Labs, Riverton, OH – Remote",
+            "description": "Northwind Labs makes planning tools for field teams. I lead the web platform group of six.",
+            "lines": [
+              {
+                "bankBulletId": 1,
+                "text": "Led the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 2,
+                "text": "Cut an accessibility review into every release, and closed 120 findings in two quarters."
+              },
+              {
+                "bankBulletId": 3,
+                "text": "Shipped a design token pipeline that keeps web and mobile in step."
+              },
+              {
+                "bankBulletId": 4,
+                "text": "Rewrote the map view from a vendor widget to our own tiles, saving $90,000 a year."
+              },
+              {
+                "bankBulletId": 5,
+                "text": "Designed end-to-end tests for the checkout flow, which caught 14 regressions before release."
+              },
+              {
+                "bankBulletId": 6,
+                "text": "Moved the onboarding flow with research from 30 interviews, raising completion from 61% to 78%."
+              },
+              {
+                "bankBulletId": 7,
+                "text": "Measured a mentoring rotation for five junior engineers."
+              },
+              {
+                "bankBulletId": 8,
+                "text": "Replaced error reporting for the web client and cut the time to find a fault from days to minutes."
+              },
+              {
+                "bankBulletId": 9,
+                "text": "Introduced the release checklist with a one-command deploy."
+              },
+              {
+                "bankBulletId": 10,
+                "text": "Built the listening screen's queue so that a slow network no longer blocks the first song."
+              }
+            ]
+          },
+          {
+            "heading": "Senior Software Engineer",
+            "dates": "February 2017 – March 2021",
+            "company": "Pinecrest Software, Riverton, OH",
+            "description": "Pinecrest Software builds scheduling for clinics.",
+            "lines": [
+              {
+                "bankBulletId": 11,
+                "text": "Designed the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 12,
+                "text": "Moved an accessibility review into every release, and closed 120 findings in two quarters."
+              },
+              {
+                "bankBulletId": 13,
+                "text": "Measured a design token pipeline that keeps web and mobile in step."
+              },
+              {
+                "bankBulletId": 14,
+                "text": "Replaced the map view from a vendor widget to our own tiles, saving $90,000 a year."
+              },
+              {
+                "bankBulletId": 15,
+                "text": "Introduced end-to-end tests for the checkout flow, which caught 14 regressions before release."
+              },
+              {
+                "bankBulletId": 16,
+                "text": "Built the onboarding flow with research from 30 interviews, raising completion from 61% to 78%."
+              },
+              {
+                "bankBulletId": 17,
+                "text": "Led a mentoring rotation for five junior engineers."
+              },
+              {
+                "bankBulletId": 18,
+                "text": "Cut error reporting for the web client and cut the time to find a fault from days to minutes."
+              },
+              {
+                "bankBulletId": 19,
+                "text": "Shipped the release checklist with a one-command deploy."
+              },
+              {
+                "bankBulletId": 20,
+                "text": "Rewrote the listening screen's queue so that a slow network no longer blocks the first song."
+              }
+            ]
+          },
+          {
+            "heading": "Software Engineer",
+            "dates": "August 2013 – January 2017",
+            "company": "Cedar Audio, Riverton, OH",
+            "description": "Cedar Audio streams music to 2 million listeners.",
+            "lines": [
+              {
+                "bankBulletId": 21,
+                "text": "Introduced the search page's filters, which most visits start from, and doubled the share that find a result."
+              },
+              {
+                "bankBulletId": 22,
+                "text": "Built an accessibility review into every release, and closed 120 findings in two quarters."
+              },
+              {
+                "bankBulletId": 23,
+                "text": "Led a design token pipeline that keeps web and mobile in step."
+              },
+              {
+                "bankBulletId": 24,
+                "text": "Cut the map view from a vendor widget to our own tiles, saving $90,000 a year."
+              },
+              {
+                "bankBulletId": 25,
+                "text": "Shipped end-to-end tests for the checkout flow, which caught 14 regressions before release."
+              },
+              {
+                "bankBulletId": 26,
+                "text": "Rewrote the onboarding flow with research from 30 interviews, raising completion from 61% to 78%."
+              },
+              {
+                "bankBulletId": 27,
+                "text": "Designed a mentoring rotation for five junior engineers."
+              },
+              {
+                "bankBulletId": 28,
+                "text": "Moved error reporting for the web client and cut the time to find a fault from days to minutes."
+              },
+              {
+                "bankBulletId": 29,
+                "text": "Measured the release checklist with a one-command deploy."
+              }
+            ]
+          },
+          {
+            "heading": "Junior Developer",
+            "dates": "June 2010 – July 2013",
+            "company": "Fieldnote, Riverton, OH",
+            "description": "Fieldnote is a note-taking app for surveyors.",
+            "lines": [
+              {
+                "bankBulletId": 30,
+                "text": "Cut the map view from a vendor widget to our own tiles, saving $90,000 a year."
+              },
+              {
+                "bankBulletId": 31,
+                "text": "Shipped end-to-end tests for the checkout flow, which caught 14 regressions before release."
+              },
+              {
+                "bankBulletId": 32,
+                "text": "Rewrote the onboarding flow with research from 30 interviews, raising completion from 61% to 78%."
+              },
+              {
+                "bankBulletId": 33,
+                "text": "Designed a mentoring rotation for five junior engineers."
+              },
+              {
+                "bankBulletId": 34,
+                "text": "Moved error reporting for the web client and cut the time to find a fault from days to minutes."
+              },
+              {
+                "bankBulletId": 35,
+                "text": "Measured the release checklist with a one-command deploy."
+              },
+              {
+                "bankBulletId": 36,
+                "text": "Replaced the listening screen's queue so that a slow network no longer blocks the first song."
+              },
+              {
+                "bankBulletId": 37,
+                "text": "Introduced a component library that four product teams build on, with React and TypeScript."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "skills",
+        "heading": "Skills",
+        "lines": [
+          {
+            "label": "Languages, frameworks and tools:",
+            "names": "React, TypeScript, Next.js, CSS, Playwright, Vitest"
+          },
+          {
+            "label": "Technical skills:",
+            "names": "Accessibility, Design systems, Performance, Mentoring"
+          }
+        ]
+      },
+      {
+        "kind": "paragraphs",
+        "heading": "Education & additional experience",
+        "paragraphs": [
+          "Bachelor of Science, Computer science, Riverton Technical College, Riverton, OH",
+          "Intern, Larkspur Health, Riverton, OH (2009 – 2010)",
+          "Volunteer instructor, Riverton Code Club (2015 – 2019)"
+        ]
+      }
+    ]
+  },
+  "createdAt": "2026-01-15T12:00:00.000Z"
+}

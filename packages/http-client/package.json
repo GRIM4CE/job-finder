@@ -1,0 +1,16 @@
+{
+  "name": "@job-finder/http-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./public-page": "./src/public-page.ts",
+    "./send-request": "./src/send-request.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

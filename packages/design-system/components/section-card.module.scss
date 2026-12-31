@@ -1,0 +1,32 @@
+// Running text stops at a reading width; fields and rows fill the card.
+.card p {
+  max-width: var(--reading-width);
+}
+
+.heading {
+  margin: 0;
+  padding: 0 0 0.625rem;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+// The divider runs under the heading and what stands beside it.
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--color-divider);
+
+  .heading {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > :not(.heading) {
+    flex: none;
+    margin: 0;
+  }
+}

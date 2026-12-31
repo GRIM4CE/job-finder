@@ -1,0 +1,20 @@
+// One pill for each unit of the goal, as the progress bar's track is one: the
+// reached ones in the accent and the rest in the divider color (record 0102).
+// The mockups draw them 10px tall.
+.meter {
+  display: flex;
+  gap: 4px;
+}
+
+.segment {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-divider);
+}
+
+.filled {
+  background: var(--color-accent);
+}

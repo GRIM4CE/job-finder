@@ -1,0 +1,53 @@
+{
+  "https://builtin.com/job/senior-frontend-engineer-scheduling-intake/9100001": {
+    "page": "built-in-scheduling-intake.html"
+  },
+  "https://builtin.com/job/senior-frontend-engineer-clinical-tools/9100002": {
+    "page": "built-in-clinical-tools.html"
+  },
+  "https://builtin.com/job/product-engineer/9100003": {
+    "page": "built-in-product-engineer.html"
+  },
+  "https://builtin.com/job/staff-platform-engineer-billing/9100004": {
+    "page": "built-in-closed-billing.html"
+  },
+  "https://builtin.com/job/frontend-developer/9100005": {
+    "page": "built-in-two-lines.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000001/": {
+    "page": "linkedin-design-engineer.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000002/": {
+    "page": "linkedin-product-engineer.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000003/": {
+    "page": "linkedin-hourly-contract.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000004/": {
+    "page": "linkedin-senior-frontend.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000005/": {
+    "page": "linkedin-no-salary.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000006/": {
+    "page": "linkedin-no-salary.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000007/": {
+    "page": "linkedin-senior-frontend.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000008/": {
+    "page": "linkedin-product-engineer.html"
+  },
+  "https://www.linkedin.com/jobs/view/9000000101/": {
+    "refused": true
+  },
+  "https://www.linkedin.com/jobs/view/9000000102/": {
+    "page": "linkedin-no-description.html"
+  },
+  "https://jobs.example.com/listing/1": {
+    "page": "company-careers-page.html"
+  },
+  "https://jobs.example.com/listing/2": {
+    "page": "no-job-listing.html"
+  }
+}

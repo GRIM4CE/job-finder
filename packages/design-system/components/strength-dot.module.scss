@@ -1,0 +1,45 @@
+// The colors and the sizes are records 0140's and 0181's. It stands on the middle of the
+// text beside it.
+%dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.technologyStrong {
+  @extend %dot;
+  background: var(--color-accent);
+}
+
+.technologyMiddle {
+  @extend %dot;
+  background: var(--color-technology-middle);
+}
+
+.technologyPale {
+  @extend %dot;
+  background: var(--color-technology-tag);
+}
+
+.skillStrong {
+  @extend %dot;
+  background: var(--color-good);
+}
+
+.skillMiddle {
+  @extend %dot;
+  background: var(--color-skill-middle);
+}
+
+.skillPale {
+  @extend %dot;
+  background: var(--color-skill-tag);
+}
+
+// After the colors, so that it wins over their size.
+.large {
+  width: 10px;
+  height: 10px;
+}

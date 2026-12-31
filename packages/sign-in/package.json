@@ -1,0 +1,28 @@
+{
+  "name": "@job-finder/sign-in",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./owner-login": "./src/owner-login.ts",
+    "./site-origin": "./src/site-origin.ts",
+    "./device-label": "./src/device-label.ts",
+    "./enrollment": "./src/enrollment.ts",
+    "./device-invite": "./src/device-invite.ts",
+    "./session": "./src/session.ts",
+    "./token-hash": "./src/token-hash.ts",
+    "./webauthn-challenge": "./src/webauthn-challenge.ts",
+    "./sign-in": "./src/sign-in.ts",
+    "./passkey-dates-text": "./src/passkey-dates-text.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

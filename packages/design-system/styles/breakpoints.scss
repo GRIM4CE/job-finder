@@ -1,0 +1,16 @@
+// The screen widths of the design, and the only place they are written.
+// A style file loads these with
+// @use "@job-finder/design-system/breakpoints" as *;
+$-laptop-minimum-width: 900px;
+
+@mixin laptop {
+  @media (width >= $-laptop-minimum-width) {
+    @content;
+  }
+}
+
+@mixin phone {
+  @media (width < $-laptop-minimum-width) {
+    @content;
+  }
+}

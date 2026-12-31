@@ -1,0 +1,42 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
+.sidebar {
+  display: none;
+
+  @include laptop {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    display: block;
+    height: 100vh;
+    padding: 1.5rem 0.75rem;
+    // A menu taller than the window scrolls. It shows no bar, which would
+    // push its entries sideways.
+    overflow-y: auto;
+    scrollbar-width: none;
+    border-right: 1px solid var(--color-divider);
+    background: var(--color-page);
+  }
+
+  // A section's pages that are closing wait for the pointer to leave.
+  &:hover {
+    --section-closing-play-state: paused;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.5rem;
+  padding: 0 0.625rem;
+}
+
+.line {
+  margin: 1.5rem 0 0;
+  padding: 0 0.75rem;
+
+  p {
+    margin: 0;
+  }
+}

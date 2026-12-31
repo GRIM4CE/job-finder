@@ -1,0 +1,38 @@
+@use "../styles/lifted-surface" as *;
+
+// It is absolute, so it scrolls with the page, and it has no scroll of its own.
+// Without the other properties the browser's popover styles would center it.
+.panel {
+  position: absolute;
+  inset: auto;
+  box-sizing: border-box;
+  width: min(21rem, 100% - 1rem);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 12px;
+  overflow: visible;
+  background: var(--color-card);
+  color: inherit;
+  transform-origin: top;
+  @include lifted-shadow;
+
+  &[data-side="above"] {
+    --lifted-shift: 8px;
+    transform-origin: bottom;
+  }
+
+  &:popover-open {
+    @include lifted-opens;
+  }
+
+  // Clipped, so that new lines do not spill out while the height changes.
+  &[data-glide] {
+    overflow: clip;
+    @include lifted-glides;
+  }
+
+  &[data-closing] {
+    @include lifted-closes;
+  }
+}

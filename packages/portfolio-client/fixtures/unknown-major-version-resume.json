@@ -1,0 +1,220 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "lastModified": "2026-12-18"
+  },
+  "basics": {
+    "name": "Sample Person",
+    "email": "sample.person@example.com",
+    "url": "https://example.com",
+    "profiles": [
+      {
+        "network": "Example",
+        "username": "sample-person",
+        "url": "https://example.com/sample-person"
+      }
+    ],
+    "location": {
+      "city": "Springfield",
+      "region": "IL",
+      "countryCode": "US"
+    }
+  },
+  "work": [
+    {
+      "id": "lumen",
+      "name": "Lumen Audio",
+      "position": "Senior UI Engineer",
+      "location": "Springfield, IL – Remote",
+      "startDate": "2022-03",
+      "highlights": ["A plain line that Job Finder never reads."],
+      "x-bullets": [
+        {
+          "id": "lumen-video-feed",
+          "year": 2024,
+          "text": "Built a video feed that doubled conversion on the song page [in React].",
+          "technology": ["React"],
+          "skills": ["Performance"],
+          "canLead": false
+        },
+        {
+          "id": "lumen-design-system",
+          "year": 2024,
+          "text": "Created the design system four product teams build on, with [React | Vue] components.",
+          "technology": ["React", "Vue"],
+          "skills": ["Design systems"],
+          "canLead": true
+        },
+        {
+          "id": "lumen-page-weight",
+          "year": 2023,
+          "text": "Cut page weight by 40% by splitting bundles.",
+          "technology": [
+            "Webpack",
+            "Vite",
+            "Rollup",
+            "Babel",
+            "Sass",
+            "Node.js",
+            "PostCSS",
+            "Brotli",
+            "Nginx",
+            "Cloudflare"
+          ],
+          "skills": ["Performance"],
+          "canLead": false
+        },
+        {
+          "id": "lumen-release-suite",
+          "year": 2025,
+          "text": "Wrote the end-to-end suite that gates every release.",
+          "technology": ["Playwright"],
+          "skills": ["Testing"],
+          "canLead": false
+        },
+        {
+          "id": "lumen-weight-budget",
+          "year": 2022,
+          "text": "Set a page weight budget that each release is checked against.",
+          "technology": [],
+          "skills": ["Performance"],
+          "canLead": false
+        },
+        {
+          "id": "lumen-late-art",
+          "year": 2022,
+          "text": "Trimmed the page weight of the player by loading cover art late.",
+          "technology": [],
+          "skills": ["Performance"],
+          "canLead": false
+        }
+      ]
+    },
+    {
+      "id": "keystone",
+      "name": "Keystone Realty",
+      "position": "Front-end Developer",
+      "location": "Springfield, IL",
+      "startDate": "2018-01",
+      "endDate": "2022-02",
+      "x-bullets": [
+        {
+          "id": "keystone-map-view",
+          "year": 2020,
+          "text": "Built the map view that most searches start from.",
+          "technology": ["React"],
+          "skills": ["Maps"],
+          "canLead": false
+        },
+        {
+          "id": "keystone-agent-portal",
+          "year": 2019,
+          "text": "Led a team of four to replace the agent portal.",
+          "technology": ["TypeScript"],
+          "skills": ["Mentoring"],
+          "canLead": true
+        }
+      ]
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor Print",
+      "position": "Designer",
+      "location": "Springfield, IL",
+      "x-oneLine": true
+    }
+  ],
+  "projects": [
+    {
+      "name": "Trail Map",
+      "x-bullets": [
+        {
+          "id": "trail-map-offline",
+          "year": 2025,
+          "text": "Made a trail map that works with no signal.",
+          "technology": ["JavaScript"],
+          "skills": ["Offline use"],
+          "canLead": false
+        }
+      ]
+    }
+  ],
+  "x-summaries": [
+    {
+      "id": "opening",
+      "kind": "opening",
+      "groups": ["frontend"],
+      "text": "UI engineer who turns rough ideas into shipped screens.",
+      "headline": true
+    },
+    {
+      "id": "hook",
+      "kind": "hook",
+      "groups": ["frontend"],
+      "text": "I like the part where a slow page becomes a fast one."
+    },
+    {
+      "id": "result-video-feed",
+      "kind": "result",
+      "groups": ["performance"],
+      "text": "Doubled conversion on a song page.",
+      "workId": "lumen",
+      "bulletId": "lumen-video-feed"
+    },
+    {
+      "id": "company-lumen",
+      "kind": "company",
+      "groups": ["frontend"],
+      "text": "At Lumen Audio I own the listening screens.",
+      "workId": "lumen"
+    },
+    {
+      "id": "role-design-systems",
+      "kind": "role",
+      "groups": ["design-systems"],
+      "text": "I build the components other teams start from.",
+      "requires": ["React"],
+      "workId": "lumen"
+    },
+    {
+      "id": "role-lead",
+      "kind": "role",
+      "groups": ["leadership"],
+      "text": "I lead small teams through large replacements.",
+      "requires": ["Mentoring"]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages, frameworks and tools",
+      "keywords": [
+        "React",
+        "Vue",
+        "TypeScript",
+        "Playwright",
+        "Webpack",
+        "Vite",
+        "Rollup",
+        "Babel",
+        "Sass",
+        "Node.js",
+        "PostCSS",
+        "Brotli",
+        "Nginx",
+        "Cloudflare"
+      ]
+    },
+    {
+      "name": "Technical skills",
+      "keywords": ["Performance", "Testing", "Mentoring"]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Northfield State University",
+      "area": "Graphic design",
+      "studyType": "Bachelor of Fine Arts",
+      "x-location": "Springfield, IL"
+    }
+  ]
+}

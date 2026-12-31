@@ -1,0 +1,36 @@
+{
+  "name": "@job-finder/posting-reading",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./read-posting": "./src/read-posting.ts",
+    "./read-saved-posting": "./src/read-saved-posting.ts",
+    "./read-comparison": "./src/read-comparison.ts",
+    "./skill-list": "./src/skill-list.ts",
+    "./ask-label": "./src/ask-label.ts",
+    "./ask-name": "./src/ask-name.ts",
+    "./asked-skills": "./src/asked-skills.ts",
+    "./later-named-asks": "./src/later-named-asks.ts",
+    "./suggest-skill-names": "./src/suggest-skill-names.ts",
+    "./bank-coverage": "./src/bank-coverage.ts",
+    "./technology-match": "./src/technology-match.ts",
+    "./posting-text": "./src/posting-text.ts",
+    "./profile-filters": "./src/profile-filters.ts",
+    "./knockout-warnings": "./src/knockout-warnings.ts",
+    "./knockout-check": "./src/knockout-check.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/anthropic-client": "workspace:*",
+    "@job-finder/portfolio-client": "workspace:*",
+    "@job-finder/typesafe-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,284 @@
+import {
+  type Database,
+  openDatabase,
+} from "@job-finder/database/database-connection";
+import {
+  MIGRATIONS_FOLDER,
+  migrateDatabase,
+} from "@job-finder/database/migration-runner";
+import { chooseGmailClient } from "@job-finder/gmail-client/choose-gmail-client";
+import { POLL_MAIL_TASK_KIND } from "@job-finder/gmail-client/gmail-client";
+import {
+  FILTER_POSTING_TASK_KIND,
+  READ_LISTING_TASK_KIND,
+} from "@job-finder/database/listing-queries";
+import { READ_OWNER_LISTING_TASK_KIND } from "@job-finder/database/owner-listing-queries";
+import {
+  queueMissingPostedTimes,
+  READ_POSTED_TIME_TASK_KIND,
+} from "@job-finder/database/posted-time-queries";
+import { CLOSE_SILENT_APPLICATIONS_TASK_KIND } from "@job-finder/database/silent-applications";
+import { queueStuckPostings } from "@job-finder/database/stuck-posting-queries";
+import { SUGGEST_SKILL_NAMES_TASK_KIND } from "@job-finder/database/suggested-skill-name-queries";
+import { chooseListingClient } from "@job-finder/job-posting-client/choose-listing-client";
+import { makeResumePdf } from "@job-finder/resume-pdf/make-resume-pdf";
+import { chooseClaudeClient } from "@job-finder/anthropic-client/claude-client";
+import { SCORE_POSTING_TASK_KIND } from "@job-finder/database/score-queries";
+import {
+  DEEP_READ_POSTING_TASK_KIND,
+  READ_SAVED_POSTING_TASK_KIND,
+} from "@job-finder/database/posting-read-columns";
+import { BUILD_RESUME_TASK_KIND } from "@job-finder/database/resume-queries";
+import { RATE_BULLETS_TASK_KIND } from "@job-finder/database/skill-rating-queries";
+import { SORT_BY_PROFILE_FILTERS_TASK_KIND } from "@job-finder/database/profile-filter-task";
+import { REVIEW_RESUME_TASK_KIND } from "@job-finder/database/review-finding-queries";
+import { chooseTypeSafeClient } from "@job-finder/typesafe-client/typesafe-client";
+import { errorMessage } from "@job-finder/utilities/error-message";
+import { createBuildResume, failBuildResume } from "./build-resume-handler.ts";
+import { closeSilentApplicationsTask } from "./close-silent-applications-handler.ts";
+import {
+  createDeepReadPosting,
+  failDeepReadPosting,
+} from "./deep-read-posting-handler.ts";
+import {
+  createFilterPosting,
+  failFilterPosting,
+} from "./filter-posting-handler.ts";
+import { createPollMail } from "./poll-mail-handler.ts";
+import {
+  createRateBullets,
+  queueMissingRatings,
+} from "./rate-bullets-handler.ts";
+import { createReadListing, failReadListing } from "./read-listing-handler.ts";
+import {
+  createReadOwnerListing,
+  failReadOwnerListing,
+} from "./read-owner-listing-handler.ts";
+import { createReadPostedTime } from "./read-posted-time-handler.ts";
+import {
+  createReadSavedPosting,
+  failReadSavedPosting,
+} from "./read-saved-posting-handler.ts";
+import {
+  createReviewResume,
+  failReviewResume,
+} from "./review-resume-handler.ts";
+import { createScorePosting } from "./score-posting-handler.ts";
+import {
+  createSortByProfileFilters,
+  queueMissingFilterSorting,
+} from "./sort-by-profile-filters-handler.ts";
+import { createSuggestSkillNames } from "./suggest-skill-names-handler.ts";
+import { type FailureSteps, runTick, type TaskHandlers } from "./tick.ts";
+import { createSiteGap, type SiteGap } from "./site-gap.ts";
+import { createWorkerLoop, type TickResult } from "./worker-loop.ts";
+import { validateWorkerSettings } from "./worker-settings.ts";
+
+const FAILURE_STATUS = 1;
+// A crash must never hide a job from New, or leave a link read for good.
+const FAILURE_STEPS: FailureSteps = {
+  [READ_OWNER_LISTING_TASK_KIND]: failReadOwnerListing,
+  [READ_LISTING_TASK_KIND]: failReadListing,
+  [READ_SAVED_POSTING_TASK_KIND]: failReadSavedPosting,
+  [BUILD_RESUME_TASK_KIND]: failBuildResume,
+  [REVIEW_RESUME_TASK_KIND]: failReviewResume,
+  [FILTER_POSTING_TASK_KIND]: failFilterPosting,
+  [DEEP_READ_POSTING_TASK_KIND]: failDeepReadPosting,
+};
+const USAGE =
+  "Start it with one argument: run (keep going), once (one tick) or until-idle (ticks until no task is due).";
+
+function reportStuckPostings(database: Database): void {
+  const queuedCount = queueStuckPostings(database, new Date());
+  if (queuedCount > 0) {
+    const noun = queuedCount === 1 ? "job" : "jobs";
+    console.log(
+      `Job Finder worker queued ${String(queuedCount)} stuck ${noun} again.`,
+    );
+  }
+}
+
+// A page is read once, so one read before the posted time was kept would show
+// "Seen" for good.
+function reportMissingPostedTimes(database: Database): void {
+  const queuedCount = queueMissingPostedTimes(database, new Date());
+  if (queuedCount > 0) {
+    const noun = queuedCount === 1 ? "job" : "jobs";
+    console.log(
+      `Job Finder worker will look for the posted time of ${String(queuedCount)} ${noun}.`,
+    );
+  }
+}
+
+function reportMissingRatings(database: Database): void {
+  if (queueMissingRatings(database, new Date())) {
+    console.log("Job Finder worker will rate the resume bank's bullets.");
+  }
+}
+
+function reportFilterSorting(database: Database): void {
+  if (queueMissingFilterSorting(database, new Date())) {
+    console.log(
+      "Job Finder worker will sort jobs under the profile's filters.",
+    );
+  }
+}
+
+// What the tasks of a posting ask the models with.
+function modelsOf({
+  anthropic,
+  typesafe,
+}: ReturnType<typeof validateWorkerSettings>) {
+  return {
+    createClaudeClient: chooseClaudeClient(anthropic),
+    createTypeSafeClient: chooseTypeSafeClient(typesafe),
+    dailyCapDollars: anthropic.dailyCapDollars,
+  };
+}
+
+// The order is the order in which due tasks of each kind are taken.
+function handlersOf(
+  settings: ReturnType<typeof validateWorkerSettings>,
+  siteGap: SiteGap,
+): TaskHandlers {
+  const models = modelsOf(settings);
+  return {
+    [POLL_MAIL_TASK_KIND]: createPollMail({
+      client: chooseGmailClient(process.env).client,
+      tokenKey: settings.gmail.tokenKey,
+    }),
+    // Second, because the owner is waiting on the page.
+    [READ_OWNER_LISTING_TASK_KIND]: createReadOwnerListing({
+      client: chooseListingClient(process.env),
+      createClaudeClient: chooseClaudeClient(settings.anthropic),
+      siteGap,
+    }),
+    // Ahead of the filter, because the owner is waiting on it too.
+    [READ_SAVED_POSTING_TASK_KIND]: createReadSavedPosting(models),
+    [BUILD_RESUME_TASK_KIND]: createBuildResume({ ...models, makeResumePdf }),
+    [REVIEW_RESUME_TASK_KIND]: createReviewResume(models),
+    [FILTER_POSTING_TASK_KIND]: createFilterPosting(models),
+    [DEEP_READ_POSTING_TASK_KIND]: createDeepReadPosting(models),
+    [SCORE_POSTING_TASK_KIND]: createScorePosting(models),
+    [RATE_BULLETS_TASK_KIND]: createRateBullets(models),
+    [SORT_BY_PROFILE_FILTERS_TASK_KIND]: createSortByProfileFilters(models),
+    [READ_LISTING_TASK_KIND]: createReadListing({
+      client: chooseListingClient(process.env),
+      createClaudeClient: chooseClaudeClient(settings.anthropic),
+      dailyCapDollars: settings.anthropic.dailyCapDollars,
+      siteGap,
+    }),
+    [READ_POSTED_TIME_TASK_KIND]: createReadPostedTime({
+      client: chooseListingClient(process.env),
+      siteGap,
+    }),
+    [CLOSE_SILENT_APPLICATIONS_TASK_KIND]: closeSilentApplicationsTask,
+    [SUGGEST_SKILL_NAMES_TASK_KIND]: createSuggestSkillNames(models),
+  };
+}
+
+function startWorker(): {
+  database: Database;
+  handlers: TaskHandlers;
+  siteGap: SiteGap;
+} {
+  const settings = validateWorkerSettings(process.env);
+  const database = openDatabase(settings.database.databasePath);
+  migrateDatabase(database, MIGRATIONS_FOLDER);
+  const siteGap = createSiteGap();
+  const handlers = handlersOf(settings, siteGap);
+  console.log("Job Finder worker started.");
+  reportStuckPostings(database);
+  reportMissingPostedTimes(database);
+  reportMissingRatings(database);
+  reportFilterSorting(database);
+  return { database, handlers, siteGap };
+}
+
+// A handler that threw is not a success: its error is on the task, and a script
+// that runs `once` must be able to see it. A message never holds a token or a
+// key.
+async function tick(
+  database: Database,
+  handlers: TaskHandlers,
+  siteGap: SiteGap | undefined,
+): Promise<TickResult> {
+  try {
+    const outcome = await runTick(
+      database,
+      new Date(),
+      handlers,
+      FAILURE_STEPS,
+      siteGap,
+    );
+    if (outcome === "failed") {
+      console.error(
+        "Job Finder worker task failed. Its error is on the task and it will be tried again.",
+      );
+    }
+    return outcome;
+  } catch (error) {
+    console.error(`Job Finder worker tick failed. ${errorMessage(error)}`);
+    return "threw";
+  }
+}
+
+async function runUntilEnded(
+  database: Database,
+  handlers: TaskHandlers,
+  siteGap: SiteGap,
+): Promise<void> {
+  const loop = createWorkerLoop(() => tick(database, handlers, siteGap));
+  const end = () => {
+    loop.end();
+  };
+  process.on("SIGTERM", end);
+  process.on("SIGINT", end);
+  await loop.run();
+}
+
+// For tests only. With no site gap, two reads of one site run back to back, so
+// it must never be used against real sites.
+async function runUntilIdle(
+  database: Database,
+  handlers: TaskHandlers,
+): Promise<number> {
+  let hasFailedTask = false;
+  for (;;) {
+    const result = await tick(database, handlers, undefined);
+    if (result === "threw") {
+      return FAILURE_STATUS;
+    }
+    if (result === "idle") {
+      return hasFailedTask ? FAILURE_STATUS : 0;
+    }
+    hasFailedTask ||= result === "failed";
+  }
+}
+
+async function main(argument: string | undefined): Promise<number> {
+  if (argument !== "run" && argument !== "once" && argument !== "until-idle") {
+    throw new Error(USAGE);
+  }
+  const { database, handlers, siteGap } = startWorker();
+  try {
+    if (argument === "until-idle") {
+      return await runUntilIdle(database, handlers);
+    }
+    if (argument === "once") {
+      const result = await tick(database, handlers, siteGap);
+      return result === "failed" || result === "threw" ? FAILURE_STATUS : 0;
+    }
+    await runUntilEnded(database, handlers, siteGap);
+    return 0;
+  } finally {
+    database.close();
+  }
+}
+
+try {
+  process.exitCode = await main(process.argv[2]);
+} catch (error) {
+  console.error(`Job Finder worker cannot start. ${errorMessage(error)}`);
+  process.exitCode = FAILURE_STATUS;
+}
