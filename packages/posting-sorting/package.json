@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./sort-posting": "./src/sort-posting.ts",
+    "./split-posting": "./src/split-posting.ts",
     "./title-rules": "./src/title-rules.ts"
   },
   "scripts": {

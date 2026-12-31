@@ -9,6 +9,7 @@ const SITE_NAMES: Readonly<Partial<Record<string, string>>> = {
 
 const BOARD_NAMES: Readonly<Partial<Record<JobBoard, string>>> = {
   himalayas: "Himalayas",
+  hacker_news: "Hacker News",
 };
 
 // Undefined for no board, which a posting from an alert has.

@@ -1,0 +1,24 @@
+{
+  "name": "@job-finder/hacker-news-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./choose-hacker-news-client": "./src/choose-hacker-news-client.ts",
+    "./fake-hacker-news-client": "./src/fake-hacker-news-client.ts",
+    "./hacker-news-client": "./src/hacker-news-client.ts",
+    "./read-hiring-thread": "./src/read-hiring-thread.ts",
+    "./real-hacker-news-client": "./src/real-hacker-news-client.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

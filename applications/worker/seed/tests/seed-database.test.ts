@@ -72,6 +72,7 @@ describe("the seeded database", () => {
            FROM board_job
            LEFT JOIN posting ON posting.board = board_job.board
             AND posting.company = board_job.company
+          WHERE board_job.board = 'himalayas'
           ORDER BY board_job.id`,
       ).map((row) => ({ ...row })),
     ).toEqual([

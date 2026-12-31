@@ -1,11 +1,7 @@
 import { isKnownBoardJob } from "@job-finder/database/add-board-posting";
 import { insertBoardJob } from "@job-finder/database/board-job-queries";
 import type { Database } from "@job-finder/database/database-connection";
-import { picksOf } from "@job-finder/database/profile-picks";
-import {
-  findLatestProfileVersion,
-  type ProfileVersionRow,
-} from "@job-finder/database/profile-version-queries";
+import { findLatestProfileVersion } from "@job-finder/database/profile-version-queries";
 import type { HimalayasClient } from "@job-finder/himalayas-client/himalayas-client";
 import {
   findHimalayasJobs,
@@ -13,10 +9,9 @@ import {
   isPastDate,
   searchTermsOf,
 } from "@job-finder/himalayas-client/read-himalayas-jobs";
-import { readNewestBank } from "@job-finder/portfolio-client/stored-bank";
-import { checkSalary } from "@job-finder/posting-filter/salary-rule";
 import { isTitleWanted } from "@job-finder/posting-sorting/title-rules";
 import { trimmedText } from "@job-finder/utilities/text-checks";
+import { findBoardSearch, isPaidTooLittle } from "./board-rules.ts";
 
 type CheckHimalayasDependencies = {
   readonly himalayasClient: HimalayasClient;
@@ -24,37 +19,14 @@ type CheckHimalayasDependencies = {
 
 const VOLUNTEER = "Volunteer";
 
-// Undefined when there is nothing to search for, or nobody to sort what a
-// search finds.
 function searchOf(database: Database) {
-  const profile = findLatestProfileVersion(database);
-  const picks = profile === undefined ? undefined : picksOf(profile);
-  const bank = readNewestBank(database);
-  if (picks === undefined || bank === undefined) {
-    return undefined;
-  }
-  const terms = searchTermsOf([
-    ...picks.rolesWanted,
-    ...picks.technologiesWanted,
-  ]);
-  return terms.length === 0
+  const search = findBoardSearch(database);
+  return search === undefined
     ? undefined
-    : { terms, country: trimmedText(bank.location.countryCode) };
-}
-
-function isPaidTooLittle(
-  job: HimalayasJob,
-  profile: ProfileVersionRow | undefined,
-): boolean {
-  const details = {
-    isOpen: true,
-    locationText: job.locationText,
-    salary: job.salary,
-    description: job.description,
-    industry: undefined,
-    postedAt: undefined,
-  };
-  return checkSalary(details, profile).outcome === "filtered";
+    : {
+        terms: searchTermsOf(search.entries),
+        country: trimmedText(search.bank.location.countryCode),
+      };
 }
 
 // The free rules, before anything is stored or any model reads the job.

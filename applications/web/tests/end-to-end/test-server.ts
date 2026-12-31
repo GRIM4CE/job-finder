@@ -130,6 +130,10 @@ const FAKE_BOARD_FILE = path.join(
   fakeBoardFolder(WORKER_NUMBER),
   "himalayas.json",
 );
+const FAKE_THREAD_FILE = path.join(
+  fakeBoardFolder(WORKER_NUMBER),
+  "hacker-news.json",
+);
 
 // The server and the worker both run with this cap.
 export const TEST_DAILY_CAP_DOLLARS = 5;
@@ -259,6 +263,24 @@ export function writeFakeBoard(jobs: readonly unknown[]): void {
   writeFileSync(FAKE_BOARD_FILE, JSON.stringify({ jobs }));
 }
 
+// The hiring thread the fake Hacker News gives from now on.
+export function writeFakeThread(posts: readonly unknown[]): void {
+  const thread = {
+    objectID: "1",
+    title: "Ask HN: Who is hiring? (an invented month)",
+    created_at: new Date().toISOString(),
+  };
+  mkdirSync(path.dirname(FAKE_THREAD_FILE), { recursive: true });
+  writeFileSync(
+    FAKE_THREAD_FILE,
+    JSON.stringify({
+      threads: { hits: [thread] },
+      items: { [thread.objectID]: { children: posts } },
+    }),
+  );
+}
+
 export function removeFakeBoard(): void {
   rmSync(FAKE_BOARD_FILE, { force: true });
+  rmSync(FAKE_THREAD_FILE, { force: true });
 }

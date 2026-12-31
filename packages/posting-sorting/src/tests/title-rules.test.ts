@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isTitleWanted } from "../title-rules.ts";
+import { hasWantedWords, isTitleWanted } from "../title-rules.ts";
 
 describe("isTitleWanted", () => {
   test.each([
@@ -67,5 +67,17 @@ describe("isTitleWanted", () => {
     expect(isTitleWanted("Internal Tools Web Engineer")).toBe(true);
     expect(isTitleWanted("Frontend Engineer, Biostatistics")).toBe(true);
     expect(isTitleWanted("Frontend Engineer, Javanese Market")).toBe(true);
+  });
+});
+
+describe("hasWantedWords", () => {
+  test("takes a text that names wanted work, whatever else it names", () => {
+    expect(
+      hasWantedWords("Hiring a Backend Manager and a Frontend Engineer."),
+    ).toBe(true);
+  });
+
+  test("does not take a text that names none", () => {
+    expect(hasWantedWords("Hiring an account executive.")).toBe(false);
   });
 });

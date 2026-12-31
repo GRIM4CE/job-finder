@@ -1,3 +1,4 @@
+import { daysBefore } from "@job-finder/utilities/moments";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Database } from "../../database-connection.ts";
 import { openTestDatabase } from "../../test-database.ts";
@@ -5,6 +6,7 @@ import {
   findBoardJob,
   insertBoardJob,
   type NewBoardJob,
+  queueUnsortedPosts,
   settleBoardJob,
 } from "../board-job-queries.ts";
 import { boardPosting, NOW } from "./board-job-state.ts";
@@ -95,5 +97,80 @@ describe("settleBoardJob", () => {
       state: "added",
       answer: null,
     });
+  });
+});
+
+describe("queueUnsortedPosts", () => {
+  const SINCE = daysBefore(NOW, 7);
+  const POST: NewBoardJob = {
+    ...JOB,
+    board: "hacker_news",
+    postedAt: daysBefore(NOW, 1).toISOString(),
+  };
+
+  // The post's own sort has ended, as it has for one left unsorted.
+  function addPost(overrides: Partial<NewBoardJob> = {}): void {
+    insertBoardJob(database, { ...POST, ...overrides }, NOW);
+    database.exec("UPDATE task SET status = 'done'");
+  }
+
+  function queuedSorts(): unknown[] {
+    return database
+      .prepare("SELECT payload FROM task WHERE status = 'queued'")
+      .all()
+      .map((row) => row.payload);
+  }
+
+  test.each(["waiting", "failed"] as const)(
+    "queues one new sort for a post that is %s, and sets it to waiting",
+    (state) => {
+      addPost();
+      database.prepare("UPDATE board_job SET state = ?").run(state);
+
+      queueUnsortedPosts(database, SINCE, NOW);
+      queueUnsortedPosts(database, SINCE, NOW);
+
+      expect(queuedSorts()).toEqual(['{"boardJobId":1}']);
+      expect(findBoardJob(database, 1)?.state).toBe("waiting");
+    },
+  );
+
+  test.each(["added", "left_out"] as const)(
+    "leaves a post that is %s",
+    (state) => {
+      addPost();
+      settleBoardJob(database, 1, state);
+
+      queueUnsortedPosts(database, SINCE, NOW);
+
+      expect(queuedSorts()).toEqual([]);
+      expect(findBoardJob(database, 1)?.state).toBe(state);
+    },
+  );
+
+  test.each(["queued", "running"])(
+    "queues none for a post whose sort is %s",
+    (status) => {
+      insertBoardJob(database, POST, NOW);
+      database.prepare("UPDATE task SET status = ?").run(status);
+
+      queueUnsortedPosts(database, SINCE, NOW);
+
+      expect(rowsOf("task")).toHaveLength(1);
+    },
+  );
+
+  test.each([
+    [
+      "written before the moment",
+      { postedAt: daysBefore(NOW, 8).toISOString() },
+    ],
+    ["of another board", { board: "himalayas" as const }],
+  ])("leaves a job %s", (_what, overrides) => {
+    addPost(overrides);
+
+    queueUnsortedPosts(database, SINCE, NOW);
+
+    expect(queuedSorts()).toEqual([]);
   });
 });

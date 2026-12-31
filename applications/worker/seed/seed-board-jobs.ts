@@ -70,12 +70,65 @@ function answeredJob(job: (typeof JOBS)[number], now: Date) {
   };
 }
 
-// What the fake Himalayas client reads, dated so that the check keeps it.
-export function writeFakeBoard(folder: string, now: Date): void {
+// An invented hiring thread: one post of two roles and one of one.
+const THREAD_ID = "900000";
+const HOURS_SINCE_POST = 8;
+const HOURS_SINCE_THREAD = 48;
+const POSTS = [
+  {
+    id: 900_001,
+    heading: "Lanternfish Software | Remote, United States",
+    roles: [
+      "Senior Frontend Engineer | Remote, United States",
+      "Product Engineer | Remote, Canada",
+    ],
+  },
+  {
+    id: 900_002,
+    heading: "Pebblemark Studio | Remote, United States",
+    roles: ["Design Systems Engineer | Remote, United States"],
+  },
+];
+
+function answeredPost(post: (typeof POSTS)[number], now: Date) {
+  const roles = post.roles.map((role) => `<p>Role: ${role}`).join("");
+  return {
+    id: post.id,
+    author: "invented_hiring",
+    text: `${post.heading}${roles}${DUTIES}`,
+    created_at: hoursBefore(now, HOURS_SINCE_POST).toISOString(),
+    children: [],
+  };
+}
+
+// What the fake Hacker News client reads.
+function fakeThread(now: Date) {
+  return {
+    threads: {
+      hits: [
+        {
+          objectID: THREAD_ID,
+          title: "Ask HN: Who is hiring? (an invented month)",
+          created_at: hoursBefore(now, HOURS_SINCE_THREAD).toISOString(),
+        },
+      ],
+    },
+    items: {
+      [THREAD_ID]: { children: POSTS.map((post) => answeredPost(post, now)) },
+    },
+  };
+}
+
+// What the fake board clients read, dated so that the checks keep it.
+export function writeFakeBoards(folder: string, now: Date): void {
   mkdirSync(folder, { recursive: true });
   writeFileSync(
     path.join(folder, "himalayas.json"),
     JSON.stringify({ jobs: JOBS.map((job) => answeredJob(job, now)) }),
+  );
+  writeFileSync(
+    path.join(folder, "hacker-news.json"),
+    JSON.stringify(fakeThread(now)),
   );
 }
 

@@ -7,6 +7,7 @@ import {
   cards,
   dismissCard,
   expectNoSidewaysScroll,
+  expectTitles,
   LAPTOP,
   openFirstJob,
   PHONE,
@@ -14,7 +15,7 @@ import {
   startSignedIn,
 } from "./screen-actions.ts";
 import { smokeAtLaptop } from "./smoke-tier.ts";
-import { writeFakeBoard } from "./test-server.ts";
+import { writeFakeBoard, writeFakeThread } from "./test-server.ts";
 
 const TITLE = "Senior Frontend Engineer";
 const COMPANY = "Maple Learning";
@@ -79,14 +80,41 @@ function seedPerson(): void {
 }
 
 // The next check is 4 hours after the last one.
-function bringTheNextCheckForward(): void {
+function bringTheNextCheckForward(kind = "check_himalayas"): void {
   withDatabase((database) => {
     database
       .prepare(
-        "UPDATE task SET run_after = ? WHERE kind = 'check_himalayas' AND status = 'queued'",
+        "UPDATE task SET run_after = ? WHERE kind = ? AND status = 'queued'",
       )
-      .run(new Date().toISOString());
+      .run(new Date().toISOString(), kind);
   });
+}
+
+const THREAD_COMPANY = "Larkspur Labs";
+const THREAD_TITLES = ["Senior Frontend Engineer", "Design Systems Engineer"];
+
+function postLink(id: number): string {
+  return `https://news.ycombinator.com/item?id=${String(id)}`;
+}
+
+function threadLinkName(title: string): string {
+  return `View on Hacker News: ${title} at ${THREAD_COMPANY} (opens in a new tab)`;
+}
+
+// One invented post that names both roles, as the thread gives it.
+function listPost(id: number): void {
+  const roles = THREAD_TITLES.map((title) => `<p>Role: ${title}`).join("");
+  writeFakeThread([
+    {
+      id,
+      author: "larkspur_hiring",
+      text: `${THREAD_COMPANY} | Remote${roles}`,
+      created_at: new Date(
+        Date.now() - SECONDS_PER_HOUR * MILLISECONDS_PER_SECOND,
+      ).toISOString(),
+      children: [],
+    },
+  ]);
 }
 
 function countOf(sql: string): number {
@@ -152,5 +180,77 @@ test.describe("a dismissed job from Himalayas, at the laptop width", () => {
       ),
     ).toBe(2);
     expect(countOf("SELECT count(*) AS rows FROM posting")).toBe(1);
+  });
+});
+
+for (const viewport of [LAPTOP, PHONE]) {
+  test.describe(`the roles of a Hacker News post, ${String(viewport.width)} wide`, () => {
+    test.use({ viewport });
+
+    test(`each show as a card with its title, posted time and link to the post, and the page of one says where it was found${smokeAtLaptop(viewport)}`, async ({
+      page,
+    }) => {
+      seedPerson();
+      listPost(101);
+      await runWorkerUntilIdle();
+      await startSignedIn(page);
+
+      await expect(cards(page)).toHaveCount(THREAD_TITLES.length);
+      for (const title of THREAD_TITLES) {
+        const card = cardOf(page, title);
+        const link = card.getByRole("link", {
+          name: threadLinkName(title),
+          exact: true,
+        });
+        await expect(link).toHaveText("View on Hacker News");
+        await expect(link).toHaveAttribute("href", postLink(101));
+        await expect(link).toHaveAttribute("target", "_blank");
+        await expect(card.getByText(/^Posted /)).toBeVisible();
+      }
+      await expectNoSidewaysScroll(page, viewport.width);
+
+      await openFirstJob(page);
+      await expect(factValue(page, "Found on")).toHaveText("Hacker News");
+      await expectNoSidewaysScroll(page, viewport.width);
+    });
+  });
+}
+
+test.describe("a dismissed role from Hacker News, at the laptop width", () => {
+  test.use({ viewport: LAPTOP });
+
+  test("stays off Search when the next check finds a new post with the same roles, and the other shows once", async ({
+    page,
+  }) => {
+    const [dismissed = "", kept = ""] = THREAD_TITLES;
+    seedPerson();
+    listPost(101);
+    await runWorkerUntilIdle();
+    await startSignedIn(page);
+    await expect(cards(page)).toHaveCount(THREAD_TITLES.length);
+    const titles = await cards(page)
+      .getByRole("heading", { level: 2 })
+      .allTextContents();
+    await dismissCard(page, titles.indexOf(dismissed));
+    await expectTitles(page, [kept]);
+
+    listPost(102);
+    bringTheNextCheckForward("check_hacker_news");
+    await runWorkerUntilIdle();
+    await page.reload();
+
+    await expectTitles(page, [kept]);
+    await expect(
+      cards(page).getByRole("link", {
+        name: threadLinkName(kept),
+        exact: true,
+      }),
+    ).toHaveAttribute("href", postLink(101));
+    expect(
+      countOf(
+        "SELECT count(*) AS rows FROM board_job WHERE board = 'hacker_news' AND state = 'left_out'",
+      ),
+    ).toBe(1);
+    expect(countOf("SELECT count(*) AS rows FROM posting")).toBe(2);
   });
 });

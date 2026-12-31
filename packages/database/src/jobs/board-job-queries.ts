@@ -114,6 +114,44 @@ export function insertBoardJob(
   });
 }
 
+// Queues a new sort for each Hacker News post still waiting or failed, written
+// since the moment given and with no sort to come, and sets it to waiting. Such
+// a post can be added only by a model, which alone knows its roles.
+export function queueUnsortedPosts(
+  database: Database,
+  writtenSince: Date,
+  now: Date,
+): void {
+  runInTransaction(database, () => {
+    const posts = database
+      .prepare(
+        `SELECT id FROM board_job
+          WHERE board = 'hacker_news' AND state IN ('waiting', 'failed')
+            AND posted_at >= ?
+            AND NOT EXISTS (
+              SELECT 1 FROM task
+               WHERE kind = ? AND status IN ('queued', 'running')
+                 AND json_extract(payload, '$.boardJobId') = board_job.id)
+          ORDER BY id`,
+      )
+      .all(writtenSince.toISOString(), SORT_BOARD_JOB_TASK_KIND) as {
+      id: number;
+    }[];
+    for (const { id } of posts) {
+      database
+        .prepare("UPDATE board_job SET state = 'waiting' WHERE id = ?")
+        .run(id);
+      queueTask(
+        database,
+        SORT_BOARD_JOB_TASK_KIND,
+        { boardJobId: id },
+        now,
+        now,
+      );
+    }
+  });
+}
+
 export function findBoardJob(
   database: Database,
   boardJobId: number,
