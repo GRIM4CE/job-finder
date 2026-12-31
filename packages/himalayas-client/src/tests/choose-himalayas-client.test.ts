@@ -54,4 +54,10 @@ describe("chooseHimalayasClient", () => {
 
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  test("throws for another value, naming the variable", () => {
+    expect(() => chooseHimalayasClient({ JOB_BOARD_CLIENT: "x" })).toThrow(
+      /JOB_BOARD_CLIENT/,
+    );
+  });
 });

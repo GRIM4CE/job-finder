@@ -50,7 +50,7 @@ describe("isTitleWanted", () => {
     "Director of Web",
     "Software Engineer Intern",
     "Web QA Lead",
-    "Software Test Engineer",
+    "Web Test Engineer",
     "PHP Web Developer",
     "Python Software Engineer",
     "Golang Full Stack Engineer",

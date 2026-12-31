@@ -135,7 +135,7 @@ Description: Build the lesson editor.
   });
 
   test.each([
-    ["is not an object", "yes"],
+    ["is not an object", null],
     ["has another word for home", { ...SORT, isOpenToHome: "maybe" }],
     ["has no ruledOut", { isOpenToHome: "yes", fit: 80 }],
     ["has a fit that is not whole", { ...SORT, fit: 44.5 }],

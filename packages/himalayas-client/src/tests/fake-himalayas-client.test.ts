@@ -2,7 +2,6 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { chooseHimalayasClient } from "../choose-himalayas-client.ts";
 import { createFakeHimalayasClient } from "../fake-himalayas-client.ts";
 import { answeredJob, jobLink } from "./himalayas-answers.ts";
 
@@ -66,28 +65,5 @@ describe("the fake Himalayas client", () => {
     await expect(
       createFakeHimalayasClient(folder).searchJobs(SEARCH),
     ).rejects.toThrow(/list of jobs/);
-  });
-});
-
-describe("chooseHimalayasClient", () => {
-  test("builds the fake client for fake, which reads JOB_BOARD_FAKE_PATH", async () => {
-    publish({ jobs: JOBS });
-
-    const client = chooseHimalayasClient({
-      JOB_BOARD_CLIENT: "fake",
-      JOB_BOARD_FAKE_PATH: folder,
-    });
-
-    await expect(client.searchJobs(SEARCH)).resolves.toEqual(JOBS);
-  });
-
-  test("builds a client for real or unset, and throws for another value", () => {
-    expect(chooseHimalayasClient({})).toHaveProperty("searchJobs");
-    expect(chooseHimalayasClient({ JOB_BOARD_CLIENT: "real" })).toHaveProperty(
-      "isJobClosed",
-    );
-    expect(() => chooseHimalayasClient({ JOB_BOARD_CLIENT: "x" })).toThrow(
-      /JOB_BOARD_CLIENT/,
-    );
   });
 });
