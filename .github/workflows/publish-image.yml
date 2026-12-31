@@ -5,6 +5,11 @@ name: Publish image
 on:
   push:
     branches: [main]
+    # A push that only changes these cannot change the image.
+    paths-ignore:
+      - "documentation/**"
+      - ".claude/**"
+      - "*.md"
   workflow_dispatch:
 
 permissions:
