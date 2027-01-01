@@ -1,5 +1,5 @@
 // What the tasks of the job boards share: whether there is anyone to check a
-// board for, and the pay rule, which runs on a board's job before it is added.
+// board for, the owner's home country, and the pay rule for a board's job.
 import type { BoardSalary } from "@job-finder/database/board-job-queries";
 import type { Database } from "@job-finder/database/database-connection";
 import { picksOf } from "@job-finder/database/profile-picks";
@@ -7,6 +7,8 @@ import {
   findLatestProfileVersion,
   type ProfileVersionRow,
 } from "@job-finder/database/profile-version-queries";
+import { ownerHomeOf } from "@job-finder/portfolio-client/owner-home";
+import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import { readNewestBank } from "@job-finder/portfolio-client/stored-bank";
 import { checkSalary } from "@job-finder/posting-filter/salary-rule";
 
@@ -21,6 +23,14 @@ export function findBoardSearch(database: Database) {
   }
   const entries = [...picks.rolesWanted, ...picks.technologiesWanted];
   return entries.length === 0 ? undefined : { entries, bank };
+}
+
+// Undefined with no bank or no country in it, which leaves out no place.
+export function homeCountryOf(bank: ResumeBank | undefined) {
+  const { country } = ownerHomeOf(bank);
+  return bank === undefined || country === undefined
+    ? undefined
+    : { code: bank.location.countryCode.trim(), name: country };
 }
 
 type BoardPay = {

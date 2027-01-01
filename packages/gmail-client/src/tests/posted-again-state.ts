@@ -24,7 +24,8 @@ export const FIRST_LINK = "https://www.linkedin.com/jobs/view/9000000001/";
 export const SECOND_LINK = "https://www.linkedin.com/jobs/view/9000000002/";
 export const THIRD_LINK = "https://www.linkedin.com/jobs/view/9000000003/";
 export const FOURTH_LINK = "https://www.linkedin.com/jobs/view/9000000004/";
-export const PARSER = "linkedin_alert";
+// An alert whose new job gets its read at once, as these tests count.
+export const PARSER = "built_in_alert";
 export const KEY = canonicalKey("Harbor & Finch", "Product Engineer");
 
 export let database: Database;

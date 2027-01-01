@@ -13,6 +13,7 @@ import {
   type CompanyBoardClient,
 } from "@job-finder/company-board-client/company-board-client";
 import { SORT_BOARD_JOB_TASK_KIND } from "@job-finder/database/board-job-queries";
+import { FIND_ON_COMPANY_BOARDS_TASK_KIND } from "@job-finder/database/board-lookup-queries";
 import { chooseHimalayasClient } from "@job-finder/himalayas-client/choose-himalayas-client";
 import { CHECK_HIMALAYAS_TASK_KIND } from "@job-finder/himalayas-client/himalayas-client";
 import { chooseHackerNewsClient } from "@job-finder/hacker-news-client/choose-hacker-news-client";
@@ -58,6 +59,10 @@ import {
   createFilterPosting,
   failFilterPosting,
 } from "./filter-posting-handler.ts";
+import {
+  createFindOnCompanyBoards,
+  failFindOnCompanyBoards,
+} from "./find-on-company-boards-handler.ts";
 import { createPollMail } from "./poll-mail-handler.ts";
 import {
   createRateBullets,
@@ -97,6 +102,7 @@ const FAILURE_STATUS = 1;
 // A crash must never hide a job from New, or leave a link read for good.
 const FAILURE_STEPS: FailureSteps = {
   [READ_OWNER_LISTING_TASK_KIND]: failReadOwnerListing,
+  [FIND_ON_COMPANY_BOARDS_TASK_KIND]: failFindOnCompanyBoards,
   [READ_LISTING_TASK_KIND]: failReadListing,
   [READ_SAVED_POSTING_TASK_KIND]: failReadSavedPosting,
   [BUILD_RESUME_TASK_KIND]: failBuildResume,
@@ -153,6 +159,29 @@ function modelsOf({
     createClaudeClient: chooseClaudeClient(anthropic),
     createTypeSafeClient: chooseTypeSafeClient(typesafe),
     dailyCapDollars: anthropic.dailyCapDollars,
+  };
+}
+
+// The tasks that read an alert's job from its company's board or its own page.
+function readHandlersOf(
+  { anthropic }: ReturnType<typeof validateWorkerSettings>,
+  siteGap: SiteGap,
+  companyBoardClient: CompanyBoardClient,
+): TaskHandlers {
+  return {
+    [FIND_ON_COMPANY_BOARDS_TASK_KIND]: createFindOnCompanyBoards({
+      companyBoardClient,
+    }),
+    [READ_LISTING_TASK_KIND]: createReadListing({
+      client: chooseListingClient(process.env),
+      createClaudeClient: chooseClaudeClient(anthropic),
+      dailyCapDollars: anthropic.dailyCapDollars,
+      siteGap,
+    }),
+    [READ_POSTED_TIME_TASK_KIND]: createReadPostedTime({
+      client: chooseListingClient(process.env),
+      siteGap,
+    }),
   };
 }
 
@@ -217,16 +246,7 @@ function handlersOf(
     [SUGGEST_ROLES_TASK_KIND]: createSuggestRoles(models),
     [RATE_BULLETS_TASK_KIND]: createRateBullets(models),
     [SORT_BY_PROFILE_FILTERS_TASK_KIND]: createSortByProfileFilters(models),
-    [READ_LISTING_TASK_KIND]: createReadListing({
-      client: chooseListingClient(process.env),
-      createClaudeClient: chooseClaudeClient(settings.anthropic),
-      dailyCapDollars: settings.anthropic.dailyCapDollars,
-      siteGap,
-    }),
-    [READ_POSTED_TIME_TASK_KIND]: createReadPostedTime({
-      client: chooseListingClient(process.env),
-      siteGap,
-    }),
+    ...readHandlersOf(settings, siteGap, companyBoardClient),
     ...boardHandlersOf(models, companyBoardClient),
     ...lastHandlersOf(models, companyBoardClient),
   };

@@ -13,9 +13,11 @@ export const LOWEST_NEW_SCORE = 60;
 // it says too little to trust a score.
 export const SHORTEST_READABLE_DESCRIPTION = 700;
 
-// How old a posting is. One from a board counts from when it was added, since a
-// board may have held it for days. For a query that joins posting and listing.
+// How old a posting is. A board may have held a job for days, so one from a
+// board, or read from a company's board, counts from when the app first saw it.
+// For a query that joins posting and listing.
 export const POSTED_OR_SEEN_AT = `CASE WHEN posting.board IS NULL
+      AND listing.company_board_url IS NULL
     THEN IFNULL(listing.posted_at, posting.first_seen_at)
     ELSE posting.first_seen_at END`;
 

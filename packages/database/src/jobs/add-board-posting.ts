@@ -3,7 +3,11 @@ import { daysBefore } from "@job-finder/utilities/moments";
 import type { Database } from "../database-connection.ts";
 import type { BoardSalary, JobBoard } from "./board-job-queries.ts";
 import { findLatestDismissal } from "./dismissal-queries.ts";
-import { insertWaitingListing, saveListingRead } from "./listing-queries.ts";
+import {
+  insertWaitingListing,
+  type ListingRead,
+  saveListingRead,
+} from "./listing-queries.ts";
 import { insertPosting } from "./posting-queries.ts";
 import {
   findLatestPostingByCanonicalKey,
@@ -63,6 +67,27 @@ export function isKnownBoardJob(
   );
 }
 
+// What the listing of an open job holds when a board gave it, with no reader.
+export function boardListingRead(
+  job: Pick<
+    BoardPosting,
+    "locationText" | "salary" | "description" | "postedAt"
+  >,
+): ListingRead {
+  return {
+    reader: undefined,
+    isOpen: true,
+    locationText: job.locationText,
+    salaryMinimumCents: job.salary?.minimumCents,
+    salaryMaximumCents: job.salary?.maximumCents,
+    salaryPeriod: job.salary?.period,
+    salaryCurrency: job.salary?.currency,
+    description: job.description,
+    industry: undefined,
+    postedAt: job.postedAt,
+  };
+}
+
 function saveBoardListing(
   database: Database,
   postingId: number,
@@ -70,23 +95,7 @@ function saveBoardListing(
   readAt: string,
 ): void {
   insertWaitingListing(database, postingId, readAt);
-  saveListingRead(
-    database,
-    postingId,
-    {
-      reader: undefined,
-      isOpen: true,
-      locationText: posting.locationText,
-      salaryMinimumCents: posting.salary?.minimumCents,
-      salaryMaximumCents: posting.salary?.maximumCents,
-      salaryPeriod: posting.salary?.period,
-      salaryCurrency: posting.salary?.currency,
-      description: posting.description,
-      industry: undefined,
-      postedAt: posting.postedAt,
-    },
-    readAt,
-  );
+  saveListingRead(database, postingId, boardListingRead(posting), readAt);
 }
 
 // Adds the posting with its board, its read listing and its sighting, and

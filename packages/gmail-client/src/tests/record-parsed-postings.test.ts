@@ -12,6 +12,7 @@ const FIRST_TIME = "2026-12-08T15:00:00.000Z";
 const LATER_TIME = "2026-12-09T15:00:00.000Z";
 const EARLIER_TIME = "2026-12-07T15:00:00.000Z";
 const PARSER = "linkedin_alert";
+const BUILT_IN = "built_in_alert";
 
 let database: Database;
 
@@ -65,14 +66,30 @@ function record(
   emailMessageId: number,
   receivedAt: string,
   postings: ParsedPosting[],
-  now?: Date,
+  { now, parserName = PARSER }: { now?: Date; parserName?: string } = {},
 ): void {
   recordParsedPostings(
     database,
-    { emailMessageId, parserName: PARSER, receivedAt, postings },
+    { emailMessageId, parserName, receivedAt, postings },
     now,
   );
 }
+
+function tasks() {
+  return database
+    .prepare("SELECT kind, payload, status, run_after FROM task ORDER BY id")
+    .all()
+    .map((row) => ({ ...row }));
+}
+
+const LOOKUP = {
+  kind: "find_on_company_boards",
+  payload: "{}",
+  status: "queued",
+};
+
+// A second job, which the first message of a pair has not named.
+const OTHER_JOB = { title: "Design Engineer", company: "Northwind Labs" };
 
 describe("recordParsedPostings", () => {
   test("inserts one posting and one sighting for a new key, and none again for the same message", () => {
@@ -164,7 +181,10 @@ describe("recordParsedPostings", () => {
   test("for a new posting inserts a waiting listing and one read_listing task due at once", () => {
     const now = new Date("2026-12-08T15:05:00.000Z");
 
-    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [aPosting()], now);
+    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [aPosting()], {
+      now,
+      parserName: BUILT_IN,
+    });
 
     expect(database.prepare("SELECT * FROM listing").all()).toMatchObject([
       {
@@ -199,14 +219,61 @@ describe("recordParsedPostings", () => {
   });
 
   test("gives each of several new postings its own listing and task", () => {
-    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [
-      aPosting(),
-      aPosting({ title: "Design Engineer", company: "Northwind Labs" }),
-    ]);
+    record(
+      storeMessage("one", FIRST_TIME),
+      FIRST_TIME,
+      [aPosting(), aPosting(OTHER_JOB)],
+      { parserName: BUILT_IN },
+    );
 
     expect(count("listing")).toBe(2);
     expect(
       database.prepare("SELECT payload FROM task ORDER BY id").all(),
     ).toEqual([{ payload: '{"postingId":1}' }, { payload: '{"postingId":2}' }]);
+  });
+});
+
+describe("recordParsedPostings, a new posting of a LinkedIn alert", () => {
+  const now = new Date("2026-12-08T15:05:00.000Z");
+
+  test("queues one look-up due at once and no read for two of them", () => {
+    record(
+      storeMessage("one", FIRST_TIME),
+      FIRST_TIME,
+      [aPosting(), aPosting(OTHER_JOB)],
+      { now },
+    );
+
+    expect(count("listing")).toBe(2);
+    expect(tasks()).toEqual([{ ...LOOKUP, run_after: now.toISOString() }]);
+  });
+
+  test("queues nothing for the same job of a later message", () => {
+    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [aPosting()], { now });
+    database.prepare("UPDATE task SET status = 'done'").run();
+
+    record(storeMessage("two", LATER_TIME), LATER_TIME, [aPosting()]);
+
+    expect(tasks()).toMatchObject([{ status: "done" }]);
+  });
+
+  test("lets a queued look-up stand for a new one", () => {
+    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [aPosting()], { now });
+
+    record(storeMessage("two", LATER_TIME), LATER_TIME, [aPosting(OTHER_JOB)]);
+
+    expect(tasks()).toEqual([{ ...LOOKUP, run_after: now.toISOString() }]);
+  });
+
+  test("queues another beside a running look-up", () => {
+    record(storeMessage("one", FIRST_TIME), FIRST_TIME, [aPosting()], { now });
+    database.prepare("UPDATE task SET status = 'running'").run();
+
+    record(storeMessage("two", LATER_TIME), LATER_TIME, [aPosting(OTHER_JOB)]);
+
+    expect(tasks()).toMatchObject([
+      { kind: LOOKUP.kind, status: "running" },
+      LOOKUP,
+    ]);
   });
 });

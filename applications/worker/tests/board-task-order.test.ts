@@ -86,3 +86,21 @@ test(
   },
   TEST_TIMEOUT_MILLISECONDS,
 );
+
+test(
+  "the real worker looks on companies' boards before it reads a job's listing",
+  () => {
+    const database = openDatabase(worker.databasePath);
+    // The read is queued first, so the order comes from the kinds.
+    queueTask(database, "read_listing", { postingId: 1 }, LONG_AGO, LONG_AGO);
+    queueTask(database, "find_on_company_boards", {}, LONG_AGO, LONG_AGO);
+    database.close();
+
+    expect([once(), once()].at(-1)).toEqual([
+      "poll_mail",
+      "find_on_company_boards",
+    ]);
+    expect(once().at(-1)).toBe("read_listing");
+  },
+  TEST_TIMEOUT_MILLISECONDS,
+);

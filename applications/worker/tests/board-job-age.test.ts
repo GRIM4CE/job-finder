@@ -7,6 +7,7 @@ import { listFeedPostings } from "@job-finder/database/posting-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import { daysBefore, hoursAfter } from "@job-finder/utilities/moments";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { createFindOnCompanyBoards } from "../find-on-company-boards-handler.ts";
 import { createPollMail } from "../poll-mail-handler.ts";
 import { createReadListing } from "../read-listing-handler.ts";
 import { createSortBoardJob } from "../sort-board-job-handler.ts";
@@ -189,6 +190,9 @@ function alertListingHandlers(): TaskHandlers {
     "2.html": alertPage("1 hour ago"),
   });
   return {
+    find_on_company_boards: createFindOnCompanyBoards({
+      companyBoardClient: createFakeCompanyBoardClient(undefined),
+    }),
     [READ_LISTING_TASK_KIND]: createReadListing(
       dependenciesFor(client, recordingModels().dependencies),
     ),

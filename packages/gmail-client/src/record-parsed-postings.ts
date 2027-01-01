@@ -1,3 +1,4 @@
+import { FIND_ON_COMPANY_BOARDS_TASK_KIND } from "@job-finder/database/board-lookup-queries";
 import type { Database } from "@job-finder/database/database-connection";
 import {
   insertWaitingListing,
@@ -12,8 +13,10 @@ import {
   isJobPostedAgain,
 } from "@job-finder/database/reposted-job-queries";
 import { insertSighting } from "@job-finder/database/sighting-queries";
+import { queueOneTask } from "@job-finder/database/task-queries";
 import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import type { ParsedPosting } from "./alert-parser.ts";
+import { LINKEDIN_ALERT_PARSER_NAME } from "./alert-parsers.ts";
 
 export type ParsedMessage = {
   readonly emailMessageId: number;
@@ -22,10 +25,27 @@ export type ParsedMessage = {
   readonly postings: readonly ParsedPosting[];
 };
 
+// A LinkedIn alert's job is looked for on companies' boards before LinkedIn is
+// asked for its page. One queued look-up serves every such job.
+function queueFirstRead(
+  database: Database,
+  postingId: number,
+  parserName: string,
+  now: Date,
+): void {
+  if (parserName === LINKEDIN_ALERT_PARSER_NAME) {
+    queueOneTask(database, FIND_ON_COMPANY_BOARDS_TASK_KIND, now, {
+      isBudgetIgnored: false,
+    });
+  } else {
+    queueListingRead(database, postingId, now, now);
+  }
+}
+
 function findOrAddPostingId(
   database: Database,
   posting: ParsedPosting,
-  receivedAt: string,
+  { parserName, receivedAt }: ParsedMessage,
   now: Date,
 ): number {
   const key = canonicalKey(posting.company, posting.title);
@@ -48,7 +68,7 @@ function findOrAddPostingId(
       lastSeenAt: receivedAt,
     });
     insertWaitingListing(database, id, now.toISOString());
-    queueListingRead(database, id, now, now);
+    queueFirstRead(database, id, parserName, now);
     return id;
   }
   recordPostingSeen(database, existing.id, receivedAt);
@@ -64,12 +84,7 @@ export function recordParsedPostings(
   now: Date = new Date(),
 ): void {
   for (const posting of parsed.postings) {
-    const postingId = findOrAddPostingId(
-      database,
-      posting,
-      parsed.receivedAt,
-      now,
-    );
+    const postingId = findOrAddPostingId(database, posting, parsed, now);
     insertSighting(database, {
       postingId,
       emailMessageId: parsed.emailMessageId,

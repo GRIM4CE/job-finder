@@ -127,7 +127,7 @@ function recentTimeOf(value: unknown, now: Date): number | undefined {
   return moment > daysBefore(now, RECENT_DAYS).getTime() ? moment : undefined;
 }
 
-function isOfReadBoard(row: Readonly<Record<string, unknown>>): boolean {
+export function isOfReadBoard(row: Readonly<Record<string, unknown>>): boolean {
   return (
     typeof row.ats === "string" &&
     BOARDS.has(row.ats.toLowerCase()) &&
@@ -135,24 +135,17 @@ function isOfReadBoard(row: Readonly<Record<string, unknown>>): boolean {
   );
 }
 
-// The row's title, company and link, or undefined when one is lacking, the title
-// is unwanted or the link is not one a board can be asked about.
-function namedJobOf(row: Readonly<Record<string, unknown>>) {
+// The row's title, company and link, or undefined when one is lacking.
+export function namedJobOf(row: Readonly<Record<string, unknown>>) {
   const title = trimmedText(row.title);
-  if (title === undefined || !isTitleWanted(title)) {
-    return undefined;
-  }
   const company = trimmedText(row.company);
   const url = trimmedText(row.url);
-  if (company === undefined || url === undefined) {
-    return undefined;
-  }
-  return jobLinkOf(url, company) === undefined
+  return title === undefined || company === undefined || url === undefined
     ? undefined
     : { title, company, url };
 }
 
-function isElsewhere(
+export function isElsewhere(
   place: string | undefined,
   home: Home | undefined,
 ): boolean {
@@ -173,8 +166,15 @@ export function keepRow(
     return undefined;
   }
   const job = namedJobOf(row);
+  if (
+    job === undefined ||
+    !isTitleWanted(job.title) ||
+    jobLinkOf(job.url, job.company) === undefined
+  ) {
+    return undefined;
+  }
   const locationText = trimmedText(row.location);
-  return job === undefined || isElsewhere(locationText, home)
+  return isElsewhere(locationText, home)
     ? undefined
     : { ...job, locationText, firstSeen };
 }
