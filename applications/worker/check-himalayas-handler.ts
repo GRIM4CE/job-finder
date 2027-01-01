@@ -18,6 +18,8 @@ type CheckHimalayasDependencies = {
 };
 
 const VOLUNTEER = "Volunteer";
+// Himalayas says when a job was last updated, not when it was posted.
+const POSTED_AT = undefined;
 
 function searchOf(database: Database) {
   const search = findBoardSearch(database);
@@ -36,7 +38,7 @@ function isWanted(database: Database, job: HimalayasJob, now: Date): boolean {
     job.employmentType !== VOLUNTEER &&
     isTitleWanted(job.title) &&
     !isPaidTooLittle(job, findLatestProfileVersion(database)) &&
-    !isKnownBoardJob(database, job, now)
+    !isKnownBoardJob(database, { ...job, postedAt: POSTED_AT }, now)
   );
 }
 
@@ -58,8 +60,7 @@ function storeWantedJobs(
           locationText: job.locationText,
           salary: job.salary,
           description: job.description,
-          // Himalayas says when a job was last updated, not when it was posted.
-          postedAt: undefined,
+          postedAt: POSTED_AT,
         },
         now,
       );

@@ -130,7 +130,9 @@ describe("the no response migration", () => {
 
     expect(allRows(database, "saved_job")).toEqual(
       jobsBefore.map((job) =>
-        job.id === 1 ? { ...job, status: "no_response" } : job,
+        job.id === 1
+          ? { ...job, status: "no_response", never_show_at: null }
+          : { ...job, never_show_at: null },
       ),
     );
     expect(allRows(database, "status_event")).toEqual(

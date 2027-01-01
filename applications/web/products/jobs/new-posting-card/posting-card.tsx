@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { NewPostingRow } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
-import { CardActions, useLeavingCard } from "./card-parts";
+import { CardActions, LeavingCardContext, useLeavingCard } from "./card-parts";
 import type { CardTags } from "../posting-asks/card-tags";
 import { JobCard } from "../posting-details/job-card";
 import { ScoreArea, scoreNoteOf } from "../score-badge/score-area";
@@ -45,24 +45,26 @@ export function PostingCard({
 }: PostingCardProps) {
   const [isLeaving, leavingWith] = useLeavingCard();
   return (
-    <JobCard
-      title={posting.title}
-      company={posting.company}
-      location={posting.location}
-      industry={posting.industry}
-      isAgency={posting.is_agency === 1}
-      url={posting.url}
-      linkBoard={posting.link_board}
-      titleHref={jobAddress(posting.id, page, "overview", view)}
-      badge={<ScoreArea score={score} postingId={posting.id} />}
-      note={scoreNoteOf(score)}
-      applicationLine={applicationLine}
-      detail={description.summary}
-      isDetailMuted={description.isTooShort}
-      tags={tags}
-      timeText={timeText}
-      end={<CardActions postingId={posting.id} leavingWith={leavingWith} />}
-      isLeaving={isLeaving}
-    />
+    <LeavingCardContext value={leavingWith}>
+      <JobCard
+        title={posting.title}
+        company={posting.company}
+        location={posting.location}
+        industry={posting.industry}
+        isAgency={posting.is_agency === 1}
+        url={posting.url}
+        linkBoard={posting.link_board}
+        titleHref={jobAddress(posting.id, page, "overview", view)}
+        badge={<ScoreArea score={score} postingId={posting.id} />}
+        note={scoreNoteOf(score)}
+        applicationLine={applicationLine}
+        detail={description.summary}
+        isDetailMuted={description.isTooShort}
+        tags={tags}
+        timeText={timeText}
+        end={<CardActions postingId={posting.id} leavingWith={leavingWith} />}
+        isLeaving={isLeaving}
+      />
+    </LeavingCardContext>
   );
 }

@@ -6,6 +6,7 @@ import {
 import { createFakeCompanyBoardClient } from "@job-finder/company-board-client/fake-company-board-client";
 import type { Database } from "@job-finder/database/database-connection";
 import { insertPosting } from "@job-finder/database/posting-queries";
+import { dismissForGood } from "@job-finder/database/dismissal-queries";
 import { insertDismissedJob } from "@job-finder/database/saved-job-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import { daysAfter, minutesAfter } from "@job-finder/utilities/moments";
@@ -268,9 +269,18 @@ describe("the same role in the next month's thread", () => {
     expect(stateOf(2)).toBe("added");
   });
 
-  test("is not added when the owner dismissed the first", async () => {
+  test("is added when the owner dismissed the first", async () => {
     await postTwice(() => {
       insertDismissedJob(database, 1, NOW.toISOString());
+    });
+
+    expect(titles()).toEqual([TITLE, TITLE]);
+    expect(stateOf(2)).toBe("added");
+  });
+
+  test("is not added when the owner dismissed the first for good", async () => {
+    await postTwice(() => {
+      dismissForGood(database, 1, NOW.toISOString());
     });
 
     expect(titles()).toEqual([TITLE]);
