@@ -28,9 +28,11 @@ import {
   unreadCard,
 } from "./job-page-screen.ts";
 import {
-  pressRead,
-  readingButton,
-  replaceCard,
+  addLinkButton,
+  linkPopUp,
+  pressReadIn,
+  readingButtonIn,
+  REFUSED_LINK,
   topCard,
 } from "./replace-posting.ts";
 import { badgeOf, cardOf } from "./score-screen.ts";
@@ -108,6 +110,10 @@ function backLink(page: Page, view: string) {
   return page.getByRole("link", { name: `Back to ${view}`, exact: true });
 }
 
+function addLink(page: Page) {
+  return addLinkButton(unreadCard(page));
+}
+
 function replaceLink(page: Page) {
   return unreadCard(page).getByRole("link", { name: "Replace", exact: true });
 }
@@ -119,14 +125,12 @@ function seedSkippedJob(): number {
 }
 
 // The one unread job with both: its read was skipped for the model budget.
-async function expectRetryLeftOfReplace(page: Page, id: number): Promise<void> {
+async function expectRetryUnderAddLink(page: Page, id: number): Promise<void> {
   await page.goto(`/jobs/${String(id)}`);
   const retry = await boxOf(retryButton(unreadCard(page)));
-  const replace = await boxOf(replaceLink(page));
+  const add = await boxOf(addLink(page));
   expect(retry.height).toBe(CONTROL_HEIGHT);
-  expect(replace.height).toBe(CONTROL_HEIGHT);
-  expect(replace.y).toBe(retry.y);
-  expect(replace.x).toBeGreaterThan(retry.x + retry.width);
+  expect(retry.y).toBeGreaterThanOrEqual(add.y + add.height);
 }
 
 async function openUnreadJob(page: Page, id: number): Promise<void> {
@@ -138,7 +142,7 @@ async function openUnreadJob(page: Page, id: number): Promise<void> {
 test.describe("an unread job", () => {
   test.use({ viewport: LAPTOP });
 
-  test("is opened from Unverified, shows why, and after Replace and a better posting is in Search with a score and no longer in Unverified @smoke", async ({
+  test("is opened from Unverified, shows why, and after Add link and a better posting is in Search with a score and no longer in Unverified @smoke", async ({
     page,
   }) => {
     seedProfileVersion();
@@ -151,10 +155,9 @@ test.describe("an unread job", () => {
     await expect(unreadCard(page)).toContainText(
       "LinkedIn refused the page twice. No more tries.",
     );
-    await replaceLink(page).click();
-    await expect(page).toHaveURL(`/jobs/${String(id)}/replace?view=unverified`);
-    await pressRead(page, READABLE_ADDRESS);
-    await expect(readingButton(page)).toBeDisabled();
+    await addLink(page).click();
+    await pressReadIn(linkPopUp(page), READABLE_ADDRESS);
+    await expect(readingButtonIn(linkPopUp(page))).toBeDisabled();
 
     await runWorkerUntilIdle();
 
@@ -186,7 +189,7 @@ test.describe("an unread job", () => {
     );
     await expect(card.getByRole("heading")).toHaveText("Not read yet");
     await expect(retryButton(page)).toHaveCount(0);
-    await expect(replaceLink(page)).toBeVisible();
+    await expect(addLink(page)).toBeVisible();
     expect(addressOf(page)).toBe(`/jobs/${String(id)}`);
 
     await runWorkerUntilIdle();
@@ -209,7 +212,7 @@ test.describe("an unread job", () => {
     await expect(unreadCard(page)).toContainText(
       "The alert gave no link to the page.",
     );
-    await expect(replaceLink(page)).toBeVisible();
+    await expect(addLink(page)).toBeVisible();
     await expect(retryButton(page)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Posting link" })).toHaveCount(
       0,
@@ -231,13 +234,23 @@ test.describe("an unread job", () => {
     await page.waitForLoadState("networkidle");
     expect(await countOpenStreams(page)).toBe(0);
 
+    // While the owner's link is read, and not after it failed.
+    await addLink(page).click();
+    await pressReadIn(linkPopUp(page), REFUSED_LINK);
+    await expect(readingButtonIn(linkPopUp(page))).toBeDisabled();
+    await expect.poll(() => countOpenStreams(page)).toBe(1);
+    await runWorkerUntilIdle();
+    await expect(linkPopUp(page).getByLabel("Description")).toBeVisible();
+    await expect.poll(() => countOpenStreams(page)).toBe(0);
+    await page.keyboard.press("Escape");
+
     await saveButton(topCard(page, TITLE)).click();
 
     await expect(statusSelect(page)).toHaveValue("saved");
     await expect.poll(() => countOpenStreams(page)).toBe(1);
   });
 
-  test("Dismiss returns to the page of Unverified it was opened from, and Save stays on the job's page with no Retry and no Replace", async ({
+  test("Dismiss returns to the page of Unverified it was opened from, and Save stays on the job's page with no Retry, no Replace and no Add link", async ({
     page,
   }) => {
     seedUnreadJobs(PAGE_OF_21 + 2);
@@ -252,9 +265,10 @@ test.describe("an unread job", () => {
       secondPage,
     );
 
-    await replaceLink(page).click();
-    await expect(replaceCard(page)).toBeVisible();
-    expect(addressOf(page)).toBe(address.replace("?", "/replace?"));
+    await addLink(page).click();
+    await expect(linkPopUp(page)).toBeVisible();
+    expect(addressOf(page)).toBe(address);
+    await page.keyboard.press("Escape");
     await expect(backLink(page, "Unverified")).toHaveAttribute(
       "href",
       secondPage,
@@ -285,6 +299,7 @@ test.describe("an unread job", () => {
     await expect(unreadCard(page).getByRole("link")).toHaveCount(0);
     await expect(retryButton(unreadCard(page))).toHaveCount(0);
     await expect(replaceLink(page)).toHaveCount(0);
+    await expect(addLink(page)).toHaveCount(0);
     await expect(cardNamed(page, "Summary")).toHaveCount(0);
   });
 });
@@ -293,7 +308,7 @@ for (const viewport of [PHONE, LAPTOP]) {
   test.describe(`the page of an unread job at ${String(viewport.width)} px wide`, () => {
     test.use({ viewport });
 
-    test("has the heading Not read yet, the reason, the next try, Replace and the Details rows, and no Retry, score, tags, tabs, pay or industry", async ({
+    test("has the heading Not read yet, the reason, the next try, Add link and no Replace, and the Details rows, and no Retry, score, tags, tabs, pay or industry", async ({
       page,
     }) => {
       const id = seedUnread({ nextTryInMinutes: NEXT_TRY_MINUTES });
@@ -331,14 +346,11 @@ for (const viewport of [PHONE, LAPTOP]) {
       const card = unreadCard(page);
       await expect(card.getByRole("heading")).toHaveText("Not read yet");
       await expect(card.getByRole("paragraph")).toHaveText(
-        "LinkedIn refused the page. One more try in about 3 hours.",
+        "LinkedIn refused the page. One more try in about 3 hours. Add link",
       );
-      await expect(card.getByRole("button")).toHaveCount(0);
-      await expect(card.getByRole("link")).toHaveText(["Replace"]);
-      await expect(replaceLink(page)).toHaveAttribute(
-        "href",
-        `/jobs/${String(id)}/replace`,
-      );
+      await expect(card.getByRole("button")).toHaveText(["Add link"]);
+      await expect(card.getByRole("link")).toHaveCount(0);
+      await expect(replaceLink(page)).toHaveCount(0);
 
       await expect(detailsCard(page).getByRole("term")).toHaveText([
         "Location",
@@ -357,10 +369,9 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(cardNamed(page, "What they ask for")).toHaveCount(0);
 
       const line = await boxOf(card.getByRole("paragraph"));
-      const replace = await boxOf(replaceLink(page));
-      expect(replace.height).toBe(CONTROL_HEIGHT);
-      expect(replace.x).toBeCloseTo(line.x, 0);
-      expect(replace.y).toBeGreaterThanOrEqual(line.y + line.height);
+      const add = await boxOf(addLink(page));
+      expect(add.y).toBeGreaterThanOrEqual(line.y);
+      expect(add.y + add.height).toBeLessThanOrEqual(line.y + line.height);
 
       const applied = cardNamed(page, "You applied here");
       await expect(applied.getByRole("link")).toHaveText(["UI Engineer"]);
@@ -380,7 +391,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       }
       await expectNoSidewaysScroll(page, viewport.width);
 
-      await expectRetryLeftOfReplace(page, skippedId);
+      await expectRetryUnderAddLink(page, skippedId);
     });
   });
 
@@ -399,6 +410,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(card.getByRole("button")).toHaveText([
         "",
         "",
+        "Add link",
         "Dismiss",
         "Save",
       ]);

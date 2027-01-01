@@ -14,8 +14,8 @@ import { readLinkField } from "./replacement-fields";
 export type ReadLinkState =
   { readonly typed: string; readonly message: string } | undefined;
 
-// A job saved, dismissed or filtered since the page opened is left as it is,
-// and its page shows what it now is.
+// A job saved, dismissed or filtered since the screen was drawn is left as it
+// is. A page goes to the job's page to show what it now is; a pop-up stays.
 export async function readLink(
   _state: ReadLinkState,
   formData: FormData,
@@ -36,7 +36,7 @@ export async function readLink(
     new Date(),
   );
   refreshJobsPages();
-  if (!isWaiting) {
+  if (!isWaiting && !formData.has("inPlace")) {
     redirect(jobAddressFromForm(postingId, formData, "overview"));
   }
   return undefined;

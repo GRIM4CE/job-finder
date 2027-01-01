@@ -38,6 +38,7 @@ import { payTextOf } from "./pay-text";
 import { ReturnFields } from "./return-fields";
 import { UnreadPostingCard } from "./unread-posting";
 import { unreadPostingOf } from "./unread-posting-content";
+import type { GivenListing } from "../replace-posting/replace-forms";
 import { ResumeTab, type ResumeTabProps } from "../resume-tab/resume-tab";
 import { RebuildMemoryProvider } from "../resume-tab/rebuild-link";
 import { changeStatusOnPage } from "../status-select/change-status-actions";
@@ -67,6 +68,8 @@ type JobPageProps = {
   readonly tags: CardTags;
   // Undefined for a saved job, whose posting is not replaced.
   readonly foundOn: FoundOn | undefined;
+  // The link given for an unread job that is not saved, if one was.
+  readonly ownerListing: GivenListing | undefined;
   // Undefined for a job that is not saved.
   readonly resume: ResumeOfPage | undefined;
 };
@@ -75,7 +78,13 @@ type ResumeOfPage = Omit<ResumeTabProps, "facts" | "openHref" | "tabHref">;
 
 type JobHeaderProps = Omit<
   JobPageProps,
-  "tab" | "applications" | "asks" | "instructions" | "foundOn" | "resume"
+  | "tab"
+  | "applications"
+  | "asks"
+  | "instructions"
+  | "foundOn"
+  | "ownerListing"
+  | "resume"
 > & {
   readonly current: JobTab;
 };
@@ -272,7 +281,7 @@ function JobBody({
   );
 }
 
-// An unread job's card has the Replace button, so its Details have no link.
+// An unread job's card has Add link, so its Details have no link.
 function replaceRowOf(
   foundOn: FoundOn | undefined,
   isUnreadJob: boolean,
@@ -286,12 +295,18 @@ function replaceRowOf(
 type JobCardsProps = Omit<JobBodyProps, "replaceRow" | "main"> &
   Pick<
     JobPageProps,
-    "instructions" | "foundOn" | "openedFrom" | "page" | "resume"
+    | "instructions"
+    | "foundOn"
+    | "ownerListing"
+    | "openedFrom"
+    | "page"
+    | "resume"
   >;
 
 function JobCards({
   instructions,
   foundOn,
+  ownerListing,
   openedFrom,
   page,
   resume,
@@ -315,11 +330,7 @@ function JobCards({
             page={page}
           />
         ) : (
-          <UnreadPostingCard
-            postingId={job.id}
-            unread={unread}
-            replaceHref={replaceHref}
-          />
+          <UnreadPostingCard job={job} unread={unread} listing={ownerListing} />
         )
       }
     />
@@ -374,6 +385,7 @@ export function JobPage({
   asks,
   instructions,
   foundOn,
+  ownerListing,
   resume,
   ...header
 }: JobPageProps) {
@@ -394,6 +406,7 @@ export function JobPage({
           asks={asks}
           instructions={instructions}
           foundOn={foundOn}
+          ownerListing={ownerListing}
           resume={resume}
           current={current}
           tabs={tabs}

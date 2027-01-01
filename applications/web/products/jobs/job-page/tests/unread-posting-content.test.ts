@@ -40,12 +40,12 @@ function unreadOf(fields: Partial<Job>) {
 }
 
 describe("unreadPostingOf", () => {
-  test("heads a job with a later try Not read yet, with Replace and no Retry", () => {
+  test("heads a job with a later try Not read yet, with Add link and no Retry", () => {
     expect(unreadOf({})).toEqual({
       heading: "Not read yet",
       text: `${REFUSED_LINE} One more try in about 3 hours.`,
       hasRetry: false,
-      hasReplace: true,
+      hasAddLink: true,
     });
   });
 
@@ -56,7 +56,7 @@ describe("unreadPostingOf", () => {
     });
   });
 
-  test("gives Replace and no Retry for a job whose alert gave no link", () => {
+  test("gives Add link and no Retry for a job whose alert gave no link", () => {
     expect(
       unreadOf({
         url: null,
@@ -69,20 +69,20 @@ describe("unreadPostingOf", () => {
       heading: "Could not be read",
       text: "The alert gave no link to the page.",
       hasRetry: false,
-      hasReplace: true,
+      hasAddLink: true,
     });
   });
 
-  test("gives Replace and no Retry for a job whose try is due", () => {
+  test("gives Add link and no Retry for a job whose try is due", () => {
     expect(unreadOf({ read_task_run_after: NOW.toISOString() })).toEqual({
       heading: "Not read yet",
       text: `${REFUSED_LINE} Trying again soon.`,
       hasRetry: false,
-      hasReplace: true,
+      hasAddLink: true,
     });
   });
 
-  test("gives neither Retry nor Replace for a saved job with no more tries", () => {
+  test("gives neither Retry nor Add link for a saved job with no more tries", () => {
     expect(
       unreadOf({
         read_status: "missing",
@@ -94,7 +94,7 @@ describe("unreadPostingOf", () => {
       heading: "Could not be read",
       text: "The site refused the page twice. No more tries.",
       hasRetry: false,
-      hasReplace: false,
+      hasAddLink: false,
     });
   });
 
@@ -103,7 +103,7 @@ describe("unreadPostingOf", () => {
     ["that is saved", SAVED_JOB, false],
   ])(
     "gives Retry for a job %s whose read was skipped for the budget",
-    (_name, savedJob, hasReplace) => {
+    (_name, savedJob, hasAddLink) => {
       expect(
         unreadOf({
           read_status: "missing",
@@ -116,7 +116,7 @@ describe("unreadPostingOf", () => {
         heading: "Could not be read",
         text: "Skipped: over the model budget.",
         hasRetry: true,
-        hasReplace,
+        hasAddLink,
       });
     },
   );

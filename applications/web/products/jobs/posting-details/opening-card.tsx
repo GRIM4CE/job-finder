@@ -4,12 +4,13 @@ import { Card, type CardProps } from "@job-finder/design-system/card";
 import { useRef } from "react";
 import { isTextDrag } from "./text-drag";
 
-// A press on these does its own work and never opens the card's page.
-const OWN_CONTROLS = "a, button, select, [data-score-area]";
+// A press on these does its own work and never opens the card's page. A press
+// in a card's pop-up reaches the card too, wherever the pop-up is drawn.
+const OWN_CONTROLS = "a, button, select, dialog, [data-score-area]";
 
 // A click lands on one of these only when it was also pressed there, so it is
 // never the end of a text drag, even when text is selected elsewhere.
-const NEVER_DRAGGED = "button, select";
+const NEVER_DRAGGED = "button, select, dialog";
 
 type Keys = Pick<MouseEvent, "altKey" | "ctrlKey" | "metaKey" | "shiftKey">;
 

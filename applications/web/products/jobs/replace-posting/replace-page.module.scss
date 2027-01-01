@@ -1,3 +1,5 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
 .card {
   min-width: 0;
 }
@@ -28,9 +30,10 @@
   display: flow-root;
 }
 
-// With the typed form under it, the line keeps its height while it is empty,
-// so that the form does not move.
-.linkForm:not(:last-child) .linkLine {
+// With the typed form under it, and always in a pop-up, the line keeps its
+// height while it is empty, so that nothing moves.
+.linkForm:not(:last-child) .linkLine,
+.inPlace .linkLine {
   min-height: 2.0625rem;
 }
 
@@ -46,4 +49,11 @@
 
 .line {
   margin: 0.75rem 0 0;
+}
+
+// Above the rest of a card, so that a press in its touch area opens the pop-up.
+.addLink {
+  @include phone {
+    z-index: 1;
+  }
 }

@@ -42,6 +42,8 @@ const VARIANT_CLASS_NAMES: Readonly<Record<ButtonVariant, string>> = {
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
   readonly variant: ButtonVariant;
+  // At phone width it takes presses in at least 44px each way around its words.
+  readonly hasTouchArea?: boolean;
 };
 
 // A chip's words: a name and, smaller, how many it holds.
@@ -64,12 +66,17 @@ export function Button({
   variant,
   className,
   type = "button",
+  hasTouchArea = false,
   ...buttonProps
 }: ButtonProps) {
   return (
     <button
       type={type}
-      className={joinClassNames(VARIANT_CLASS_NAMES[variant], className)}
+      className={joinClassNames(
+        VARIANT_CLASS_NAMES[variant],
+        hasTouchArea ? styles.touchArea : undefined,
+        className,
+      )}
       {...buttonProps}
     />
   );

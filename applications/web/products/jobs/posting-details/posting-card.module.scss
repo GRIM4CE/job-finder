@@ -152,6 +152,11 @@
   }
 }
 
+// With no application line, the note is placed in the card's grid itself.
+.bareNote {
+  display: contents;
+}
+
 // The application line and the note, as one row.
 .notes {
   grid-column: 1 / -1;
@@ -239,6 +244,15 @@
     align-self: baseline;
     justify-content: flex-end;
     gap: 0 0.75rem;
+  }
+}
+
+// On a phone, Add link's touch area in the red line can reach the posting
+// link. Both are at one level, and the later one in the card takes the press.
+.details a {
+  @include phone {
+    position: relative;
+    z-index: 1;
   }
 }
 

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { minutesAgo, posting, seedPostings, test } from "./database-state.ts";
 import { filtersButton, pickList } from "./filter-screen.ts";
 import { updateLink } from "./job-page-screen.ts";
@@ -237,8 +237,8 @@ test.describe(`the list a job was opened from at ${String(PHONE.width)} px wide`
       seed: () => {
         seedPostings(newPostings(LONG_LIST), "missing");
       },
-      replaceLink: (page: Page) =>
-        page.getByRole("link", { name: "Replace", exact: true }),
+      // An unread job's page has no link to the replace page.
+      replaceLink: undefined,
     },
     {
       name: "Low scores",
@@ -249,7 +249,8 @@ test.describe(`the list a job was opened from at ${String(PHONE.width)} px wide`
   ];
 
   for (const { name, address, seed, replaceLink } of lists) {
-    test(`is ${name} for the link back, also from the replace page and after a save`, async ({
+    const through = replaceLink ? "also from the replace page and " : "";
+    test(`is ${name} for the link back, ${through}after a save`, async ({
       page,
     }) => {
       seed();
@@ -258,11 +259,12 @@ test.describe(`the list a job was opened from at ${String(PHONE.width)} px wide`
       await pressCard(page, before[0].title);
       await expect(backLink(page, name)).toHaveAttribute("href", address);
 
-      await replaceLink(page).click();
-      await expect(page).toHaveURL(/\/replace\?view=\w+$/);
-      await expect(backLink(page, name)).toHaveAttribute("href", address);
-
-      await page.goBack();
+      if (replaceLink) {
+        await replaceLink(page).click();
+        await expect(page).toHaveURL(/\/replace\?view=\w+$/);
+        await expect(backLink(page, name)).toHaveAttribute("href", address);
+        await page.goBack();
+      }
       await saveOnPage(page);
       await expect(backLink(page, name)).toHaveAttribute("href", address);
       await backLink(page, name).click();

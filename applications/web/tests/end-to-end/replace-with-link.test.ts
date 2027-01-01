@@ -44,8 +44,10 @@ const LINK_TITLE = "Design Engineer, Design Systems";
 const LINK_COMPANY = "Northwind Labs";
 const OWN_COMPANY = "Harborlight";
 const OWN_SCORE = "86";
-const FAILED_LINE = "That link could not be read.";
-const NO_DESCRIPTION_LINE = "That page had no description.";
+const FAILED_LINE =
+  "That link could not be read. Add the title and description.";
+const NO_DESCRIPTION_LINE =
+  "That page had no description. Add the title and description.";
 const NOT_A_LINK_LINE = "Enter a link that starts with https://.";
 // Long enough for a request that nothing called for to show.
 const QUIET_MILLISECONDS = 4500;

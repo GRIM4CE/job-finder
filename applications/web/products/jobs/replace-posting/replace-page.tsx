@@ -9,10 +9,9 @@ import { JobHeader } from "../job-page/job-page";
 import { LiveUpdates } from "../live-updates/live-updates";
 import type { CardTags } from "../posting-asks/card-tags";
 import { jobAddress } from "../views/page-number";
-import { LinkForm } from "./link-form";
-import { failedLinkLine, LINK_TITLE } from "./link-words";
+import { LINK_TITLE } from "./link-words";
 import { ReadingRefresh } from "./reading-refresh";
-import { ReplaceForm } from "./replace-form";
+import { ReplaceForms } from "./replace-forms";
 import styles from "./replace-page.module.scss";
 
 type ReplacePageProps = {
@@ -34,23 +33,7 @@ type ReplaceCardProps = Pick<
   "job" | "openedFrom" | "page" | "ownerListing"
 >;
 
-// The form to type the posting in, once a link failed or after one was typed.
-function TypedForm({ ownerListing, job, ...list }: ReplaceCardProps) {
-  const status = ownerListing?.read_status;
-  return status === "missing" || status === "typed" ? (
-    <ReplaceForm
-      postingId={job.id}
-      {...list}
-      title={job.title}
-      company={job.company}
-      description={ownerListing?.description ?? ""}
-    />
-  ) : null;
-}
-
-function ReplaceCard(props: ReplaceCardProps) {
-  const { job, openedFrom, page, ownerListing } = props;
-  const status = ownerListing?.read_status;
+function ReplaceCard({ ownerListing, ...job }: ReplaceCardProps) {
   return (
     <Card className={styles.card} aria-labelledby="replace-posting">
       <Text
@@ -61,19 +44,7 @@ function ReplaceCard(props: ReplaceCardProps) {
       >
         {LINK_TITLE}
       </Text>
-      <LinkForm
-        postingId={job.id}
-        openedFrom={openedFrom}
-        page={page}
-        url={ownerListing?.url ?? ""}
-        isReading={status === "waiting"}
-        failedLine={
-          status === "missing"
-            ? failedLinkLine(ownerListing?.last_error ?? null)
-            : undefined
-        }
-      />
-      <TypedForm {...props} />
+      <ReplaceForms {...job} listing={ownerListing} />
     </Card>
   );
 }

@@ -45,28 +45,51 @@ export async function fillReplacement(
   }
 }
 
+// The pop-up that Add link opens on an unread job, with the same forms.
+export function linkPopUp(page: Page): Locator {
+  return page.getByRole("dialog", { name: REPLACE_TITLE, exact: true });
+}
+
+export function addLinkButton(within: Page | Locator): Locator {
+  return within.getByRole("button", { name: "Add link", exact: true });
+}
+
+// The replace card and the pop-up have the same name as the field, so the field
+// is asked for as a text box in one of them.
+export function linkFieldIn(within: Locator): Locator {
+  return within.getByRole("textbox", { name: REPLACE_TITLE, exact: true });
+}
+
+export function readButtonIn(within: Locator): Locator {
+  return within.getByRole("button", { name: "Read", exact: true });
+}
+
+export function readingButtonIn(within: Locator): Locator {
+  return within.getByRole("button", { name: "Reading", exact: true });
+}
+
+export async function pressReadIn(
+  within: Locator,
+  link: string,
+): Promise<void> {
+  await linkFieldIn(within).fill(link);
+  await readButtonIn(within).click();
+}
+
 export function linkField(page: Page): Locator {
-  // The card has the same name, so the field is asked for as a text box.
-  return replaceCard(page).getByRole("textbox", {
-    name: REPLACE_TITLE,
-    exact: true,
-  });
+  return linkFieldIn(replaceCard(page));
 }
 
 export function readButton(page: Page): Locator {
-  return replaceCard(page).getByRole("button", { name: "Read", exact: true });
+  return readButtonIn(replaceCard(page));
 }
 
 export function readingButton(page: Page): Locator {
-  return replaceCard(page).getByRole("button", {
-    name: "Reading",
-    exact: true,
-  });
+  return readingButtonIn(replaceCard(page));
 }
 
 export async function pressRead(page: Page, link: string): Promise<void> {
-  await linkField(page).fill(link);
-  await readButton(page).click();
+  await pressReadIn(replaceCard(page), link);
 }
 
 // The form is there only after a link failed or a posting was typed.

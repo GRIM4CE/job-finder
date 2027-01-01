@@ -20,7 +20,11 @@ export function DismissedBeforeLine({
       <input type="hidden" name="postingId" value={postingId} />
       <Text as="p" variant="faint-note" className={styles.line}>
         {`${text} `}
-        <Button variant="inline-text" type="submit">
+        <Button
+          variant="inline-text"
+          type="submit"
+          className={styles.neverShow}
+        >
           Never show again
         </Button>
       </Text>

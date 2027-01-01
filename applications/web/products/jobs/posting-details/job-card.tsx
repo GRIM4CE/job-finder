@@ -131,6 +131,22 @@ function Detail({
   );
 }
 
+// Always a box around the two, so that a line added above the note does not
+// remount it, which would close a pop-up that a button in it opened.
+function Notes({
+  applicationLine,
+  note,
+}: Pick<JobFactsCardProps, "applicationLine" | "note">) {
+  return (
+    <div
+      className={applicationLine === undefined ? styles.bareNote : styles.notes}
+    >
+      {applicationLine}
+      {note}
+    </div>
+  );
+}
+
 function cardClassName(props: JobFactsCardProps): string {
   const hasDescription = props.detail !== undefined || hasTags(props.tags);
   return [
@@ -163,14 +179,7 @@ export function JobFactsCard(props: JobFactsCardProps) {
           {props.badge}
         </div>
       )}
-      {props.applicationLine === undefined ? (
-        props.note
-      ) : (
-        <div className={styles.notes}>
-          {props.applicationLine}
-          {props.note}
-        </div>
-      )}
+      <Notes applicationLine={props.applicationLine} note={props.note} />
       <Detail detail={props.detail} isDetailMuted={props.isDetailMuted} />
       <PostingTags tags={props.tags} />
       <Foot

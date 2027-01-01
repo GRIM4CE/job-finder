@@ -146,7 +146,7 @@ test.describe("Retry", () => {
     const heading = unreadCard(page).getByRole("heading");
     const line = unreadCard(page).getByRole("paragraph");
     await expect(heading).toHaveText("Could not be read");
-    await expect(line).toHaveText(OVER_BUDGET_SKIP_MESSAGE);
+    await expect(line).toHaveText(`${OVER_BUDGET_SKIP_MESSAGE} Add link`);
 
     await retryButton(unreadCard(page)).click();
 
