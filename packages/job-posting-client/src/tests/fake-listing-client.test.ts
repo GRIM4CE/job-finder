@@ -39,6 +39,8 @@ describe("the fake listing client", () => {
       kind: "refused",
       reason: "The site answered 503.",
       retryAfter: undefined,
+      status: 503,
+      answerBytes: 0,
     });
   });
 

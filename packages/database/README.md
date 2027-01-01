@@ -15,6 +15,8 @@ erDiagram
   email_message |o--o{ sighting : "mentions"
   posting ||--o{ sighting : "seen as"
   posting ||--o| listing : "read from its site"
+  posting ||--o{ listing_try : "page asked for"
+  posting ||--o{ board_fit : "fits on a company's board"
   posting ||--o| owner_listing : "replaced by the owner"
   posting ||--o| agency_check : "marked"
   posting ||--o| contract_check : "marked"
@@ -73,7 +75,9 @@ erDiagram
 | `board_job`            | One job a board listed that passed the title rules, which keeps it from being sorted twice. Stands alone. The `sort_board_job` task's kind is here too   | [`jobs/board-job-queries.ts`](src/jobs/board-job-queries.ts)                                                               |
 | `sighting`             | One time a posting turned up, in an email or elsewhere                                                                                                   | [`jobs/sighting-queries.ts`](src/jobs/sighting-queries.ts)                                                                 |
 | `listing`              | What the posting's own page, or its company's board, said: open or closed, pay, location, description. `company_board_url` is the board's address        | [`jobs/listing-queries.ts`](src/jobs/listing-queries.ts), [`jobs/posted-time-queries.ts`](src/jobs/posted-time-queries.ts) |
+| `listing_try`          | One answer to a request for a job's page: the site, which try it was and how it ended. Only added                                                        | [`jobs/listing-try-queries.ts`](src/jobs/listing-try-queries.ts)                                                           |
 | `owner_listing`        | The posting the owner replaced: the text they typed or that was read from their link, used over the listing's. One row, overwritten                      | [`jobs/owner-listing-queries.ts`](src/jobs/owner-listing-queries.ts)                                                       |
+| `board_fit`            | One job on a company's board that fits an unread posting, kept when more than one fits, for the owner to choose from                                     | [`jobs/board-fit-queries.ts`](src/jobs/board-fit-queries.ts)                                                               |
 | `agency_check`         | The app's mark that one posting is an agency's                                                                                                           | [`jobs/agency-queries.ts`](src/jobs/agency-queries.ts)                                                                     |
 | `company_agency`       | The owner's choice that a company is or is not an agency. Wins over `agency_check`                                                                       | [`jobs/agency-queries.ts`](src/jobs/agency-queries.ts)                                                                     |
 | `contract_check`       | The app's mark that one posting is a contract job                                                                                                        | [`jobs/contract-queries.ts`](src/jobs/contract-queries.ts)                                                                 |
@@ -131,6 +135,7 @@ These read across several tables for one screen or one task, or work on the rows
 | [`jobs/owner-text-rules.ts`](src/jobs/owner-text-rules.ts)                                   | Says in SQL what a description the owner typed changes                                  |
 | [`jobs/posting-mark-queries.ts`](src/jobs/posting-mark-queries.ts)                           | Reads and stores one mark of the app's for a posting, for agencies and contracts        |
 | [`jobs/company-application-queries.ts`](src/jobs/company-application-queries.ts)             | Reads earlier applications at the same company                                          |
+| [`jobs/company-job-queries.ts`](src/jobs/company-job-queries.ts)                             | Lists the other scored jobs at the same company                                         |
 | [`jobs/reposted-job-queries.ts`](src/jobs/reposted-job-queries.ts)                           | Reads whether an alert brings back a job posted again                                   |
 | [`jobs/dismissal-queries.ts`](src/jobs/dismissal-queries.ts)                                 | Reads when a job was last dismissed, and dismisses one for good                         |
 | [`jobs/silent-applications.ts`](src/jobs/silent-applications.ts)                             | Closes Applied jobs with no answer after 30 days                                        |
@@ -140,6 +145,7 @@ These read across several tables for one screen or one task, or work on the rows
 | [`analytics/application-history-queries.ts`](src/analytics/application-history-queries.ts)   | Reads each applied job's status history for Analytics                                   |
 | [`analytics/application-counts.ts`](src/analytics/application-counts.ts)                     | Counts applications and status moves by week and by day                                 |
 | [`analytics/application-outcomes.ts`](src/analytics/application-outcomes.ts)                 | Sorts a range's applications by what came of them                                       |
+| [`analytics/job-page-read-counts.ts`](src/analytics/job-page-read-counts.ts)                 | Counts by week how many job pages each site let the app read, for App quality           |
 | [`analytics/reading-quality-queries.ts`](src/analytics/reading-quality-queries.ts)           | Counts how well the posting reader reads, for App quality                               |
 | [`analytics/suggested-skill-name-queries.ts`](src/analytics/suggested-skill-name-queries.ts) | Lists asks to group, suggested names and the counted asks they hold                     |
 | [`resumes/growth-queries.ts`](src/resumes/growth-queries.ts)                                 | Lists what each saved job's newest built resume does not prove, for Improve your skills |

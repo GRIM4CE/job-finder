@@ -1,5 +1,9 @@
 import type { CompanyBoardClient } from "@job-finder/company-board-client/company-board-client";
 import { findSameJobs } from "@job-finder/company-board-client/same-job";
+import {
+  type NewBoardFit,
+  replaceBoardFits,
+} from "@job-finder/database/board-fit-queries";
 import type { FullBoardJob } from "@job-finder/database/board-job-queries";
 import {
   findPostingsAwaitingLookup,
@@ -15,6 +19,9 @@ import { LINKEDIN_ALERT_PARSER_NAME } from "@job-finder/gmail-client/alert-parse
 import { readNewestBank } from "@job-finder/portfolio-client/stored-bank";
 import { errorMessage } from "@job-finder/utilities/error-message";
 import { homeCountryOf } from "./board-rules.ts";
+
+// The most jobs kept for the owner to choose from.
+const MOST_FITS = 5;
 
 type FindOnCompanyBoardsDependencies = {
   readonly companyBoardClient: CompanyBoardClient;
@@ -51,7 +58,25 @@ async function readFromBoard(
   }
 }
 
-// The job is found when exactly one row fits it.
+// Newest first by when the collection first saw a row. One with no such time
+// comes after every row with one, and rows alike keep the collection's order.
+function newestFitsOf(rows: Found["rows"]): readonly NewBoardFit[] {
+  return rows
+    .toSorted((first, second) =>
+      (second.firstSeenAt ?? "").localeCompare(first.firstSeenAt ?? ""),
+    )
+    .slice(0, MOST_FITS)
+    .map(({ url, title, company, locationText, firstSeenAt }) => ({
+      url,
+      title,
+      company,
+      location: locationText,
+      firstSeenAt,
+    }));
+}
+
+// The job is found when exactly one row fits it. More than one are kept, and
+// none of them is guessed to be it.
 async function settleJob(
   database: Database,
   client: CompanyBoardClient,
@@ -63,6 +88,9 @@ async function settleJob(
   runInTransaction(database, () => {
     if (!isServed(database, wanted.id)) {
       return;
+    }
+    if (rows.length > 1) {
+      replaceBoardFits(database, wanted.id, newestFitsOf(rows), now);
     }
     if (job === undefined) {
       queueListingRead(database, wanted.id, now, now);

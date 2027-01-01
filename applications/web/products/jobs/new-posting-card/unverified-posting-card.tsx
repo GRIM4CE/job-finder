@@ -20,6 +20,9 @@ type UnverifiedPostingCardProps = {
   readonly posting: UnverifiedCardPosting;
   // Why the page was not read, and when the next try is.
   readonly line: string;
+  // That jobs on the company's board fit, and how its other jobs scored; empty
+  // where neither.
+  readonly otherScoresLine: string;
   readonly timeText: string;
   readonly applicationLine?: ReactNode;
   // The link given for the job, if one was.
@@ -31,6 +34,7 @@ type UnverifiedPostingCardProps = {
 export function UnverifiedPostingCard({
   posting,
   line,
+  otherScoresLine,
   timeText,
   applicationLine,
   listing,
@@ -47,10 +51,15 @@ export function UnverifiedPostingCard({
         url={posting.url}
         titleHref={jobAddress(posting.id, page, "overview", "unverified")}
         note={
-          <Text as="p" variant="hint-bad" className={styles.note}>
-            {`${line} `}
-            <AddLink variant="small-text" job={posting} listing={listing} />
-          </Text>
+          <div className={styles.note}>
+            <Text as="p" variant="hint-bad" className={styles.unreadLine}>
+              {`${line} `}
+              <AddLink variant="small-text" job={posting} listing={listing} />
+            </Text>
+            <Text as="p" variant="hint" className={styles.otherScores}>
+              {otherScoresLine}
+            </Text>
+          </div>
         }
         applicationLine={applicationLine}
         timeText={timeText}

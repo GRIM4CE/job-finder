@@ -3,6 +3,7 @@ import {
   findBankVersion,
   getNewestBankVersion,
 } from "@job-finder/database/bank-version-queries";
+import { listBoardFits } from "@job-finder/database/board-fit-queries";
 import { readChangeMark } from "@job-finder/database/change-mark-queries";
 import {
   type Database,
@@ -12,6 +13,7 @@ import {
   listCompanyApplications,
   listEndedApplications,
 } from "@job-finder/database/company-application-queries";
+import { listScoredCompanyJobs } from "@job-finder/database/company-job-queries";
 import {
   findPostingRead,
   hasOpenDeepReadTask,
@@ -50,6 +52,7 @@ import {
 import { buildFingerprintOf } from "@job-finder/resume-building/build-fingerprint";
 import { serverTimeZone } from "@job-finder/utilities/time-formatting";
 import { notFound } from "next/navigation";
+import { companyJobRowsOf } from "../../../../products/jobs/company-jobs/company-jobs-words";
 import { JobPage } from "../../../../products/jobs/job-page/job-page";
 import { LiveUpdates } from "../../../../products/jobs/live-updates/live-updates";
 import { asksStateOf } from "../../../../products/jobs/posting-asks/asks-state";
@@ -270,6 +273,23 @@ function applicationsAt(database: Database, postingId: number) {
   ];
 }
 
+// What is known at an unread job's company: the jobs on its board that fit, and
+// the other scored jobs, each with whether it has a page to link to.
+function companyJobsAt(database: Database, job: JobDetails) {
+  if (!isUnread(job)) {
+    return { fitsOnBoard: [], scored: [] };
+  }
+  const jobs = listScoredCompanyJobs(database, job.id);
+  const rows = companyJobRowsOf(jobs, new Date(), serverTimeZone());
+  return {
+    fitsOnBoard: listBoardFits(database, job.id),
+    scored: rows.map((row) => ({
+      ...row,
+      hasPage: findJobDetails(database, row.id) !== undefined,
+    })),
+  };
+}
+
 // The link given for an unread job that is not saved, and whether the page
 // listens for changes.
 function linkAndUpdatesOf(database: Database, job: JobDetails) {
@@ -313,6 +333,7 @@ export default async function JobRoute({
         history={historyOf(database, job)}
         resume={resumeOf(database, job, { open, notes, size, rules })}
         applications={applicationsAt(database, job.id)}
+        companyJobs={companyJobsAt(database, job)}
         foundOn={foundOnOf(job, findFirstSightingSource(database, job.id))}
         ownerListing={ownerListing}
         {...readProps}

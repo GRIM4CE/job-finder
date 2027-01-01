@@ -1,0 +1,6 @@
+// A part with more than one card, in one column of the page.
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

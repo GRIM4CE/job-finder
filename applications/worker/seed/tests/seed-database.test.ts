@@ -3,6 +3,7 @@ import {
   OVER_BUDGET_SKIP_MESSAGE,
   siteAnsweredMessage,
 } from "@job-finder/database/listing-errors";
+import { listScoredCompanyJobs } from "@job-finder/database/company-job-queries";
 import {
   listClearedSkills,
   listUnprovenAsks,
@@ -23,13 +24,23 @@ import {
   END_STATUSES,
   IN_PROGRESS_STATUSES,
 } from "@job-finder/database/saved-job-statuses";
+import {
+  countJobPageReadsByWeek,
+  type WeekTries,
+} from "@job-finder/database/job-page-read-counts";
 import { listSuggestedSkillNames } from "@job-finder/database/suggested-skill-name-queries";
-import { countUnverifiedPostings } from "@job-finder/database/unverified-posting-queries";
+import {
+  countUnverifiedPostings,
+  listUnverifiedPostings,
+} from "@job-finder/database/unverified-posting-queries";
 import { askedSkillsOf } from "@job-finder/posting-reading/asked-skills";
 import { POSTING_READER_MODELS } from "@job-finder/posting-reading/read-posting";
 import { SKILL_LIST_VERSION } from "@job-finder/posting-reading/skill-list";
 import { readTechnologyRules } from "@job-finder/posting-reading/technology-match";
+import { calendarDay } from "@job-finder/utilities/time-formatting";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { TRIED_COMPANY } from "../seed-listing-tries.ts";
+import { PICTURED_BOARD_READS, PICTURED_SITES } from "./pictured-tries.ts";
 import {
   openSeededDatabase,
   SEED_TIMEOUT_MILLISECONDS,
@@ -39,6 +50,8 @@ import {
 // A passkey would close /setup, where a screen check enrolls one, and a
 // session needs a passkey.
 const UNSEEDED_TABLES = ["schema_migration", "passkey", "session"];
+// Leaves out the jobs seeded only to be counted on Job pages.
+const NOT_TRIED_JOB = `posting.company NOT LIKE '${TRIED_COMPANY} %'`;
 
 let database: Database;
 let close: () => void;
@@ -92,8 +105,10 @@ describe("the seeded database", () => {
 
   it("has one job in Search read from a company's board, posted over 48 hours ago", () => {
     const jobs = rowsOf(
-      `SELECT posting_id, company_board_url, posted_at FROM listing
-        WHERE company_board_url IS NOT NULL`,
+      `SELECT listing.posting_id, listing.company_board_url, listing.posted_at
+         FROM listing
+         JOIN posting ON posting.id = listing.posting_id
+        WHERE listing.company_board_url IS NOT NULL AND ${NOT_TRIED_JOB}`,
     );
     expect(jobs).toHaveLength(1);
     const [job] = jobs;
@@ -106,6 +121,49 @@ describe("the seeded database", () => {
     expect(postings.find(({ id }) => id === job?.posting_id)?.url).toBe(
       job?.company_board_url,
     );
+  });
+
+  it("has four weeks of tries for Job pages, this week with the worker's own", () => {
+    const counts = countJobPageReadsByWeek(database, new Date(), "UTC");
+    const earlierOf = (sites: typeof counts.sites) =>
+      sites.map(({ site, weeks }) => ({ site, weeks: weeks.slice(1) }));
+    const numbersOf = (weeks: WeekTries | undefined) => [
+      ...Object.values(weeks?.firstTry ?? {}),
+      ...Object.values(weeks?.secondTry ?? {}),
+      weeks?.unreadJobCount,
+    ];
+
+    expect(earlierOf(counts.sites)).toEqual(earlierOf(PICTURED_SITES));
+    const [boardNow, ...boardBefore] = counts.boardReadCounts;
+    const [picturedNow = 0, ...picturedBefore] = PICTURED_BOARD_READS;
+    expect(boardBefore).toEqual(picturedBefore);
+    expect(boardNow).toBeGreaterThanOrEqual(picturedNow);
+    for (const [index, { weeks }] of PICTURED_SITES.entries()) {
+      const found = numbersOf(counts.sites[index]?.weeks[0]);
+      for (const [at, least] of numbersOf(weeks[0]).entries()) {
+        expect(found[at]).toBeGreaterThanOrEqual(Number(least));
+      }
+    }
+  });
+
+  it("shows none of those jobs in Search or in Unverified, and saves none", () => {
+    const now = new Date();
+    const listed = [
+      ...listFeedPostings(database, "new", now, { limit: 1000 }).postings,
+      ...listFeedPostings(database, "low", now, { limit: 1000 }).postings,
+      ...listUnverifiedPostings(database, now, 1000),
+    ];
+
+    expect(
+      listed.filter(({ company }) => company.startsWith(TRIED_COMPANY)),
+    ).toEqual([]);
+    expect(
+      rowsOf(
+        `SELECT 1 FROM saved_job
+           JOIN posting ON posting.id = saved_job.posting_id
+          WHERE NOT ${NOT_TRIED_JOB}`,
+      ),
+    ).toEqual([]);
   });
 
   it("holds two copies of the resume bank", () => {
@@ -129,7 +187,8 @@ describe("the seeded database", () => {
         `SELECT 1 FROM filter_verdict
            JOIN posting ON posting.id = filter_verdict.posting_id
           WHERE filter_verdict.rule = 'location'
-            AND posting.url NOT LIKE 'https://jobs.example.com/%'`,
+            AND posting.url NOT LIKE 'https://jobs.example.com/%'
+            AND ${NOT_TRIED_JOB}`,
       ),
     ).not.toEqual([]);
   });
@@ -188,7 +247,8 @@ describe("the seeded database", () => {
     ).toEqual(["Bellweather Apps"]);
     expect(
       companiesWhere(`${hasPassed} AND NOT ${hasRead} AND NOT ${hasTask}
-        AND posting.id NOT IN (SELECT posting_id FROM saved_job)`),
+        AND posting.id NOT IN (SELECT posting_id FROM saved_job)
+        AND ${NOT_TRIED_JOB}`),
     ).toEqual(["Crestline Media"]);
   });
 
@@ -229,7 +289,8 @@ describe("the seeded database", () => {
                   AS hours_to_try
            FROM posting
            JOIN listing ON listing.posting_id = posting.id
-          WHERE posting.company = '${company}'`,
+          WHERE posting.company = '${company}'
+            AND listing.read_status <> 'read'`,
       ).map((row) => ({ ...row }));
     const linkedIn: unknown = expect.stringMatching(
       /^https:\/\/www\.linkedin\.com\//,
@@ -257,6 +318,89 @@ describe("the seeded database", () => {
         last_error: OVER_BUDGET_SKIP_MESSAGE,
         hours_to_try: null,
       },
+    ]);
+  });
+
+  it("keeps two jobs that fit the one with a later try, and five for another", () => {
+    const fitsOf = (company: string) =>
+      rowsOf(
+        `SELECT board_fit.url, board_fit.title, board_fit.location,
+                CAST(round(julianday('now') -
+                  julianday(board_fit.first_seen_at)) AS INTEGER) AS days
+           FROM board_fit
+           JOIN posting ON posting.id = board_fit.posting_id
+          WHERE posting.company = '${company}'
+          ORDER BY board_fit.id`,
+      ).map((row) => ({ ...row }));
+    const fit = (id: number, days: number) => ({
+      url: `https://boards.greenhouse.io/otterburnlabs/jobs/${String(id)}`,
+      title: "Web Engineer",
+      location: "Remote, United States",
+      days,
+    });
+
+    expect(fitsOf("Otterburn Labs")).toEqual([
+      fit(4_000_002, 2),
+      fit(4_000_003, 9),
+    ]);
+    const five = fitsOf("Cascadia Works");
+    expect(five).toHaveLength(5);
+    expect(five.filter((row) => row.location === null)).toHaveLength(1);
+    expect(five.filter((row) => row.days === null)).toHaveLength(1);
+    expect(rowsOf("SELECT DISTINCT posting_id FROM board_fit")).toHaveLength(2);
+  });
+
+  it("has scored jobs at the companies of three jobs in Unverified, and of no other one", () => {
+    const now = new Date();
+    const daysSince = (time: string) =>
+      calendarDay(now, "UTC") - calendarDay(new Date(time), "UTC");
+    const unread = listUnverifiedPostings(database, now, 1000).map((job) => ({
+      company: job.company,
+      isOverBudget: job.last_error === OVER_BUDGET_SKIP_MESSAGE,
+      mates: listScoredCompanyJobs(database, job.id),
+    }));
+    const matesAt = (company: string) =>
+      unread.find((job) => job.company === company)?.mates ?? [];
+
+    expect(
+      unread
+        .filter((job) => job.mates.length > 0)
+        .map((job) => job.company)
+        .toSorted(),
+    ).toEqual(["Cascadia Works", "Otterburn Labs", "Thistledown Apps"]);
+    expect(
+      matesAt("Otterburn Labs").map((job) => [
+        job.title,
+        job.worth_applying,
+        job.status,
+        daysSince(job.status_event_at ?? ""),
+      ]),
+    ).toEqual([
+      ["Senior Frontend Engineer", 88, "saved", 21],
+      ["Product Engineer", 64, "dismissed", 60],
+    ]);
+    expect(
+      matesAt("Thistledown Apps").map((job) => [
+        job.worth_applying,
+        job.status,
+        daysSince(job.first_seen_at),
+      ]),
+    ).toEqual([[72, null, 5]]);
+    const six = unread.find((job) => job.isOverBudget)?.mates ?? [];
+    expect(
+      six.map((job) => [
+        job.worth_applying,
+        job.status,
+        daysSince(job.first_seen_at),
+        job.location === null,
+      ]),
+    ).toEqual([
+      [91, null, 1, true],
+      [84, null, 2, false],
+      [77, null, 3, false],
+      [70, null, 4, false],
+      [63, null, 5, false],
+      [56, null, 6, false],
     ]);
   });
 

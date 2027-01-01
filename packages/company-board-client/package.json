@@ -6,6 +6,7 @@
     "./choose-company-board-client": "./src/choose-company-board-client.ts",
     "./company-board-client": "./src/company-board-client.ts",
     "./fake-company-board-client": "./src/fake-company-board-client.ts",
+    "./job-link": "./src/job-link.ts",
     "./read-collection": "./src/read-collection.ts",
     "./real-company-board-client": "./src/real-company-board-client.ts",
     "./same-job": "./src/same-job.ts"

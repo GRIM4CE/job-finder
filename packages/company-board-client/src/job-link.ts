@@ -59,6 +59,18 @@ function hostedLinkOf(url: URL, company: string): JobLink | undefined {
     : undefined;
 }
 
+// The account in the link of a job on one of Greenhouse's own hosts, and
+// nothing for any other link.
+export function greenhouseAccountOf(address: string): string | undefined {
+  if (!isWebAddress(address)) {
+    return undefined;
+  }
+  const url = new URL(address);
+  return greenhouseLinkOf(url, "") === undefined
+    ? undefined
+    : url.pathname.split("/")[1];
+}
+
 // A company's own site can show a Greenhouse job under its own address.
 function embeddedLinkOf(url: URL, company: string): JobLink | undefined {
   const id = url.searchParams.get("gh_jid") ?? "";

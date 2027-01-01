@@ -1,3 +1,4 @@
+import { replaceBoardFits } from "@job-finder/database/board-fit-queries";
 import type { Database } from "@job-finder/database/database-connection";
 import {
   type FilterRule,
@@ -25,9 +26,10 @@ import {
 import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import { toCents } from "@job-finder/utilities/cents";
 import { hoursAfter } from "@job-finder/utilities/moments";
-import { hoursAgo } from "./seed-time.ts";
+import { daysAgo, hoursAgo } from "./seed-time.ts";
 
 const HTTP_TOO_MANY = 429;
+const FIRST_FIT_ID = 4_000_002;
 const HIGH_SCORE = 80;
 const MIDDLE_SCORE = 60;
 const DEFAULT_MINIMUM_DOLLARS = 160_000;
@@ -70,10 +72,18 @@ export type SeedFilteredRule = {
   readonly reason: string;
 };
 
+// A job on the company's board that fits an unread posting.
+export type SeedBoardFit = {
+  readonly title: string;
+  readonly location: string | undefined;
+  // Left out for a row with no time.
+  readonly daysOld?: number;
+};
+
 export type ReadPostingSpec = {
   readonly company: string;
   readonly title: string;
-  readonly location: string;
+  readonly location?: string;
   readonly hoursOld: number;
   readonly salaryMinimumDollars?: number;
   readonly salaryMaximumDollars?: number;
@@ -84,6 +94,8 @@ export type ReadPostingSpec = {
   readonly address?: string;
   // What the last try of a missing listing ended with.
   readonly listingError?: string;
+  // The jobs the look-up on companies' boards kept, newest first.
+  readonly boardFits?: readonly SeedBoardFit[];
   // A try failed, and the next is this many hours ahead.
   readonly nextTryInHours?: number;
   // Another posting of the same job has the plain link.
@@ -372,6 +384,24 @@ function addressOf(spec: ReadPostingSpec, key: string): string | undefined {
     : (spec.address ?? addressFor(key));
 }
 
+// Each at an invented address on a Greenhouse host, under the company's name.
+function seedBoardFits(
+  database: Database,
+  postingId: number,
+  { company, boardFits = [] }: ReadPostingSpec,
+): void {
+  const account = company.toLowerCase().replaceAll(/[^a-z0-9]+/g, "");
+  const jobs = `https://boards.greenhouse.io/${account}/jobs`;
+  const fits = boardFits.map(({ title, location, daysOld }, index) => ({
+    url: `${jobs}/${String(FIRST_FIT_ID + index)}`,
+    title,
+    company,
+    location,
+    firstSeenAt: daysOld === undefined ? undefined : daysAgo(daysOld),
+  }));
+  replaceBoardFits(database, postingId, fits, new Date());
+}
+
 // saveListingRead queues a filter task for each posting. The seed writes the
 // verdicts itself, so the caller finishes those tasks.
 export function seedReadPosting(
@@ -391,6 +421,7 @@ export function seedReadPosting(
   });
   insertWaitingListing(database, posting.id, new Date().toISOString());
   if (seedUnreadListing(database, posting.id, spec)) {
+    seedBoardFits(database, posting.id, spec);
     return posting;
   }
   saveRead(database, posting.id, spec);

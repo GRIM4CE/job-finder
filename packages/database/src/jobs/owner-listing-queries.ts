@@ -4,6 +4,7 @@ import {
   ignoreBudgetOfRunningTask,
   queuePostingTaskNow,
 } from "../mail/task-queries.ts";
+import { deleteBoardFits } from "./board-fit-queries.ts";
 import {
   postingTextHash,
   queueDeepReadForReplacement,
@@ -145,6 +146,7 @@ export function saveOwnerListing(
     if (findListing(database, postingId) === undefined) {
       insertWaitingListing(database, postingId, now.toISOString());
     }
+    deleteBoardFits(database, postingId);
     queueWhatComesNext(database, postingId, now);
     return true;
   });

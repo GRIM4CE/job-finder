@@ -10,11 +10,11 @@ export type ApplicationLineWords = {
   readonly trail: string;
 };
 
-// A calendar day in the time zone, never 24 hours: an application at 23:30
-// is "yesterday" at 00:30. Over a month it still reads in days.
-function daysAgoText(appliedAt: string, now: Date, timeZone: string): string {
+// A calendar day in the time zone, never 24 hours: a time at 23:30 is
+// "yesterday" at 00:30. Over a month it still reads in days.
+export function daysAgoText(time: string, now: Date, timeZone: string): string {
   const days =
-    calendarDay(now, timeZone) - calendarDay(new Date(appliedAt), timeZone);
+    calendarDay(now, timeZone) - calendarDay(new Date(time), timeZone);
   if (days <= 0) {
     return "today";
   }

@@ -3,6 +3,7 @@
 import { trimmedText } from "@job-finder/utilities/text-checks";
 import { isObject } from "@job-finder/utilities/type-checks";
 import type { CompanyBoardClient, ListedJob } from "./company-board-client.ts";
+import { momentOf } from "./full-job.ts";
 import { jobLinkOf } from "./job-link.ts";
 import {
   type Home,
@@ -109,7 +110,12 @@ export type WantedJob = {
   readonly title: string;
 };
 
-type Search<Job> = { readonly wanted: Job; readonly rows: ListedJob[] };
+export type SameJobRow = ListedJob & {
+  // An ISO 8601 UTC time, undefined for a row that gives none.
+  readonly firstSeenAt: string | undefined;
+};
+
+type Search<Job> = { readonly wanted: Job; readonly rows: SameJobRow[] };
 
 // Under each wanted title's key, so that a row's title is worked out once.
 type Searches<Job> = ReadonlyMap<string, readonly Search<Job>[]>;
@@ -137,7 +143,11 @@ function addRow<Job extends WantedJob>(
   }
   for (const { wanted, rows } of sameTitled) {
     if (isSameCompany(wanted.company, job)) {
-      rows.push({ ...job, locationText });
+      rows.push({
+        ...job,
+        locationText,
+        firstSeenAt: momentOf(row.first_seen),
+      });
     }
   }
 }

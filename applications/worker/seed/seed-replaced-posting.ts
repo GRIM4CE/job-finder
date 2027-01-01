@@ -8,6 +8,7 @@ import {
 import { DEEP_READ_POSTING_TASK_KIND } from "@job-finder/database/posting-read-columns";
 import { SCORE_POSTING_TASK_KIND } from "@job-finder/database/score-queries";
 import { createFakeClaudeClient } from "@job-finder/anthropic-client/fake-claude-client";
+import { createFakeCompanyBoardClient } from "@job-finder/company-board-client/fake-company-board-client";
 import { createFakeListingClient } from "@job-finder/job-posting-client/fake-listing-client";
 import { createFakeTypeSafeClient } from "@job-finder/typesafe-client/fake-typesafe-client";
 import { createDeepReadPosting } from "../deep-read-posting-handler.ts";
@@ -64,6 +65,7 @@ const HANDLERS: TaskHandlers = {
   [READ_OWNER_LISTING_TASK_KIND]: createReadOwnerListing({
     client: createFakeListingClient(),
     createClaudeClient: createFakeClaudeClient,
+    companyBoardClient: createFakeCompanyBoardClient(undefined),
   }),
   [FILTER_POSTING_TASK_KIND]: createFilterPosting(dependencies),
   [DEEP_READ_POSTING_TASK_KIND]: createDeepReadPosting(dependencies),

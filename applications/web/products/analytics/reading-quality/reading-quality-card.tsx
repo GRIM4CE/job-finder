@@ -9,31 +9,9 @@ import { Text } from "@job-finder/design-system/text";
 import { ValueRow, ValueRows } from "@job-finder/design-system/value-rows";
 import { POSTING_READER_MODELS } from "@job-finder/posting-reading/read-posting";
 import { requireSignedInSession } from "../../../request/signed-in-session";
-import {
-  type ReadingQualityText,
-  readingQualityText,
-} from "./reading-quality-words";
+import { QualityJudgment } from "../quality-judgment/quality-judgment";
+import { readingQualityText } from "./reading-quality-words";
 import styles from "./reading-quality-card.module.scss";
-
-function Judgment({ text }: { readonly text: ReadingQualityText }) {
-  return (
-    <div className={styles.judgment}>
-      {text.verdicts.map((verdict) => (
-        <Text
-          key={verdict}
-          as="p"
-          variant={text.isWarning ? "status-bad" : "strong-small-body"}
-          className={styles.line}
-        >
-          {verdict}
-        </Text>
-      ))}
-      <Text as="p" variant="small-body" className={styles.line}>
-        {text.detail}
-      </Text>
-    </div>
-  );
-}
 
 // The reader in use and what is counted of it.
 export function readQualityOfReaderInUse(database: Database) {
@@ -53,7 +31,11 @@ export async function ReadingQualityCard() {
   const text = readingQualityText(reader, quality);
   return (
     <SectionCard heading="Reading postings">
-      <Judgment text={text} />
+      <QualityJudgment
+        verdicts={text.verdicts}
+        isWarning={text.isWarning}
+        detail={text.detail}
+      />
       <ValueRows className={styles.rows}>
         {text.rows.map(({ name, value }) => (
           <ValueRow key={name} name={name}>

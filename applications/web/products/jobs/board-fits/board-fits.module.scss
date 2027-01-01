@@ -1,0 +1,19 @@
+// The red line's row, which keeps the height of one row of its text, so that no
+// row of the list moves when it shows. The line's own margin is taken off.
+.failed {
+  min-height: 1.3125rem;
+  margin-top: 0.25rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.failed + ul {
+  margin-top: 0.5rem;
+}
+
+// As wide for both its words.
+.read {
+  min-width: 8rem;
+}

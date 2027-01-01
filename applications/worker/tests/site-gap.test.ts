@@ -10,6 +10,7 @@ import { createReadListing } from "../read-listing-handler.ts";
 import { createReadOwnerListing } from "../read-owner-listing-handler.ts";
 import { createSiteGap } from "../site-gap.ts";
 import { runTick, type TaskHandlers } from "../tick.ts";
+import { companyClient } from "./company-board-state.ts";
 import {
   addWaitingPosting,
   BUILT_IN_ADDRESS,
@@ -88,6 +89,8 @@ describe("a site that refused a page", () => {
       kind: "refused",
       reason: "The site answered 429.",
       retryAfter,
+      status: 429,
+      answerBytes: 0,
     });
     return gap;
   }
@@ -251,6 +254,8 @@ describe("runTick with a paused site", () => {
           kind: "refused" as const,
           reason: "The site answered 429.",
           retryAfter: undefined,
+          status: 429,
+          answerBytes: 0,
         }),
       ),
     };
@@ -258,7 +263,10 @@ describe("runTick with a paused site", () => {
     const siteGap = createSiteGap(() => clock);
     const dependencies = { ...dependenciesFor(client), siteGap };
     const handlers = {
-      read_owner_listing: createReadOwnerListing(dependencies),
+      read_owner_listing: createReadOwnerListing({
+        ...dependencies,
+        companyBoardClient: companyClient(),
+      }),
       read_listing: createReadListing(dependencies),
     };
     return {

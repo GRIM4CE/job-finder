@@ -290,12 +290,14 @@ export function changeSavedJobStatus(
   });
 }
 
-// For a query that has saved_job: when the job reached its status, and its
-// latest move to Applied.
-export const MOVE_DATES_SQL = `
+// For a query that has saved_job: when the job reached its status.
+export const STATUS_EVENT_AT_SQL = `
   (SELECT at FROM status_event
     WHERE saved_job_id = saved_job.id
-    ORDER BY id DESC LIMIT 1) AS status_event_at,
+    ORDER BY id DESC LIMIT 1) AS status_event_at`;
+
+// The same, and the job's latest move to Applied.
+export const MOVE_DATES_SQL = `${STATUS_EVENT_AT_SQL},
   (SELECT at FROM status_event
     WHERE saved_job_id = saved_job.id AND to_status = 'applied'
     ORDER BY id DESC LIMIT 1) AS applied_at`;

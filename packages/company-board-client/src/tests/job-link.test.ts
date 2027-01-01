@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { jobLinkOf } from "../job-link.ts";
+import { greenhouseAccountOf, jobLinkOf } from "../job-link.ts";
 
 const UUID = "6f9d2b84-1c3e-4a5f-b7d8-9e0f1a2b3c4d";
 const COMPANY = "maplelearning";
@@ -45,5 +45,24 @@ describe("the account and the id of a row's link", () => {
     "not a link",
   ])("are not read from %s", (address) => {
     expect(jobLinkOf(address, COMPANY)).toBeUndefined();
+  });
+});
+
+describe("the account in a Greenhouse link", () => {
+  test.each([
+    "https://job-boards.greenhouse.io/maplelearning/jobs/7453081002",
+    "https://boards.greenhouse.io/maplelearning/jobs/7453081002?gh_src=a",
+    "https://job-boards.eu.greenhouse.io/maplelearning/jobs/7453081002",
+  ])("is the first part of the path of %s", (address) => {
+    expect(greenhouseAccountOf(address)).toBe("maplelearning");
+  });
+
+  test.each([
+    `https://jobs.lever.co/maplelearning/${UUID}`,
+    "https://maplelearning.example/careers?gh_jid=7453081002",
+    "https://job-boards.greenhouse.io/embed/job_app?gh_jid=7453081002",
+    "not a link",
+  ])("is nothing for %s", (address) => {
+    expect(greenhouseAccountOf(address)).toBeUndefined();
   });
 });

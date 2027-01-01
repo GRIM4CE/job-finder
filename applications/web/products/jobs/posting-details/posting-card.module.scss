@@ -152,6 +152,17 @@
   }
 }
 
+// An Unverified card's note: why the page was not read, and under it what else
+// the app knows of the job. The second keeps its row while it is empty.
+.unreadLine {
+  margin: 0;
+}
+
+.otherScores {
+  min-height: 1lh;
+  margin: 0.125rem 0 0;
+}
+
 // With no application line, the note is placed in the card's grid itself.
 .bareNote {
   display: contents;
@@ -244,15 +255,6 @@
     align-self: baseline;
     justify-content: flex-end;
     gap: 0 0.75rem;
-  }
-}
-
-// On a phone, Add link's touch area in the red line can reach the posting
-// link. Both are at one level, and the later one in the card takes the press.
-.details a {
-  @include phone {
-    position: relative;
-    z-index: 1;
   }
 }
 

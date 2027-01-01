@@ -46,6 +46,8 @@ function answerFor(
       kind: "refused",
       reason: siteAnsweredMessage(HTTP_UNAVAILABLE),
       retryAfter: undefined,
+      status: HTTP_UNAVAILABLE,
+      answerBytes: 0,
     };
   }
   throw new Error(

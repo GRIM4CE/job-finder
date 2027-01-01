@@ -13,6 +13,7 @@ import {
   createReadOwnerListing,
   failReadOwnerListing,
 } from "../read-owner-listing-handler.ts";
+import { companyClient } from "./company-board-state.ts";
 import type { SiteGap } from "../site-gap.ts";
 import { runTick, type TaskHandlers } from "../tick.ts";
 import {
@@ -52,18 +53,21 @@ export function give(url: string, now: Date = NOW): void {
 type Options = {
   readonly client?: ListingClient;
   readonly claude?: ReturnType<typeof claudeStub>;
+  readonly board?: ReturnType<typeof companyClient>;
   readonly siteGap?: SiteGap;
 };
 
 export function handlersWith({
   client = fixtureClient(),
   claude = claudeStub(),
+  board = companyClient(),
   siteGap,
 }: Options = {}): TaskHandlers {
   return {
     [READ_OWNER_LISTING_TASK_KIND]: createReadOwnerListing({
       client,
       createClaudeClient: claude.createClaudeClient,
+      companyBoardClient: board,
       siteGap,
     }),
   };

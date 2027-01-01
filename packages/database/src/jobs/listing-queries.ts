@@ -1,5 +1,6 @@
 import { type Database, runInTransaction } from "../database-connection.ts";
 import { queueTask, type TaskRow } from "../mail/task-queries.ts";
+import { deleteBoardFits } from "./board-fit-queries.ts";
 import { isUnread } from "./unread-listing.ts";
 
 // The payload is JSON: {"postingId": <id>}, with "ignoreBudget": true when the
@@ -156,6 +157,7 @@ export function saveListingRead(
         readAt,
         postingId,
       );
+    deleteBoardFits(database, postingId);
     queueFilterPosting(database, postingId, readAt);
   });
 }

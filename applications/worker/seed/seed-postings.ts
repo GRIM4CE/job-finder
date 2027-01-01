@@ -10,8 +10,17 @@ import {
   OVER_BUDGET_SKIP_MESSAGE,
   siteAnsweredMessage,
 } from "@job-finder/database/listing-errors";
+import {
+  insertDismissedJob,
+  insertSavedJob,
+} from "@job-finder/database/saved-job-queries";
 import { SCORE_POSTING_TASK_KIND } from "@job-finder/database/score-queries";
-import { type ReadPostingSpec, seedReadPosting } from "./seed-read-posting.ts";
+import {
+  type ReadPostingSpec,
+  type SeedBoardFit,
+  seedReadPosting,
+} from "./seed-read-posting.ts";
+import { daysAgo, HOURS_PER_DAY } from "./seed-time.ts";
 
 const REMOTE = "Remote, United States";
 const HTTP_TOO_MANY = 429;
@@ -166,6 +175,20 @@ const FILTERED_OUT: readonly ReadPostingSpec[] = [
   },
 ];
 
+// Two jobs that fit, and the most that are kept, among them one with no place
+// and one with no time.
+const TWO_FITS: readonly SeedBoardFit[] = [
+  { title: "Web Engineer", location: REMOTE, daysOld: 2 },
+  { title: "Web Engineer", location: REMOTE, daysOld: 9 },
+];
+const FIVE_FITS: readonly SeedBoardFit[] = [
+  { title: "Design Engineer", location: REMOTE, daysOld: 1 },
+  { title: "Design Engineer", location: "New York, NY", daysOld: 4 },
+  { title: "Design Engineer (Remote)", location: undefined, daysOld: 8 },
+  { title: "Design Engineer", location: "Austin, TX", daysOld: 20 },
+  { title: "Design Engineer", location: REMOTE },
+];
+
 const UNVERIFIED: readonly ReadPostingSpec[] = [
   {
     company: "Thistledown Apps",
@@ -183,6 +206,7 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     hoursOld: 22,
     isListingMissing: true,
     listingError: OVER_BUDGET_SKIP_MESSAGE,
+    boardFits: FIVE_FITS,
   },
   {
     company: "Otterburn Labs",
@@ -191,6 +215,7 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     hoursOld: 4,
     nextTryInHours: 1,
     address: `${LINKEDIN_JOBS}/9000000202/`,
+    boardFits: TWO_FITS,
   },
   {
     company: "Quarrystone Apps",
@@ -271,6 +296,108 @@ function seedAgencies(
   return postings;
 }
 
+// Other jobs at the company of an unread job, each by how many days ago it was
+// first seen. Cascadia Works has more than a card or a page shows.
+type CompanyMate = {
+  readonly company: string;
+  readonly title: string;
+  readonly daysOld: number;
+  readonly worthApplying: number;
+  readonly savedDaysAgo?: number;
+  readonly dismissedDaysAgo?: number;
+  readonly hasNoLocation?: boolean;
+};
+
+const COMPANY_MATES: readonly CompanyMate[] = [
+  {
+    company: "Otterburn Labs",
+    title: "Senior Frontend Engineer",
+    daysOld: 22,
+    worthApplying: 88,
+    savedDaysAgo: 21,
+  },
+  {
+    company: "Otterburn Labs",
+    title: "Product Engineer",
+    daysOld: 61,
+    worthApplying: 64,
+    dismissedDaysAgo: 60,
+  },
+  {
+    company: "Thistledown Apps",
+    title: "Product Engineer",
+    daysOld: 5,
+    worthApplying: 72,
+  },
+  {
+    company: "Cascadia Works",
+    title: "Senior Frontend Engineer",
+    daysOld: 1,
+    worthApplying: 91,
+    hasNoLocation: true,
+  },
+  {
+    company: "Cascadia Works",
+    title: "Frontend Engineer",
+    daysOld: 2,
+    worthApplying: 84,
+  },
+  {
+    company: "Cascadia Works",
+    title: "Product Engineer",
+    daysOld: 3,
+    worthApplying: 77,
+  },
+  {
+    company: "Cascadia Works",
+    title: "UI Engineer",
+    daysOld: 4,
+    worthApplying: 70,
+  },
+  {
+    company: "Cascadia Works",
+    title: "Web Engineer",
+    daysOld: 5,
+    worthApplying: 63,
+  },
+  {
+    company: "Cascadia Works",
+    title: "Full Stack Engineer",
+    daysOld: 6,
+    worthApplying: 56,
+  },
+];
+
+function seedCompanyMate(
+  database: Database,
+  profileVersionId: number,
+  mate: CompanyMate,
+): PostingRow {
+  const posting = seedReadPosting(database, profileVersionId, {
+    company: mate.company,
+    title: mate.title,
+    location: mate.hasNoLocation === true ? undefined : REMOTE,
+    hoursOld: mate.daysOld * HOURS_PER_DAY - 1,
+    score: { canDo: 80, wantIt: 70, worthApplying: mate.worthApplying },
+  });
+  if (mate.savedDaysAgo !== undefined) {
+    insertSavedJob(database, posting.id, daysAgo(mate.savedDaysAgo));
+  }
+  if (mate.dismissedDaysAgo !== undefined) {
+    insertDismissedJob(database, posting.id, daysAgo(mate.dismissedDaysAgo));
+  }
+  return posting;
+}
+
+function seedCompanyMates(
+  database: Database,
+  profileVersionId: number,
+): PostingRow[] {
+  return COMPANY_MATES.map((mate) =>
+    seedCompanyMate(database, profileVersionId, mate),
+  );
+}
+
 // The seed writes the verdicts and the scores itself, so the filter tasks that
 // saving a read listing queued, and the score tasks its reads queued, have
 // nothing left to do.
@@ -297,5 +424,9 @@ export function seedPostings(
     FILTERED_OUT,
     UNVERIFIED,
   ].flatMap((specs) => seedAll(database, profileVersionId, specs));
-  return [...postings, ...seedAgencies(database, profileVersionId)];
+  return [
+    ...postings,
+    ...seedAgencies(database, profileVersionId),
+    ...seedCompanyMates(database, profileVersionId),
+  ];
 }

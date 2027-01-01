@@ -100,7 +100,7 @@ describe("the first migration", () => {
     expect(uniqueColumnsOf("webauthn_challenge")).toEqual(["challenge"]);
   });
 
-  test("creates no other table than these, agency_check, ask, bank_bullet, bank_source, bank_version, board_job, bullet_grade, cleared_skill, company_agency, contract_check, deep_read, device_invite, dismissed_role, email_message, filter_verdict, knockout_check, list_sort, listing, mail_account, model_call, oauth_state, owner_contact, owner_listing, owner_note, posting, posting_filter_match, posting_reader, profile_filter_set, profile_version, read_comparison, resume, resume_ask, resume_bullet, resume_layout, review_archive, review_finding, saved_job, schema_migration, score, search_setting, sent_resume, sighting, skill_rating, status_event, suggested_role, suggested_skill_name, task, technology_pair, term_swap and weekly_goal", () => {
+  test("creates no other table than these, agency_check, ask, bank_bullet, bank_source, bank_version, board_fit, board_job, bullet_grade, cleared_skill, company_agency, contract_check, deep_read, device_invite, dismissed_role, email_message, filter_verdict, knockout_check, list_sort, listing, listing_try, mail_account, model_call, oauth_state, owner_contact, owner_listing, owner_note, posting, posting_filter_match, posting_reader, profile_filter_set, profile_version, read_comparison, resume, resume_ask, resume_bullet, resume_layout, review_archive, review_finding, saved_job, schema_migration, score, search_setting, sent_resume, sighting, skill_rating, status_event, suggested_role, suggested_skill_name, task, technology_pair, term_swap and weekly_goal", () => {
     const tables = database
       .prepare(
         "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name",
@@ -113,6 +113,7 @@ describe("the first migration", () => {
       "bank_bullet",
       "bank_source",
       "bank_version",
+      "board_fit",
       "board_job",
       "bullet_grade",
       "cleared_skill",
@@ -126,6 +127,7 @@ describe("the first migration", () => {
       "knockout_check",
       "list_sort",
       "listing",
+      "listing_try",
       "mail_account",
       "model_call",
       "oauth_state",
