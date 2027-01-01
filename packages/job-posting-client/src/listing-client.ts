@@ -5,6 +5,9 @@ export type FetchedListing =
       readonly kind: "refused";
       readonly reason: string;
       readonly retryAfter: Date | undefined;
+      // Both are undefined when no answer came.
+      readonly status: number | undefined;
+      readonly answerBytes: number | undefined;
     };
 
 // Tests never call a site: they use the fake client.

@@ -18,6 +18,10 @@ import {
   NO_LISTING_MESSAGE,
   OVER_BUDGET_SKIP_MESSAGE,
 } from "@job-finder/database/listing-errors";
+import {
+  insertListingTry,
+  type NewListingTry,
+} from "@job-finder/database/listing-try-queries";
 import { hasOwnerText } from "@job-finder/database/owner-text-rules";
 import { findPostingById } from "@job-finder/database/posting-queries";
 import { isPostingDismissed } from "@job-finder/database/saved-job-queries";
@@ -43,7 +47,7 @@ import {
   queuedPostingId,
   readPostingTask,
 } from "./posting-task.ts";
-import type { SiteGap } from "./site-gap.ts";
+import { type SiteGap, siteOf } from "./site-gap.ts";
 
 type ReadListingDependencies = {
   readonly client: ListingClient;
@@ -99,6 +103,25 @@ function recordFailedTry(
   );
 }
 
+type TryEnding = Omit<NewListingTry, "postingId" | "site" | "triedAt">;
+
+// Called in the transaction that writes how the try ended to the listing.
+function keepTry(
+  database: Database,
+  task: PostingTask,
+  address: string,
+  ending: TryEnding,
+  now: Date,
+): void {
+  insertListingTry(database, {
+    postingId: task.postingId,
+    // The address was checked to be a web address, so it has a site.
+    site: siteOf(address) as string,
+    triedAt: now.toISOString(),
+    ...ending,
+  });
+}
+
 // Over the monthly allowance the listing is missing with no call and no cost
 // row.
 function recordPage(
@@ -108,7 +131,10 @@ function recordPage(
   settings: { readonly now: Date; readonly dailyCapDollars: number },
 ): PageOutcome {
   const { now, dailyCapDollars } = settings;
-  countListingFetch(database, task.postingId);
+  const tryNumber = countListingFetch(database, task.postingId);
+  const keep = (outcome: TryEnding["outcome"]) => {
+    keepTry(database, task, page.address, { tryNumber, outcome }, now);
+  };
   const details = readListing(page.address, page.html, now);
   const reader = readerNameFor(page.address);
   if (details !== undefined && reader !== undefined) {
@@ -118,6 +144,7 @@ function recordPage(
       toListingRead(details, reader),
       now.toISOString(),
     );
+    keep("read");
     return DONE;
   }
   if (
@@ -127,9 +154,26 @@ function recordPage(
     })
   ) {
     markListingMissing(database, task.postingId, OVER_BUDGET_SKIP_MESSAGE);
+    keep("failed");
     return DONE;
   }
   return { kind: "claude", html: page.html };
+}
+
+// No status means no answer came.
+function refusalEnding(
+  fetched: Extract<FetchedListing, { kind: "refused" }>,
+  tryNumber: number,
+): TryEnding {
+  return fetched.status === undefined
+    ? { tryNumber, outcome: "failed" }
+    : {
+        tryNumber,
+        outcome: "refused",
+        status: fetched.status,
+        answerBytes: fetched.answerBytes,
+        retryAfter: fetched.retryAfter?.toISOString(),
+      };
 }
 
 function recordFetched(
@@ -148,17 +192,15 @@ function recordFetched(
       settings,
     );
   }
+  const tryNumber = countListingFetch(database, task.postingId);
   if (fetched.kind === "gone") {
-    countListingFetch(database, task.postingId);
     markListingGone(database, task.postingId, now.toISOString());
+    keepTry(database, task, address, { tryNumber, outcome: "gone" }, now);
   } else {
-    recordFailedTry(
-      database,
-      task,
-      countListingFetch(database, task.postingId),
-      { reason: fetched.reason, retryAfter: fetched.retryAfter },
-      now,
-    );
+    const { reason, retryAfter } = fetched;
+    recordFailedTry(database, task, tryNumber, { reason, retryAfter }, now);
+    const ending = refusalEnding(fetched, tryNumber);
+    keepTry(database, task, address, ending, now);
   }
   return DONE;
 }
@@ -200,9 +242,12 @@ export async function readWithClaude(
 function recordClaudeResult(
   database: Database,
   task: PostingTask,
+  address: string,
   result: ClaudeResult,
   now: Date,
 ): void {
+  const tryNumber = findListing(database, task.postingId)?.attempts ?? 0;
+  let outcome: TryEnding["outcome"] = "failed";
   if (result.kind === "details" && result.details !== undefined) {
     saveListingRead(
       database,
@@ -210,6 +255,7 @@ function recordClaudeResult(
       toListingRead(result.details, "claude"),
       now.toISOString(),
     );
+    outcome = "read";
   } else if (result.kind === "details") {
     markListingMissing(database, task.postingId, NO_LISTING_MESSAGE);
   } else if (result.error instanceof UnusableAnswerError) {
@@ -218,11 +264,12 @@ function recordClaudeResult(
     recordFailedTry(
       database,
       task,
-      findListing(database, task.postingId)?.attempts ?? 0,
+      tryNumber,
       { reason: errorMessage(result.error), retryAfter: undefined },
       now,
     );
   }
+  keepTry(database, task, address, { tryNumber, outcome }, now);
 }
 
 // A posting whose text the owner typed is left alone: theirs is the one in use.
@@ -267,7 +314,7 @@ async function readAndRecordWithClaude(
   const result = await readWithClaude(database, task, page, settings);
   runInTransaction(database, () => {
     if (isAwaitingRead(database, task.postingId)) {
-      recordClaudeResult(database, task, result, settings.now);
+      recordClaudeResult(database, task, page.address, result, settings.now);
     }
   });
 }

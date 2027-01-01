@@ -89,6 +89,8 @@ describe("a site that refused a page", () => {
       kind: "refused",
       reason: "The site answered 429.",
       retryAfter,
+      status: 429,
+      answerBytes: 0,
     });
     return gap;
   }
@@ -252,6 +254,8 @@ describe("runTick with a paused site", () => {
           kind: "refused" as const,
           reason: "The site answered 429.",
           retryAfter: undefined,
+          status: 429,
+          answerBytes: 0,
         }),
       ),
     };

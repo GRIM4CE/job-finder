@@ -41,7 +41,8 @@
     "./text-area": "./components/text-area.tsx",
     "./compose-box": "./components/compose-box.tsx",
     "./entry-field": "./components/entry-field.tsx",
-    "./value-rows": "./components/value-rows.tsx"
+    "./value-rows": "./components/value-rows.tsx",
+    "./number-table": "./components/number-table.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

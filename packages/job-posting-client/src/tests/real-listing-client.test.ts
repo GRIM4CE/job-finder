@@ -63,6 +63,15 @@ describe("the real listing client", () => {
     },
   );
 
+  test("gives a refusal its status and the byte length of its body", async () => {
+    // 9 characters, 12 bytes in UTF-8.
+    siteAnswers(429, "<p>é€</p>");
+
+    await expect(
+      realClient().fetchListing(ADDRESS, NOW),
+    ).resolves.toMatchObject({ kind: "refused", status: 429, answerBytes: 12 });
+  });
+
   test("asks for the address it is given", async () => {
     const asked: string[] = [];
     vi.stubGlobal("fetch", (address: string) => {
@@ -82,6 +91,8 @@ describe("the real listing client", () => {
       kind: "refused",
       reason: "fetch failed",
       retryAfter: undefined,
+      status: undefined,
+      answerBytes: undefined,
     });
   });
 
@@ -191,6 +202,8 @@ describe("the real listing client's limits", () => {
       kind: "refused",
       reason: "The address is not one the app may fetch.",
       retryAfter: undefined,
+      status: undefined,
+      answerBytes: undefined,
     });
   });
 
@@ -201,6 +214,8 @@ describe("the real listing client's limits", () => {
       kind: "refused",
       reason: "The page is larger than 5 MB.",
       retryAfter: undefined,
+      status: undefined,
+      answerBytes: undefined,
     });
   });
 });

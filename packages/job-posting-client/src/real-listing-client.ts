@@ -42,6 +42,8 @@ function toFetched(response: HttpResponse, now: Date): FetchedListing {
       response.headers.get("Retry-After") ?? undefined,
       now,
     ),
+    status: response.status,
+    answerBytes: Buffer.byteLength(response.body),
   };
 }
 
@@ -63,6 +65,8 @@ export function createRealListingClient(
           kind: "refused",
           reason: errorMessage(error),
           retryAfter: undefined,
+          status: undefined,
+          answerBytes: undefined,
         };
       }
       return toFetched(response, now);

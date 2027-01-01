@@ -10,6 +10,7 @@ import { seedBank } from "./seed-bank.ts";
 import { scoreBoardJobLow, writeFakeBoards } from "./seed-board-jobs.ts";
 import { seedContractPostings } from "./seed-contract-postings.ts";
 import { seedDeepReads, seedSkillNames } from "./seed-deep-reads.ts";
+import { seedListingTries } from "./seed-listing-tries.ts";
 import {
   connectFakeMailAccount,
   copyAlertEmails,
@@ -41,6 +42,7 @@ async function seedBesideMail(
     await seedDeepReads(seeded, [...postings, ...savedPostings]);
     await seedResumes(seeded, profileVersionId, savedPostings);
     seedOwnerNotes(seeded);
+    seedListingTries(seeded, profileVersionId, new Date());
     finishWrittenTasks(seeded);
     await seedReplacedPosting(seeded, profileVersionId);
     await seedContractPostings(seeded, profileVersionId);

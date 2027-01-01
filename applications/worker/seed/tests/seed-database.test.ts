@@ -24,6 +24,10 @@ import {
   END_STATUSES,
   IN_PROGRESS_STATUSES,
 } from "@job-finder/database/saved-job-statuses";
+import {
+  countJobPageReadsByWeek,
+  type WeekTries,
+} from "@job-finder/database/job-page-read-counts";
 import { listSuggestedSkillNames } from "@job-finder/database/suggested-skill-name-queries";
 import {
   countUnverifiedPostings,
@@ -35,6 +39,8 @@ import { SKILL_LIST_VERSION } from "@job-finder/posting-reading/skill-list";
 import { readTechnologyRules } from "@job-finder/posting-reading/technology-match";
 import { calendarDay } from "@job-finder/utilities/time-formatting";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { TRIED_COMPANY } from "../seed-listing-tries.ts";
+import { PICTURED_BOARD_READS, PICTURED_SITES } from "./pictured-tries.ts";
 import {
   openSeededDatabase,
   SEED_TIMEOUT_MILLISECONDS,
@@ -44,6 +50,8 @@ import {
 // A passkey would close /setup, where a screen check enrolls one, and a
 // session needs a passkey.
 const UNSEEDED_TABLES = ["schema_migration", "passkey", "session"];
+// Leaves out the jobs seeded only to be counted on Job pages.
+const NOT_TRIED_JOB = `posting.company NOT LIKE '${TRIED_COMPANY} %'`;
 
 let database: Database;
 let close: () => void;
@@ -97,8 +105,10 @@ describe("the seeded database", () => {
 
   it("has one job in Search read from a company's board, posted over 48 hours ago", () => {
     const jobs = rowsOf(
-      `SELECT posting_id, company_board_url, posted_at FROM listing
-        WHERE company_board_url IS NOT NULL`,
+      `SELECT listing.posting_id, listing.company_board_url, listing.posted_at
+         FROM listing
+         JOIN posting ON posting.id = listing.posting_id
+        WHERE listing.company_board_url IS NOT NULL AND ${NOT_TRIED_JOB}`,
     );
     expect(jobs).toHaveLength(1);
     const [job] = jobs;
@@ -111,6 +121,49 @@ describe("the seeded database", () => {
     expect(postings.find(({ id }) => id === job?.posting_id)?.url).toBe(
       job?.company_board_url,
     );
+  });
+
+  it("has four weeks of tries for Job pages, this week with the worker's own", () => {
+    const counts = countJobPageReadsByWeek(database, new Date(), "UTC");
+    const earlierOf = (sites: typeof counts.sites) =>
+      sites.map(({ site, weeks }) => ({ site, weeks: weeks.slice(1) }));
+    const numbersOf = (weeks: WeekTries | undefined) => [
+      ...Object.values(weeks?.firstTry ?? {}),
+      ...Object.values(weeks?.secondTry ?? {}),
+      weeks?.unreadJobCount,
+    ];
+
+    expect(earlierOf(counts.sites)).toEqual(earlierOf(PICTURED_SITES));
+    const [boardNow, ...boardBefore] = counts.boardReadCounts;
+    const [picturedNow = 0, ...picturedBefore] = PICTURED_BOARD_READS;
+    expect(boardBefore).toEqual(picturedBefore);
+    expect(boardNow).toBeGreaterThanOrEqual(picturedNow);
+    for (const [index, { weeks }] of PICTURED_SITES.entries()) {
+      const found = numbersOf(counts.sites[index]?.weeks[0]);
+      for (const [at, least] of numbersOf(weeks[0]).entries()) {
+        expect(found[at]).toBeGreaterThanOrEqual(Number(least));
+      }
+    }
+  });
+
+  it("shows none of those jobs in Search or in Unverified, and saves none", () => {
+    const now = new Date();
+    const listed = [
+      ...listFeedPostings(database, "new", now, { limit: 1000 }).postings,
+      ...listFeedPostings(database, "low", now, { limit: 1000 }).postings,
+      ...listUnverifiedPostings(database, now, 1000),
+    ];
+
+    expect(
+      listed.filter(({ company }) => company.startsWith(TRIED_COMPANY)),
+    ).toEqual([]);
+    expect(
+      rowsOf(
+        `SELECT 1 FROM saved_job
+           JOIN posting ON posting.id = saved_job.posting_id
+          WHERE NOT ${NOT_TRIED_JOB}`,
+      ),
+    ).toEqual([]);
   });
 
   it("holds two copies of the resume bank", () => {
@@ -134,7 +187,8 @@ describe("the seeded database", () => {
         `SELECT 1 FROM filter_verdict
            JOIN posting ON posting.id = filter_verdict.posting_id
           WHERE filter_verdict.rule = 'location'
-            AND posting.url NOT LIKE 'https://jobs.example.com/%'`,
+            AND posting.url NOT LIKE 'https://jobs.example.com/%'
+            AND ${NOT_TRIED_JOB}`,
       ),
     ).not.toEqual([]);
   });
@@ -193,7 +247,8 @@ describe("the seeded database", () => {
     ).toEqual(["Bellweather Apps"]);
     expect(
       companiesWhere(`${hasPassed} AND NOT ${hasRead} AND NOT ${hasTask}
-        AND posting.id NOT IN (SELECT posting_id FROM saved_job)`),
+        AND posting.id NOT IN (SELECT posting_id FROM saved_job)
+        AND ${NOT_TRIED_JOB}`),
     ).toEqual(["Crestline Media"]);
   });
 

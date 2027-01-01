@@ -10,7 +10,7 @@ const SITE_GAP_MILLISECONDS = 30_000;
 const PAUSE_MINUTES = 15;
 const LONGEST_PAUSE_HOURS = 1;
 
-function siteOf(address: string | null): string | undefined {
+export function siteOf(address: string | null): string | undefined {
   return isWebAddress(address)
     ? (readerNameFor(address) ?? new URL(address).host)
     : undefined;
