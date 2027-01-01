@@ -28,6 +28,8 @@ const READABLE_ADDRESS = "https://builtin.com/job/product-engineer/9100003";
 // Old enough that the worker asks for none of these pages again.
 const MINUTES_IN_THREE_DAYS = 4320;
 const OTHER_COLUMNS = ["Week", "First try", "Second try", "Not read"];
+// The narrowest width with the laptop's layout, where the card is narrowest.
+const NARROW_LAPTOP = { width: 900, height: 800 };
 
 // A LinkedIn job with the tries the worker would have kept for it.
 function seedTriedJob(
@@ -116,7 +118,7 @@ async function expectColumnsInLine(
   }
 }
 
-for (const viewport of [LAPTOP, PHONE]) {
+for (const viewport of [LAPTOP, NARROW_LAPTOP, PHONE]) {
   test.describe(`Job pages at ${String(viewport.width)} px wide`, () => {
     test.use({ viewport });
 

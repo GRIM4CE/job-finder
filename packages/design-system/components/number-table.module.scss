@@ -1,5 +1,3 @@
-@use "../styles/breakpoints" as *;
-
 // Weighs nothing, so that a class passed in wins.
 :where(.table) {
   width: 100%;
@@ -50,10 +48,4 @@
 .rowName span,
 .value span {
   white-space: nowrap;
-}
-
-.heading span {
-  @include laptop {
-    white-space: nowrap;
-  }
 }
