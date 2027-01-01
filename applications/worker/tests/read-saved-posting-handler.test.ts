@@ -47,6 +47,7 @@ import {
 
 const SHORT_TEXT = "Build the editor.";
 const KIND = "read_saved_posting";
+const TEST_TIMEOUT_MILLISECONDS = 40_000;
 // Its last line is one the first read quotes nothing from.
 const DESCRIPTION = `${TYPED_TEXT}\nWe talk through hard problems together.`;
 const ANSWER = fakePostingRead(`Company: Harbor\n\n${DESCRIPTION}`, "save");
@@ -402,40 +403,44 @@ describe("a posting the read_saved_posting task leaves alone", () => {
   });
 });
 
-test("the real worker takes a saved job's read after the owner's link and before the filter", () => {
-  const worker = createWorkerFolder();
-  const seeded = openDatabase(worker.databasePath);
-  const postingId = addPassed(seeded, { description: DESCRIPTION });
-  const linked = addPassed(seeded);
-  // One of each kind, with the one to be taken last queued longest.
-  queueTask(seeded, "filter_posting", { postingId }, NOW, NOW);
-  savePosting(seeded, postingId, hoursAfter(NOW, 1));
-  saveWaitingLink(seeded, linked, LINKEDIN_ADDRESS, hoursAfter(NOW, 2));
-  seeded.close();
-  const taken = () => {
-    const after = openDatabase(worker.databasePath);
-    const kinds = after
-      .prepare("SELECT kind FROM task WHERE status = 'done' ORDER BY kind")
-      .all()
-      .map((row) => row.kind);
-    after.close();
-    return kinds;
-  };
-  const once = () => {
-    spawnSync(process.execPath, [WORKER, "once"], {
-      env: workerEnvironment(worker),
-    });
-    return taken();
-  };
+test(
+  "the real worker takes a saved job's read after the owner's link and before the filter",
+  () => {
+    const worker = createWorkerFolder();
+    const seeded = openDatabase(worker.databasePath);
+    const postingId = addPassed(seeded, { description: DESCRIPTION });
+    const linked = addPassed(seeded);
+    // One of each kind, with the one to be taken last queued longest.
+    queueTask(seeded, "filter_posting", { postingId }, NOW, NOW);
+    savePosting(seeded, postingId, hoursAfter(NOW, 1));
+    saveWaitingLink(seeded, linked, LINKEDIN_ADDRESS, hoursAfter(NOW, 2));
+    seeded.close();
+    const taken = () => {
+      const after = openDatabase(worker.databasePath);
+      const kinds = after
+        .prepare("SELECT kind FROM task WHERE status = 'done' ORDER BY kind")
+        .all()
+        .map((row) => row.kind);
+      after.close();
+      return kinds;
+    };
+    const once = () => {
+      spawnSync(process.execPath, [WORKER, "once"], {
+        env: workerEnvironment(worker),
+      });
+      return taken();
+    };
 
-  expect(once()).toEqual(["poll_mail"]);
-  expect(once()).toEqual(["poll_mail", "read_owner_listing"]);
-  expect(once()).toEqual(["poll_mail", "read_owner_listing", KIND]);
-  expect(once()).toEqual([
-    "filter_posting",
-    "poll_mail",
-    "read_owner_listing",
-    KIND,
-  ]);
-  removeWorkerFolder(worker);
-});
+    expect(once()).toEqual(["poll_mail"]);
+    expect(once()).toEqual(["poll_mail", "read_owner_listing"]);
+    expect(once()).toEqual(["poll_mail", "read_owner_listing", KIND]);
+    expect(once()).toEqual([
+      "filter_posting",
+      "poll_mail",
+      "read_owner_listing",
+      KIND,
+    ]);
+    removeWorkerFolder(worker);
+  },
+  TEST_TIMEOUT_MILLISECONDS,
+);

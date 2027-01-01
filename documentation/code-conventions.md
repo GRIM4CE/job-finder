@@ -45,6 +45,7 @@ The rules for code that need judgment, because no check catches a break. `pnpm l
 - Styles are SCSS modules that read CSS token variables.
 - Screens style only layout. A new look is a new variant of a component in `packages/design-system/components/`. The blocked page (`applications/web/blocked-page.ts`) is the one known exception: a raw HTML string with its own copy of the colors.
 - A signed-in page draws its main area with `PageArea`. A page that needs another layout gets it from the design system, with its reason in `documentation/screens.md`.
+- A component that takes a `className` sets its own layout defaults in `:where()`, so that the screen's class wins.
 
 ## Tests
 
@@ -52,6 +53,7 @@ The rules for code that need judgment, because no check catches a break. `pnpm l
 - A new journey's main flow and each new guard end their test title in `@smoke`, or in `${smokeAtLaptop(viewport)}` inside a loop over widths. CI runs only those; the whole suite runs locally before a pull request opens.
 - Data functions are tested against a real in-memory database, never a fake.
 - Tests never call an outside service, such as Gmail or Anthropic.
+- A test never depends on the exact width of text, which differs between the Mac and Linux.
 - A unit test sits in the `tests` folder of the folder whose code it tests.
 - An end-to-end test file imports `test` from `tests/end-to-end/database-state.ts`, not from `@playwright/test`: that `test` empties the database and the fake mail folder before each test. Only the image test uses the plain one.
 - A new table, column or saved-job status gets invented data in the seed, `applications/worker/seed/`.

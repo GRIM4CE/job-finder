@@ -28,6 +28,14 @@ import {
 
 const STARTUP_TIMEOUT_MILLISECONDS = 60_000;
 
+// Above the worker's own limit in test-server.ts, so that a slow worker fails
+// its test with the worker's message.
+const TEST_TIMEOUT_MILLISECONDS = 60_000;
+
+// No page, new tabs included, reaches an address outside this machine.
+const NO_OUTSIDE_HOSTS_ARGUMENT =
+  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE *.localhost";
+
 // One server starts for each. A command line that asks for more workers is not
 // supported: a worker with no server of its own would fail.
 const LOCAL_WORKER_COUNT = MOST_SERVERS;
@@ -106,12 +114,14 @@ export default defineConfig({
   fullyParallel: true,
   workers: WORKER_COUNT,
   reporter: "list",
+  timeout: TEST_TIMEOUT_MILLISECONDS,
   // Sent as Tailscale does. A file whose tests send another login, or none,
   // sets extraHTTPHeaders for itself.
   use: {
     baseURL: SERVER_URL,
     extraHTTPHeaders: { [LOGIN_HEADER]: OWNER_LOGIN },
     trace: "retain-on-failure",
+    launchOptions: { args: [NO_OUTSIDE_HOSTS_ARGUMENT] },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: Array.from({ length: WORKER_COUNT }, (_, serverNumber) =>

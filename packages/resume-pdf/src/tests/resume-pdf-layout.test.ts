@@ -1,8 +1,11 @@
+import type { ResumeLayout } from "@job-finder/database/resume-layout-queries";
 import type {
   ResumeSheet,
   SheetSection,
 } from "@job-finder/resume-building/resume-sheet";
+import { createHash } from "node:crypto";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import PDFDocument from "pdfkit";
 import { getDocumentProxy } from "unpdf";
 import { describe, expect, test } from "vitest";
@@ -417,4 +420,149 @@ test("gives the same bytes for the same input", async () => {
   const second = await drawn(sheetWith());
 
   expect(Buffer.from(second).equals(Buffer.from(first))).toBe(true);
+});
+
+// Short paragraphs that leave the heading after them room for itself alone at
+// the foot of the first page.
+function notes(heading: string) {
+  const paragraphs = Array.from(
+    { length: 23 },
+    (_, at) => `Invented note ${String(at + 1)}.`,
+  );
+  return { kind: "paragraphs", heading, paragraphs } as const;
+}
+
+// The page and the baseline of each of the texts.
+function placesOf(lines: readonly PdfLine[], texts: readonly string[]) {
+  return texts.map((text) => {
+    const line = lines.find((read) => read.text === text);
+    return [line?.page, Number(line?.baseline.toFixed(2))];
+  });
+}
+
+// The layout's parts, of a sheet of notes, one project and the skills.
+function partsOf({ sections }: ResumeLayout) {
+  const [summary, projects, skills, ...more] = sections;
+  if (
+    summary?.kind !== "paragraphs" ||
+    projects?.kind !== "entries" ||
+    skills?.kind !== "rows"
+  ) {
+    throw new Error("The layout's sections are not the sheet's.");
+  }
+  const { paragraphs } = summary;
+  return { paragraphs, entries: projects.entries, rows: skills.rows, more };
+}
+
+// Every stream of a PDF, unpacked, so that the value does not depend on how a
+// machine packs them.
+function streamsHashOf(pdf: Uint8Array): string {
+  const hash = createHash("sha256");
+  const raw = Buffer.from(pdf).toString("latin1");
+  for (const [, packed] of raw.matchAll(/\nstream\n([\s\S]*?)\nendstream/g)) {
+    hash.update(inflateSync(Buffer.from(packed, "latin1")));
+  }
+  return hash.digest("hex");
+}
+
+describe("a heading that would be alone at the foot of a page", () => {
+  const sections = [notes("Summary"), PROJECTS, SKILLS];
+
+  test("moves to the next page with its first entry when no page is added", async () => {
+    const { pdf, pageCount } = await madeOf(sheetWith({ sections }));
+
+    const { lines } = await readPdfLines(pdf);
+
+    expect(pageCount).toBe(2);
+    expect(
+      placesOf(lines, ["Invented note 23.", "PROJECTS", "Trail Map"]),
+    ).toEqual([
+      [1, 648.53],
+      [2, 81.74],
+      [2, 110.37],
+    ]);
+  });
+
+  test("stays there, drawn as before, when moving it would add a page", async () => {
+    const sheet = sheetWith({
+      sections: [notes("Summary"), PROJECTS, notes("Awards")],
+    });
+
+    const { pdf, pageCount } = await madeOf(sheet);
+
+    const { lines } = await readPdfLines(pdf);
+    expect(pageCount).toBe(2);
+    expect(placesOf(lines, ["PROJECTS", "Trail Map"])).toEqual([
+      [1, 677.63],
+      [2, 81.74],
+    ]);
+    // Taken from the PDF of the layout that never moved a heading.
+    expect(streamsHashOf(pdf)).toBe(
+      "30acb499f93c9ea040db4363399cc7648cf28df98072d6c7864f662df35f2210",
+    );
+  });
+
+  test("comes with a layout of the lines the PDF reads when it moves", async () => {
+    const words = (of: string) =>
+      Array.from({ length: 30 }, (_, at) => `${of} ${String(at + 1)}`).join(
+        " ",
+      );
+    const entry = {
+      heading: "Trail Map",
+      dates: null,
+      company: "Harbor Print",
+      description: words("description"),
+      lines: [
+        { bankBulletId: 1, text: words("bullet") },
+        { bankBulletId: 2, text: words("marker") },
+      ],
+    };
+    const projects = {
+      kind: "entries",
+      heading: "Projects",
+      entries: [entry],
+    } as const;
+    const sheet = sheetWith({
+      sections: [notes("Summary"), projects, SKILLS],
+    });
+
+    const { pdf, layout } = await madeOf(sheet);
+
+    const { lines } = await readPdfLines(pdf);
+    const { paragraphs, entries, rows, more } = partsOf(layout);
+    const [{ description = [], bullets }, ...moreEntries] = entries;
+    const [languages, tools, ...moreRows] = rows;
+    expect(placesOf(lines, ["PROJECTS"])).toEqual([[2, 81.74]]);
+    expect([more, moreEntries, moreRows]).toEqual([[], [], []]);
+    expect([paragraphs.length, bullets.length]).toEqual([23, 2]);
+    expect(
+      Math.min(description.length, ...bullets.map((bullet) => bullet.length)),
+    ).toBeGreaterThan(1);
+    expect(
+      lines
+        .slice(lines.findIndex((line) => line.text === "SUMMARY") + 1)
+        .map((line) => line.text),
+    ).toEqual([
+      ...paragraphs.flat(),
+      "PROJECTS",
+      "Trail Map",
+      "Harbor Print",
+      ...description,
+      ...bullets.flat(),
+      "SKILLS",
+      "Languages:",
+      ...languages,
+      "Tools:",
+      ...tools,
+    ]);
+  });
+
+  test("gives the same bytes for the same input when it moves", async () => {
+    const first = await drawn(sheetWith({ sections }));
+    const second = await drawn(sheetWith({ sections }));
+
+    const { lines } = await readPdfLines(first);
+    expect(placesOf(lines, ["PROJECTS"])).toEqual([[2, 81.74]]);
+    expect(Buffer.from(second).equals(Buffer.from(first))).toBe(true);
+  });
 });
