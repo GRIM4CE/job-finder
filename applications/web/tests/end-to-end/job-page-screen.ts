@@ -197,9 +197,11 @@ export function addressOf(page: Page): string {
   return `${pathname}${search}`;
 }
 
-// The card of an unread job, where its Summary would be.
+// The card of an unread job, where its Summary would be, under either heading.
 export function unreadCard(page: Page): Locator {
-  return cardNamed(page, "Could not read the posting");
+  return page.getByRole("article", {
+    name: /^(Not read yet|Could not be read)$/,
+  });
 }
 
 export function retryButton(within: Page | Locator): Locator {

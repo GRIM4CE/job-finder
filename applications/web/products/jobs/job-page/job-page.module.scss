@@ -305,11 +305,9 @@
   background: var(--color-accent);
 }
 
-// It keeps its height when a press takes its only button away.
 .unreadActions {
   display: flex;
   gap: 0.5rem;
-  min-height: 2rem;
   margin-top: 0.75rem;
 }
 

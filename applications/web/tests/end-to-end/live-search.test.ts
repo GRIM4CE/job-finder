@@ -188,7 +188,7 @@ test("shows a posting on Unverified by itself when its first read fails", async 
   await runWorkerUntilIdle();
 
   await expect(cardOf(page, "Platform Engineer")).toContainText(
-    "LinkedIn refused the page. Next try in about 1 hour.",
+    "LinkedIn refused the page. One more try in about an hour.",
   );
   await expectShownList(page, "Unverified 1");
   await expectSamePage(page);

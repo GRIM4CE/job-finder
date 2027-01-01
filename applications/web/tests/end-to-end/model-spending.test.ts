@@ -149,11 +149,14 @@ test.describe("over the model budget, at the laptop width", () => {
     await openFirstJob(page);
     const unread = unreadCard(page);
     await expect(unread).toContainText(SKIPPED_TEXT);
+    await expect(unread.getByRole("heading")).toHaveText("Could not be read");
     await expectNoSidewaysScroll(page, LAPTOP.width);
 
     await retryButton(unread).click();
 
     await expect(unread).toContainText(`${SKIPPED_TEXT} Trying again soon.`);
+    await expect(unread.getByRole("heading")).toHaveText("Not read yet");
+    await expect(retryButton(unread)).toHaveCount(0);
     await runWorkerUntilIdle();
     await page.goto("/");
     await expectShownList(page, "Matches 1");

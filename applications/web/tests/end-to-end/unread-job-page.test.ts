@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
   NO_ADDRESS_MESSAGE,
+  OVER_BUDGET_SKIP_MESSAGE,
   siteAnsweredMessage,
 } from "@job-finder/database/listing-errors";
 import {
@@ -111,6 +112,23 @@ function replaceLink(page: Page) {
   return unreadCard(page).getByRole("link", { name: "Replace", exact: true });
 }
 
+function seedSkippedJob(): number {
+  return seedFailedRead(posting({ key: "skipped", title: "Data Engineer" }), {
+    error: OVER_BUDGET_SKIP_MESSAGE,
+  }).id;
+}
+
+// The one unread job with both: its read was skipped for the model budget.
+async function expectRetryLeftOfReplace(page: Page, id: number): Promise<void> {
+  await page.goto(`/jobs/${String(id)}`);
+  const retry = await boxOf(retryButton(unreadCard(page)));
+  const replace = await boxOf(replaceLink(page));
+  expect(retry.height).toBe(CONTROL_HEIGHT);
+  expect(replace.height).toBe(CONTROL_HEIGHT);
+  expect(replace.y).toBe(retry.y);
+  expect(replace.x).toBeGreaterThan(retry.x + retry.width);
+}
+
 async function openUnreadJob(page: Page, id: number): Promise<void> {
   await startSignedIn(page);
   await page.goto(`/jobs/${String(id)}`);
@@ -131,7 +149,7 @@ test.describe("an unread job", () => {
     await openFirstJob(page);
     await expect(page).toHaveURL(`/jobs/${String(id)}?view=unverified`);
     await expect(unreadCard(page)).toContainText(
-      "LinkedIn refused the page. No more tries.",
+      "LinkedIn refused the page twice. No more tries.",
     );
     await replaceLink(page).click();
     await expect(page).toHaveURL(`/jobs/${String(id)}/replace?view=unverified`);
@@ -149,22 +167,24 @@ test.describe("an unread job", () => {
     await expect(cards(page)).toHaveCount(0);
   });
 
-  test("keeps the page on Retry, says Trying again soon with no Retry, and when the read fails for good says why with Retry again", async ({
+  test("keeps the page on Retry of a job skipped for the budget, says Trying again soon with no Retry, and when the read fails for good says why with no Retry", async ({
     page,
   }) => {
     const id = seedUnread({
       url: NO_LISTING_ADDRESS,
-      error: siteAnsweredMessage(503),
+      error: OVER_BUDGET_SKIP_MESSAGE,
     });
     await openUnreadJob(page, id);
     const card = unreadCard(page);
-    await expect(card).toContainText("The site refused the page.");
+    await expect(card.getByRole("heading")).toHaveText("Could not be read");
+    await expect(card).toContainText(OVER_BUDGET_SKIP_MESSAGE);
 
     await retryButton(card).click();
 
     await expect(card).toContainText(
-      "The site refused the page. Trying again soon.",
+      `${OVER_BUDGET_SKIP_MESSAGE} Trying again soon.`,
     );
+    await expect(card.getByRole("heading")).toHaveText("Not read yet");
     await expect(retryButton(page)).toHaveCount(0);
     await expect(replaceLink(page)).toBeVisible();
     expect(addressOf(page)).toBe(`/jobs/${String(id)}`);
@@ -173,7 +193,8 @@ test.describe("an unread job", () => {
     await page.reload();
 
     await expect(card).toContainText("The page shows no job. No more tries.");
-    await expect(retryButton(card)).toBeVisible();
+    await expect(card.getByRole("heading")).toHaveText("Could not be read");
+    await expect(retryButton(card)).toHaveCount(0);
   });
 
   test("with an alert that gave no link has no Posting link, no Retry and, from an unknown site, no Found on", async ({
@@ -216,7 +237,7 @@ test.describe("an unread job", () => {
     await expect.poll(() => countOpenStreams(page)).toBe(1);
   });
 
-  test("Dismiss returns to the page of Unverified it was opened from, and Save stays on the job's page with Retry and no Replace", async ({
+  test("Dismiss returns to the page of Unverified it was opened from, and Save stays on the job's page with no Retry and no Replace", async ({
     page,
   }) => {
     seedUnreadJobs(PAGE_OF_21 + 2);
@@ -257,7 +278,12 @@ test.describe("an unread job", () => {
     await expect(statusSelect(page)).toHaveValue("saved");
     expect(addressOf(page)).toBe(openedAddress);
     await expect(backLink(page, "Unverified")).toBeVisible();
-    await expect(retryButton(unreadCard(page))).toBeVisible();
+    await expect(unreadCard(page).getByRole("paragraph")).toHaveText(
+      "The site refused the page twice. No more tries.",
+    );
+    await expect(unreadCard(page).getByRole("button")).toHaveCount(0);
+    await expect(unreadCard(page).getByRole("link")).toHaveCount(0);
+    await expect(retryButton(unreadCard(page))).toHaveCount(0);
     await expect(replaceLink(page)).toHaveCount(0);
     await expect(cardNamed(page, "Summary")).toHaveCount(0);
   });
@@ -267,10 +293,11 @@ for (const viewport of [PHONE, LAPTOP]) {
   test.describe(`the page of an unread job at ${String(viewport.width)} px wide`, () => {
     test.use({ viewport });
 
-    test("has the reason, the next try, Retry, Replace and the Details rows, and no score, tags, tabs, pay or industry", async ({
+    test("has the heading Not read yet, the reason, the next try, Replace and the Details rows, and no Retry, score, tags, tabs, pay or industry", async ({
       page,
     }) => {
       const id = seedUnread({ nextTryInMinutes: NEXT_TRY_MINUTES });
+      const skippedId = seedSkippedJob();
       seedMovedJob(
         {
           key: `${COMPANY.toLowerCase()}|applied`,
@@ -302,13 +329,11 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(jobTabs(page)).toHaveCount(0);
 
       const card = unreadCard(page);
-      await expect(card.getByRole("heading")).toHaveText(
-        "Could not read the posting",
-      );
+      await expect(card.getByRole("heading")).toHaveText("Not read yet");
       await expect(card.getByRole("paragraph")).toHaveText(
-        "LinkedIn refused the page. Next try in about 3 hours.",
+        "LinkedIn refused the page. One more try in about 3 hours.",
       );
-      await expect(card.getByRole("button")).toHaveText(["Retry"]);
+      await expect(card.getByRole("button")).toHaveCount(0);
       await expect(card.getByRole("link")).toHaveText(["Replace"]);
       await expect(replaceLink(page)).toHaveAttribute(
         "href",
@@ -331,12 +356,11 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(cardNamed(page, "Score")).toHaveCount(0);
       await expect(cardNamed(page, "What they ask for")).toHaveCount(0);
 
-      const retry = await boxOf(retryButton(card));
+      const line = await boxOf(card.getByRole("paragraph"));
       const replace = await boxOf(replaceLink(page));
-      expect(retry.height).toBe(CONTROL_HEIGHT);
       expect(replace.height).toBe(CONTROL_HEIGHT);
-      expect(replace.y).toBe(retry.y);
-      expect(replace.x).toBeGreaterThan(retry.x + retry.width);
+      expect(replace.x).toBeCloseTo(line.x, 0);
+      expect(replace.y).toBeGreaterThanOrEqual(line.y + line.height);
 
       const applied = cardNamed(page, "You applied here");
       await expect(applied.getByRole("link")).toHaveText(["UI Engineer"]);
@@ -355,6 +379,8 @@ for (const viewport of [PHONE, LAPTOP]) {
         expect(applications.x).toBe(details.x);
       }
       await expectNoSidewaysScroll(page, viewport.width);
+
+      await expectRetryLeftOfReplace(page, skippedId);
     });
   });
 
@@ -399,7 +425,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       expect(addressOf(page)).toBe(address);
 
       await cardOf(page, "Job 23")
-        .getByText("The site refused the page. No more tries.")
+        .getByText("The site refused the page twice. No more tries.")
         .click({ force: true });
       await expect(page).toHaveURL(/\/jobs\/\d+\?view=unverified&page=2$/);
       await expect(topCard(page, "Job 23")).toBeVisible();

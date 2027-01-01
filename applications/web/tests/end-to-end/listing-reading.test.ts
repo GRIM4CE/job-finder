@@ -1,4 +1,5 @@
 import { type Locator, type Page, expect } from "@playwright/test";
+import { OVER_BUDGET_SKIP_MESSAGE } from "@job-finder/database/listing-errors";
 import {
   minutesAgo,
   posting,
@@ -6,6 +7,7 @@ import {
   test,
   withDatabase,
 } from "./database-state.ts";
+import { seedFailedRead } from "./failed-reads.ts";
 import { retryButton, unreadCard } from "./job-page-screen.ts";
 import {
   cards,
@@ -26,26 +28,22 @@ const BUILT_IN_ALERT = "built-in-job-alert.eml";
 const LINKEDIN_ALERT = "linkedin-job-alert.eml";
 // The fake listing client answers this with a page its Built In reader reads.
 const READABLE_ADDRESS = "https://builtin.com/job/product-engineer/9100003";
-const MISSING_TEXT = "The page could not be read.";
 const UNVERIFIED_VIEW = "/?view=unverified";
 
-function missingCard(page: Page) {
-  return cards(page).filter({ hasText: MISSING_TEXT });
+const UNREAD_JOB = {
+  key: "missing",
+  title: "Platform Engineer",
+  company: "Kestrel Works",
+  location: "Remote",
+  url: READABLE_ADDRESS,
+};
+
+function skippedCard(page: Page) {
+  return cards(page).filter({ hasText: OVER_BUDGET_SKIP_MESSAGE });
 }
 
 async function startWithMissingCard(page: Page): Promise<void> {
-  seedPostings(
-    [
-      posting({
-        key: "missing",
-        title: "Platform Engineer",
-        company: "Kestrel Works",
-        location: "Remote",
-        url: READABLE_ADDRESS,
-      }),
-    ],
-    "missing",
-  );
+  seedPostings([posting(UNREAD_JOB)], "missing");
   await startSignedIn(page);
   await page.goto(UNVERIFIED_VIEW);
 }
@@ -130,9 +128,12 @@ test.describe("an unverified posting that has no more tries, at the laptop width
   });
 });
 
-// Retry is on the job's page, which the card opens.
-async function startOnMissingJob(page: Page): Promise<void> {
-  await startWithMissingCard(page);
+// Only a read skipped for the model budget has Retry, on the job's page, which
+// the card opens.
+async function startOnSkippedJob(page: Page): Promise<void> {
+  seedFailedRead(posting(UNREAD_JOB), { error: OVER_BUDGET_SKIP_MESSAGE });
+  await startSignedIn(page);
+  await page.goto(UNVERIFIED_VIEW);
   await openFirstJob(page);
 }
 
@@ -140,13 +141,18 @@ test.describe("Retry", () => {
   test("leaves the page in place with Trying again soon and no Retry, and after the worker reads its page the card is in Search @smoke", async ({
     page,
   }) => {
-    await startOnMissingJob(page);
+    await startOnSkippedJob(page);
     const address = page.url();
+    const heading = unreadCard(page).getByRole("heading");
+    const line = unreadCard(page).getByRole("paragraph");
+    await expect(heading).toHaveText("Could not be read");
+    await expect(line).toHaveText(OVER_BUDGET_SKIP_MESSAGE);
 
     await retryButton(unreadCard(page)).click();
 
-    const tryingText = `${MISSING_TEXT} Trying again soon.`;
+    const tryingText = `${OVER_BUDGET_SKIP_MESSAGE} Trying again soon.`;
     await expect(unreadCard(page)).toContainText(tryingText);
+    await expect(heading).toHaveText("Not read yet");
     await expect(retryButton(page)).toHaveCount(0);
     await expect(page).toHaveURL(address);
     await page.goto(UNVERIFIED_VIEW);
@@ -170,7 +176,7 @@ test.describe("Retry", () => {
     test(`changes nothing for a request with ${name} @smoke`, async ({
       page,
     }) => {
-      await startOnMissingJob(page);
+      await startOnSkippedJob(page);
 
       const answered = await pressFromOrigin(page, origin, () =>
         retryButton(unreadCard(page)).click(),
@@ -178,7 +184,7 @@ test.describe("Retry", () => {
 
       expect(answered).toBe(status);
       await page.goto(UNVERIFIED_VIEW);
-      await expect(missingCard(page)).toHaveCount(1);
+      await expect(skippedCard(page)).toHaveCount(1);
       const queued = withDatabase(
         (database) =>
           database.prepare("SELECT count(*) AS c FROM task").get() as {

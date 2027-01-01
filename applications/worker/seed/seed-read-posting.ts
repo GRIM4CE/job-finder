@@ -77,6 +77,10 @@ export type ReadPostingSpec = {
   readonly filteredRule?: SeedFilteredRule;
   readonly score?: SeedScore;
   readonly isListingMissing?: boolean;
+  // The page's address, where it is not on the seed's own site.
+  readonly address?: string;
+  // What the last try of a missing listing ended with.
+  readonly listingError?: string;
   // A try failed, and the next is this many hours ahead.
   readonly nextTryInHours?: number;
   // Another posting of the same job has the plain link.
@@ -351,7 +355,7 @@ function seedUnreadListing(
     postingId,
     spec.hasNoLink === true
       ? NO_ADDRESS_MESSAGE
-      : "No reader could read the page.",
+      : (spec.listingError ?? "No reader could read the page."),
   );
   return true;
 }
@@ -362,7 +366,7 @@ function addressOf(spec: ReadPostingSpec, key: string): string | undefined {
   }
   return spec.isPostedAgain === true
     ? `${addressFor(key)}-again`
-    : addressFor(key);
+    : (spec.address ?? addressFor(key));
 }
 
 // saveListingRead queues a filter task for each posting. The seed writes the

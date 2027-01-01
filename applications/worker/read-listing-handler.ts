@@ -326,7 +326,7 @@ export function addressOfRead(
 }
 
 // A listing still waiting becomes missing, so the posting shows in Unverified
-// with Retry instead of in no view. Running it twice changes nothing.
+// instead of in no view. Running it twice changes nothing.
 export function failReadListing(
   database: Database,
   _now: Date,

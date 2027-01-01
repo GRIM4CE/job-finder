@@ -119,7 +119,7 @@ describe("createReadPostedTime", () => {
     expect(client.fetchListing).toHaveBeenCalledTimes(1);
   });
 
-  test("tries again 1, 4 and 19 hours after a refusal, then leaves the job as it is", async () => {
+  test("tries once more an hour after a refusal, then leaves the job as it is", async () => {
     const postingId = addReadPosting();
     const run = createReadPostedTime({ client: answering() });
 
@@ -127,9 +127,9 @@ describe("createReadPostedTime", () => {
       await run(database, NOW, { postingId, tries });
     }
 
-    expect(postedTimeTasks().map((task) => task.run_after)).toEqual(
-      [1, 4, 19].map((hours) => hoursAfter(NOW, hours).toISOString()),
-    );
+    expect(postedTimeTasks().map((task) => task.run_after)).toEqual([
+      hoursAfter(NOW, 1).toISOString(),
+    ]);
     expect(listingOf(database, postingId).posted_at).toBeNull();
   });
 
