@@ -1,6 +1,5 @@
 "use client";
 
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type {
   JobStageView,
   SavedJobWithPosting,
@@ -30,10 +29,8 @@ type SavedJobCardProps = {
   readonly view: JobStageView;
   readonly dates: CardDates;
   readonly tags: CardTags;
-  // The page and the order of the view the card is on; the job page returns to
-  // them.
+  // The page of the view the card is on; the job page returns to it.
   readonly page: number;
-  readonly sort: JobsSort;
 };
 
 // A saved job's card with no score has no badge, not even a waiting one.
@@ -102,7 +99,6 @@ export function SavedJobCard({
   dates,
   tags,
   page,
-  sort,
 }: SavedJobCardProps) {
   const [isLeaving, changeStatus] = useStatusChange(view);
   const { summary, isTooShort } = cardDescriptionOf(savedJob);
@@ -116,7 +112,7 @@ export function SavedJobCard({
       isAgency={savedJob.is_agency === 1}
       url={savedJob.url}
       linkBoard={savedJob.link_board}
-      titleHref={jobAddress(savedJob.posting_id, page, "overview", sort, view)}
+      titleHref={jobAddress(savedJob.posting_id, page, "overview", view)}
       badge={scoreBadgeOf(savedJob)}
       note={resumeNoteOf(savedJob)}
       detail={summary}

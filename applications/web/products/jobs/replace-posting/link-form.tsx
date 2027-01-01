@@ -1,6 +1,5 @@
 "use client";
 
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { BusyDots } from "@job-finder/design-system/busy-dots";
 import { Button } from "@job-finder/design-system/button";
@@ -13,10 +12,9 @@ import styles from "./replace-page.module.scss";
 
 type LinkFormProps = {
   readonly postingId: number;
-  // The list the job was opened from, its page and its sort.
+  // The list the job was opened from, and its page.
   readonly openedFrom: JobsView | undefined;
   readonly page: number;
-  readonly sort: JobsSort;
   // The link given last, empty when none was.
   readonly url: string;
   readonly isReading: boolean;
@@ -87,7 +85,6 @@ export function LinkForm({
   postingId,
   openedFrom,
   page,
-  sort,
   url,
   isReading,
   failedLine,
@@ -100,7 +97,7 @@ export function LinkForm({
     <form ref={form} action={read} className={styles.linkForm}>
       <div className={styles.linkRow}>
         <input type="hidden" name="postingId" value={postingId} />
-        <ListFields openedFrom={openedFrom} page={page} sort={sort} />
+        <ListFields openedFrom={openedFrom} page={page} />
         <LinkRow
           url={state?.typed ?? url}
           isReading={isReading}

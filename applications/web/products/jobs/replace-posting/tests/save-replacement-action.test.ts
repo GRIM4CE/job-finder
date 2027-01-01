@@ -47,7 +47,6 @@ function press(fields: Record<string, string>) {
   const all = {
     postingId: String(postingId),
     page: "3",
-    sort: "score",
     title: "Senior Frontend Engineer",
     company: "Northwind Labs",
     description: "Build the editor.",
@@ -60,23 +59,19 @@ function press(fields: Record<string, string>) {
 }
 
 describe("saveReplacement", () => {
-  test("saves and goes to the job's page with the list's page and sort", async () => {
+  test("saves and goes to the job's page with the list's page", async () => {
     await press({});
     expect(findOwnerListing(database, postingId)?.description).toBe(
       "Build the editor.",
     );
-    expect(shared.redirected).toEqual([
-      `/jobs/${String(postingId)}?page=3&sort=score`,
-    ]);
+    expect(shared.redirected).toEqual([`/jobs/${String(postingId)}?page=3`]);
   });
 
   test("goes to the job's page when the save is refused", async () => {
     insertSavedJob(database, postingId, SEEN_AT);
     await press({});
     expect(findOwnerListing(database, postingId)).toBeUndefined();
-    expect(shared.redirected).toEqual([
-      `/jobs/${String(postingId)}?page=3&sort=score`,
-    ]);
+    expect(shared.redirected).toEqual([`/jobs/${String(postingId)}?page=3`]);
   });
 
   test("stays, with what was typed, when a field is empty", async () => {

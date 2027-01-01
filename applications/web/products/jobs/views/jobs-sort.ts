@@ -1,7 +1,8 @@
-// Server and client files both import this, so it has no "use client" or "use
-// server".
 import type { JobsSort } from "@job-finder/database/posting-queries";
 
-export function readJobsSort(value: string | string[] | undefined): JobsSort {
-  return value === "score" ? "score" : "date";
+const JOBS_SORTS: readonly JobsSort[] = ["date", "score"];
+
+// Undefined for a value that is not a sort.
+export function findJobsSort(value: string): JobsSort | undefined {
+  return JOBS_SORTS.find((sort) => sort === value);
 }

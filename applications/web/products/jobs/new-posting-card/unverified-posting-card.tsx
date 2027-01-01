@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import { Text } from "@job-finder/design-system/text";
 import { CardActions, useLeavingCard } from "./card-parts";
 import type { PostingCardPosting } from "./posting-card";
@@ -21,9 +20,8 @@ type UnverifiedPostingCardProps = {
   readonly line: string;
   readonly timeText: string;
   readonly applicationLine?: ReactNode;
-  // The page and the order of the list; the job's page returns to them.
+  // The page of the list; the job's page returns to it.
   readonly page: number;
-  readonly sort: JobsSort;
 };
 
 export function UnverifiedPostingCard({
@@ -32,7 +30,6 @@ export function UnverifiedPostingCard({
   timeText,
   applicationLine,
   page,
-  sort,
 }: UnverifiedPostingCardProps) {
   const [isLeaving, leavingWith] = useLeavingCard();
   return (
@@ -42,7 +39,7 @@ export function UnverifiedPostingCard({
       location={posting.location}
       isAgency={posting.is_agency === 1}
       url={posting.url}
-      titleHref={jobAddress(posting.id, page, "overview", sort, "unverified")}
+      titleHref={jobAddress(posting.id, page, "overview", "unverified")}
       note={
         <Text as="p" variant="hint-bad" className={styles.note}>
           {line}

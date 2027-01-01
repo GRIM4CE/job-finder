@@ -1,10 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type {
-  JobsSort,
-  NewPostingRow,
-} from "@job-finder/database/posting-queries";
+import type { NewPostingRow } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { CardActions, useLeavingCard } from "./card-parts";
 import type { CardTags } from "../posting-asks/card-tags";
@@ -29,11 +26,9 @@ type PostingCardProps = {
   readonly timeText: string;
   // Set when the owner has a live application at the company.
   readonly applicationLine?: ReactNode;
-  // The list the card is on, its page and its order; the job's page returns to
-  // them.
+  // The list the card is on, and its page; the job's page returns to them.
   readonly view: JobsView;
   readonly page: number;
-  readonly sort: JobsSort;
 };
 
 // No notice on Save or Dismiss: the card leaves, and is back when
@@ -47,7 +42,6 @@ export function PostingCard({
   applicationLine,
   view,
   page,
-  sort,
 }: PostingCardProps) {
   const [isLeaving, leavingWith] = useLeavingCard();
   return (
@@ -59,7 +53,7 @@ export function PostingCard({
       isAgency={posting.is_agency === 1}
       url={posting.url}
       linkBoard={posting.link_board}
-      titleHref={jobAddress(posting.id, page, "overview", sort, view)}
+      titleHref={jobAddress(posting.id, page, "overview", view)}
       badge={<ScoreArea score={score} postingId={posting.id} />}
       note={scoreNoteOf(score)}
       applicationLine={applicationLine}

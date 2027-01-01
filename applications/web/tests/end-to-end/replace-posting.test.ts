@@ -146,15 +146,13 @@ test.describe("replacing a posting", () => {
     page,
   }) => {
     const id = seedMatch();
-    await openJob(page, id, "?page=2&sort=score");
+    await openJob(page, id, "?page=2");
     // What must be gone after the save is here before it.
     await expect(topCard(page, TITLE).getByRole("list")).not.toHaveCount(0);
     await expect(asksCard(page)).toContainText("COBOL");
     await expect(factValue(page, "Found on")).toHaveText("LinkedIn");
     await updateLink(page).click();
-    await expect(page).toHaveURL(
-      `/jobs/${String(id)}/replace?page=2&sort=score`,
-    );
+    await expect(page).toHaveURL(`/jobs/${String(id)}/replace?page=2`);
 
     await failLink(page);
     await fillReplacement(page, TYPED);
@@ -164,7 +162,7 @@ test.describe("replacing a posting", () => {
       replaceCard(page).getByRole("button", { name: "Saving" }),
     ).toBeDisabled();
 
-    await expect(page).toHaveURL(`/jobs/${String(id)}?page=2&sort=score`);
+    await expect(page).toHaveURL(`/jobs/${String(id)}?page=2`);
     const header = topCard(page, NEW_TITLE);
     await expect(header.getByText(NEW_COMPANY)).toBeVisible();
     await expect(header.getByText("Waiting", { exact: true })).toBeVisible();

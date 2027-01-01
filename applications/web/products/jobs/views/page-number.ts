@@ -1,10 +1,8 @@
 // Server and client files both import this, so it has no "use client" or "use
 // server".
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { readFormText } from "../../../request/read-form-text";
 import type { JobTab } from "../job-page/job-tabs";
-import { readJobsSort } from "./jobs-sort";
 import { findJobsView, readJobsView } from "./jobs-views";
 
 export const JOBS_PAGE_SIZE = 20;
@@ -39,14 +37,8 @@ export function pageOffset(page: number): number {
   return (page - FIRST_PAGE) * JOBS_PAGE_SIZE;
 }
 
-function listParameters(
-  page: number,
-  sort: JobsSort,
-): readonly (string | undefined)[] {
-  return [
-    page > FIRST_PAGE ? `page=${String(page)}` : undefined,
-    sort === "date" ? undefined : `sort=${sort}`,
-  ];
+function pageParameter(page: number): string | undefined {
+  return page > FIRST_PAGE ? `page=${String(page)}` : undefined;
 }
 
 // A job's addresses name the list it was opened from, and none for a job opened
@@ -54,12 +46,8 @@ function listParameters(
 function jobParameters(
   view: JobsView | undefined,
   page: number,
-  sort: JobsSort,
 ): readonly (string | undefined)[] {
-  return [
-    view === undefined ? undefined : `view=${view}`,
-    ...listParameters(page, sort),
-  ];
+  return [view === undefined ? undefined : `view=${view}`, pageParameter(page)];
 }
 
 function withParameters(
@@ -70,26 +58,20 @@ function withParameters(
   return given.length === 0 ? path : `${path}?${given.join("&")}`;
 }
 
-// What is as it starts, such as the first page or the sort by date, is left out
-// of an address.
-export function viewAddress(
-  view: JobsView,
-  page = FIRST_PAGE,
-  sort: JobsSort = "date",
-): string {
-  return withParameters("/", [`view=${view}`, ...listParameters(page, sort)]);
+// The first page is left out of an address.
+export function viewAddress(view: JobsView, page = FIRST_PAGE): string {
+  return withParameters("/", [`view=${view}`, pageParameter(page)]);
 }
 
-// The view, the page and the sort are those of the list the job was opened from.
+// The view and the page are those of the list the job was opened from.
 export function jobAddress(
   postingId: number,
   page = FIRST_PAGE,
   tab: JobTab = "overview",
-  sort: JobsSort = "date",
   view?: JobsView,
 ): string {
   return withParameters(`/jobs/${String(postingId)}`, [
-    ...jobParameters(view, page, sort),
+    ...jobParameters(view, page),
     tab === "overview" ? undefined : `tab=${tab}`,
   ]);
 }
@@ -98,11 +80,10 @@ export function jobAddress(
 export function openResumeAddress(
   postingId: number,
   page = FIRST_PAGE,
-  sort: JobsSort = "date",
   view?: JobsView,
 ): string {
   return withParameters(`/jobs/${String(postingId)}`, [
-    ...jobParameters(view, page, sort),
+    ...jobParameters(view, page),
     "tab=resume",
     "open=resume",
   ]);
@@ -127,12 +108,11 @@ export function withFullSize(address: string): string {
 export function replaceAddress(
   postingId: number,
   page = FIRST_PAGE,
-  sort: JobsSort = "date",
   view?: JobsView,
 ): string {
   return withParameters(
     `/jobs/${String(postingId)}/replace`,
-    jobParameters(view, page, sort),
+    jobParameters(view, page),
   );
 }
 
@@ -147,7 +127,6 @@ export function jobAddressFromForm(
     postingId,
     readPageNumber(readFormText(formData.get("page"))),
     tab,
-    readJobsSort(readFormText(formData.get("sort"))),
     findJobsView(readFormText(formData.get("openedFrom"))),
   );
 }
@@ -156,6 +135,5 @@ export function listAddressFromForm(formData: FormData): string {
   return viewAddress(
     readJobsView(readFormText(formData.get("view"))),
     readPageNumber(readFormText(formData.get("page"))),
-    readJobsSort(readFormText(formData.get("sort"))),
   );
 }

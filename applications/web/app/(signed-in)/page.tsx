@@ -1,5 +1,6 @@
 import { readChangeMark } from "@job-finder/database/change-mark-queries";
 import { getSharedDatabase } from "@job-finder/database/database-connection";
+import { readListSort } from "@job-finder/database/list-sort-queries";
 import { countJobsByView } from "@job-finder/database/saved-job-queries";
 import { JobsPage } from "../../products/jobs/jobs-screen/jobs-page";
 import { LiveUpdates } from "../../products/jobs/live-updates/live-updates";
@@ -8,7 +9,6 @@ import {
   sectionOfView,
   viewName,
 } from "../../products/jobs/views/jobs-views";
-import { readJobsSort } from "../../products/jobs/views/jobs-sort";
 import { ListPlace } from "../../products/jobs/views/list-place";
 import {
   countPages,
@@ -30,11 +30,7 @@ export default async function HomePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const {
-    view: viewParameter,
-    page: pageParameter,
-    sort: sortParameter,
-  } = await searchParams;
+  const { view: viewParameter, page: pageParameter } = await searchParams;
   await requireSignedInSession();
   const view = readJobsView(viewParameter);
   const database = getSharedDatabase(process.env);
@@ -44,7 +40,7 @@ export default async function HomePage({
   const counts = countJobsByView(database, new Date());
   const section = sectionOfView(view);
   const requestedPage = readPageNumber(pageParameter);
-  const sort = readJobsSort(sortParameter);
+  const sort = readListSort(database, section);
   // The page the list shows, which its cards and their links back name.
   const shownPage = settlePage(requestedPage, countPages(counts[view]));
   return (
@@ -62,7 +58,7 @@ export default async function HomePage({
         sort={sort}
         counts={counts}
       />
-      <ListPlace address={viewAddress(view, shownPage, sort)} />
+      <ListPlace address={viewAddress(view, shownPage)} />
       <LiveUpdates seenMark={seenMark} />
     </SignedInFrame>
   );
