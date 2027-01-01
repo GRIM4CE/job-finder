@@ -362,9 +362,9 @@ function drawBody(drawing: Drawing, section: SheetSection): SectionLayout {
   return { kind: "rows", rows };
 }
 
-// The heading asks for the room to its first line alone, as the old renderer
-// does. One that only itself would fit at the foot of a page moves on with its
-// first entry, but only where the PDF then has no page more.
+// A heading asks only for the room to its first line, as in the old renderer,
+// so it can be alone at the foot of a page. Where headings are kept, one over
+// entries also asks for its first entry's room, and the two move together.
 function drawSection(drawing: Drawing, section: SheetSection): SectionLayout {
   const isEntries = section.kind === "entries";
   const toFirstLine = isEntries ? GAPS.headingToEntry : GAPS.headingToLine;
