@@ -56,6 +56,9 @@ type Drawing = {
   // That of the line drawn last, or of the one about to be drawn.
   baseline: number;
   pageCount: number;
+  readonly shouldKeepHeadings: boolean;
+  // Whether a heading was drawn with no room under it for its first entry.
+  hasLoneHeading: boolean;
 };
 
 // Every font is opened before the first line, so that none is replaced by one
@@ -359,12 +362,18 @@ function drawBody(drawing: Drawing, section: SheetSection): SectionLayout {
   return { kind: "rows", rows };
 }
 
-// The heading asks for the room to its first line alone, as the old renderer
-// does, so it can stay at the foot of a page.
+// A heading asks only for the room to its first line, as in the old renderer.
+// One over entries that would be alone at the foot of a page moves to the next
+// page with its first entry, but only if the PDF has as many pages either way.
 function drawSection(drawing: Drawing, section: SheetSection): SectionLayout {
-  const toFirstLine =
-    section.kind === "entries" ? GAPS.headingToEntry : GAPS.headingToLine;
-  fit(drawing, toFirstLine);
+  const isEntries = section.kind === "entries";
+  const toFirstLine = isEntries ? GAPS.headingToEntry : GAPS.headingToLine;
+  const toFirstEntry = toFirstLine + ENTRY_ROOM;
+  const isKept = isEntries && drawing.shouldKeepHeadings;
+  fit(drawing, isKept ? toFirstEntry : toFirstLine);
+  if (isEntries && drawing.baseline + toFirstEntry > PAGE.lastBaseline) {
+    drawing.hasLoneHeading = true;
+  }
   write(drawing, section.heading.toUpperCase(), STYLES.sectionHeading);
   rule(drawing, drawing.baseline + GAPS.headingToRule, RULES.sectionColor);
   drawing.baseline += toFirstLine;
@@ -411,21 +420,43 @@ function bytesOf(document: PDFKit.PDFDocument): Promise<Buffer> {
   });
 }
 
-export async function drawResumePdf(input: PdfInput): Promise<PdfResult> {
+// One drawing of the whole sheet. Its PDF is written out only once ended.
+function drawOnce(input: PdfInput, shouldKeepHeadings: boolean) {
   const document = newDocument(input);
   const pdf = bytesOf(document);
-  const drawing = { document, baseline: PAGE.firstBaseline, pageCount: 1 };
-  let layout: ResumeLayout;
+  const drawing: Drawing = {
+    document,
+    baseline: PAGE.firstBaseline,
+    pageCount: 1,
+    shouldKeepHeadings,
+    hasLoneHeading: false,
+  };
+  openFonts(document);
+  const layout = drawSheet(drawing, input.sheet);
+  return { drawing, pdf, layout };
+}
+
+// The drawing to write out: the first, or the one with its headings kept.
+function drawChosen(input: PdfInput) {
+  const first = drawOnce(input, false);
+  if (!first.drawing.hasLoneHeading) {
+    return first;
+  }
+  const kept = drawOnce(input, true);
+  return kept.drawing.pageCount === first.drawing.pageCount ? kept : first;
+}
+
+export async function drawResumePdf(input: PdfInput): Promise<PdfResult> {
+  let chosen: ReturnType<typeof drawOnce>;
   try {
-    openFonts(document);
-    layout = drawSheet(drawing, input.sheet);
+    chosen = drawChosen(input);
   } catch (error) {
     if (error instanceof Stopped) {
       return { kind: "stopped", stop: error.stop };
     }
     throw error;
   }
-  document.end();
-  const { pageCount } = drawing;
-  return { kind: "made", pdf: await pdf, pageCount, layout };
+  const { drawing, pdf, layout } = chosen;
+  drawing.document.end();
+  return { kind: "made", pdf: await pdf, pageCount: drawing.pageCount, layout };
 }
