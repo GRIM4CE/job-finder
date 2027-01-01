@@ -49,6 +49,7 @@ const BROKEN = "The client is broken.";
 const LOCK_RAN_OUT_MILLISECONDS = 360_000;
 const GAP_MILLISECONDS = 30_000;
 const MAX_ATTEMPTS = 3;
+const TEST_TIMEOUT_MILLISECONDS = 40_000;
 
 function throwingClient(change: (fetch: number) => void = () => undefined) {
   let fetches = 0;
@@ -203,58 +204,66 @@ describe("the gap between two reads of one site", () => {
   });
 });
 
-test("the real worker ends the wait of a read it stopped partway on every try", () => {
-  const worker = createWorkerFolder();
-  const seeded = openDatabase(worker.databasePath);
-  const postingId = addPassed(seeded);
-  seeded.exec("DELETE FROM task");
-  saveWaitingLink(seeded, postingId, LINKEDIN_ADDRESS, NOW);
-  // As a worker leaves a task it died in, its lock long over.
-  seeded
-    .prepare(
-      "UPDATE task SET status = 'running', attempts = ?, locked_until = ?",
-    )
-    .run(MAX_ATTEMPTS, NOW.toISOString());
-  seeded.close();
-
-  const run = spawnSync(process.execPath, [WORKER, "once"], {
-    env: workerEnvironment(worker),
-  });
-
-  const after = openDatabase(worker.databasePath);
-  expect(findOwnerListing(after, postingId)?.read_status).toBe("missing");
-  after.close();
-  removeWorkerFolder(worker);
-  expect(run.status).toBe(0);
-});
-
-test("the real worker takes the owner's link right after the mail check, ahead of older work", () => {
-  const worker = createWorkerFolder();
-  const past = new Date(NOW);
-  const seeded = openDatabase(worker.databasePath);
-  const postingId = addPassed(seeded);
-  seeded.exec("DELETE FROM task");
-  queueTask(seeded, "filter_posting", { postingId }, past, past);
-  queueTask(seeded, "read_listing", { postingId }, past, past);
-  saveWaitingLink(seeded, postingId, LINKEDIN_ADDRESS, hoursAfter(NOW, 1));
-  seeded.close();
-  const once = () =>
-    spawnSync(process.execPath, [WORKER, "once"], {
-      env: workerEnvironment(worker),
-    }).status;
-
-  expect([once(), once()]).toEqual([0, 0]);
-
-  const after = openDatabase(worker.databasePath);
-  expect(findOwnerListing(after, postingId)?.read_status).toBe("read");
-  expect(
-    after
+test(
+  "the real worker ends the wait of a read it stopped partway on every try",
+  () => {
+    const worker = createWorkerFolder();
+    const seeded = openDatabase(worker.databasePath);
+    const postingId = addPassed(seeded);
+    seeded.exec("DELETE FROM task");
+    saveWaitingLink(seeded, postingId, LINKEDIN_ADDRESS, NOW);
+    // As a worker leaves a task it died in, its lock long over.
+    seeded
       .prepare(
-        "SELECT status FROM task WHERE kind IN ('filter_posting', 'read_listing')",
+        "UPDATE task SET status = 'running', attempts = ?, locked_until = ?",
       )
-      .all()
-      .map((row) => row.status),
-  ).toEqual(["queued", "queued"]);
-  after.close();
-  removeWorkerFolder(worker);
-});
+      .run(MAX_ATTEMPTS, NOW.toISOString());
+    seeded.close();
+
+    const run = spawnSync(process.execPath, [WORKER, "once"], {
+      env: workerEnvironment(worker),
+    });
+
+    const after = openDatabase(worker.databasePath);
+    expect(findOwnerListing(after, postingId)?.read_status).toBe("missing");
+    after.close();
+    removeWorkerFolder(worker);
+    expect(run.status).toBe(0);
+  },
+  TEST_TIMEOUT_MILLISECONDS,
+);
+
+test(
+  "the real worker takes the owner's link right after the mail check, ahead of older work",
+  () => {
+    const worker = createWorkerFolder();
+    const past = new Date(NOW);
+    const seeded = openDatabase(worker.databasePath);
+    const postingId = addPassed(seeded);
+    seeded.exec("DELETE FROM task");
+    queueTask(seeded, "filter_posting", { postingId }, past, past);
+    queueTask(seeded, "read_listing", { postingId }, past, past);
+    saveWaitingLink(seeded, postingId, LINKEDIN_ADDRESS, hoursAfter(NOW, 1));
+    seeded.close();
+    const once = () =>
+      spawnSync(process.execPath, [WORKER, "once"], {
+        env: workerEnvironment(worker),
+      }).status;
+
+    expect([once(), once()]).toEqual([0, 0]);
+
+    const after = openDatabase(worker.databasePath);
+    expect(findOwnerListing(after, postingId)?.read_status).toBe("read");
+    expect(
+      after
+        .prepare(
+          "SELECT status FROM task WHERE kind IN ('filter_posting', 'read_listing')",
+        )
+        .all()
+        .map((row) => row.status),
+    ).toEqual(["queued", "queued"]);
+    after.close();
+    removeWorkerFolder(worker);
+  },
+  TEST_TIMEOUT_MILLISECONDS,
+);

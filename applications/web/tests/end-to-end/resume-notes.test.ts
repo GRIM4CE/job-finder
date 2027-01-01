@@ -117,6 +117,14 @@ function commentOn(
 async function seedNotedJob(
   comments: (designId: number) => NewReviewFinding[] = () => [],
   education: readonly string[] = [],
+  {
+    isBuiltBeforeLines = false,
+    isFillerProven = false,
+  }: {
+    readonly isBuiltBeforeLines?: boolean;
+    // Gives the filler bullet a dot too.
+    readonly isFillerProven?: boolean;
+  } = {},
 ): Promise<number> {
   storeBank();
   const { id } = seedFullJob({ description: DESCRIPTION });
@@ -141,6 +149,7 @@ async function seedNotedJob(
       savedJobId: savedJobIdOf(database, id),
       deepReadId: read?.latest.id,
       grade: "B",
+      isBuiltBeforeLines,
       review: { state: "done", findings: comments(design) },
       content: {
         summary: {
@@ -164,7 +173,7 @@ async function seedNotedJob(
         }),
         rowOf(design, { askId: react, match: "soft", reason: "Used React." }),
         rowOf(feed, { askId: react, match: "full", reason: "Names React." }),
-        rowOf(filler, {}),
+        rowOf(filler, isFillerProven ? { askId: react, match: "full" } : {}),
         rowOf(mapView, {
           placement: "missed",
           askId: react,
@@ -466,6 +475,69 @@ test("a reload keeps the notes on, and the job opened from Saved has them off", 
   await expect(paper.getByText(SUMMARY_NOTE)).toHaveCount(0);
   await expect(paper.getByText(SKILLS_NOTE)).toHaveCount(0);
 });
+
+// For each bullet with dots, whether its first dot is on the line of the last
+// character before it that shows.
+function dotsBesideLastWords(page: Page): Promise<boolean[]> {
+  return resumeCard(page)
+    .locator("li", { has: page.locator("span[aria-hidden='true']") })
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const dot = item.querySelector("span[aria-hidden='true']") as Element;
+        const words = document.createRange();
+        words.setStart(item, 0);
+        words.setEndBefore(dot);
+        const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+        const end = document.createRange();
+        while (walker.nextNode() && words.intersectsNode(walker.currentNode)) {
+          const text = walker.currentNode.textContent ?? "";
+          const { length } = text.replace(/[\s\p{Cf}]+$/u, "");
+          if (length > 0) {
+            end.setStart(walker.currentNode, length - 1);
+            end.setEnd(walker.currentNode, length);
+          }
+        }
+        const character = end.getBoundingClientRect();
+        const { top, height } = dot.getBoundingClientRect();
+        const middle = top + height / 2;
+        return middle > character.top && middle < character.bottom;
+      }),
+    );
+}
+
+const PHONE_WIDTHS = Array.from({ length: 71 }, (_, at) => 360 + at);
+
+for (const { resume, isBuiltBeforeLines } of [
+  { resume: "with kept lines", isBuiltBeforeLines: false },
+  { resume: "drawn whole", isBuiltBeforeLines: true },
+]) {
+  test(`at every phone width, a bullet's dots are on the line of its last word, on a resume ${resume}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    const id = await seedNotedJob(undefined, [], {
+      isBuiltBeforeLines,
+      isFillerProven: true,
+    });
+    await openJob(page, id, "?tab=resume&open=resume&notes=on");
+    await expect(noteDots(page)).toHaveCount(4);
+    const lines = resumeCard(page).locator("li [data-resume-line]");
+    await expect(lines.first()).toBeVisible({ visible: !isBuiltBeforeLines });
+    await page.evaluate(() => document.fonts.ready);
+
+    const apart: number[] = [];
+    for (const width of PHONE_WIDTHS) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      const beside = await dotsBesideLastWords(page);
+      expect(beside).toHaveLength(3);
+      if (beside.includes(false)) {
+        apart.push(width);
+      }
+    }
+
+    expect(apart).toEqual([]);
+  });
+}
 
 // The box that holds a comment's words, under a line of the sheet.
 function missBox(page: Page, words: string): Locator {
