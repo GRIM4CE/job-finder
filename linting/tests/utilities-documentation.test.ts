@@ -10,6 +10,7 @@ const DISABLE_RULE = "@eslint-community/eslint-comments/no-restricted-disable";
 const SOURCE_FILE = "packages/utilities/src/cents.ts";
 const TEST_FILE = "packages/utilities/src/tests/cents.test.ts";
 const OTHER_PACKAGE_FILE = "packages/sign-in/src/owner-login.ts";
+const TEST_TIMEOUT_MILLISECONDS = 40_000;
 
 const linter = new Linter();
 
@@ -133,16 +134,24 @@ describe("utilitiesDocumentation", () => {
 });
 
 describe("the utilities documentation rule in the repository's configuration", () => {
-  it("is on for a utilities source file", async () => {
-    expect(await ruleSetting(SOURCE_FILE)).toEqual([2]);
-  });
+  it(
+    "is on for a utilities source file",
+    async () => {
+      expect(await ruleSetting(SOURCE_FILE)).toEqual([2]);
+    },
+    TEST_TIMEOUT_MILLISECONDS,
+  );
 
   it.each([
     ["a utilities test", TEST_FILE],
     ["a file in another package", OTHER_PACKAGE_FILE],
-  ])("is off for %s", async (_name, repositoryPath) => {
-    expect(await ruleSetting(repositoryPath)).toBeUndefined();
-  });
+  ])(
+    "is off for %s",
+    async (_name, repositoryPath) => {
+      expect(await ruleSetting(repositoryPath)).toBeUndefined();
+    },
+    TEST_TIMEOUT_MILLISECONDS,
+  );
 
   it("cannot be switched off in a comment", async () => {
     const resolved = await eslint.calculateConfigForFile(

@@ -1,4 +1,5 @@
-.rows {
+// Weighs nothing, so that a class passed in wins.
+:where(.rows) {
   margin: 0;
   padding: 0;
 }

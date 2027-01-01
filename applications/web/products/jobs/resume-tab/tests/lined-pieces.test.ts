@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { linedPieces } from "../lined-pieces.ts";
+import { linedPieces, splitAtLastWord } from "../lined-pieces.ts";
 import type { Piece } from "../named-skills.ts";
 
 const PIECES: readonly Piece[] = [
@@ -44,5 +44,45 @@ describe("linedPieces", () => {
     ["a word broken in two", ["Built a des", "ign system in React."]],
   ])("gives undefined for lines with %s", (_case, lines) => {
     expect(linedPieces(PIECES, lines)).toBeUndefined();
+  });
+});
+
+describe("splitAtLastWord", () => {
+  const plain = (text: string): Piece => ({ text, tone: undefined });
+  const skill = (text: string): Piece => ({ text, tone: "skill" });
+
+  test.each<[string, Piece[], Piece[], Piece[]]>([
+    [
+      "a last word that is part of a plain piece",
+      [skill("Testing"), plain(" for each release")],
+      [skill("Testing"), plain(" for each ")],
+      [plain("release")],
+    ],
+    [
+      "a last word inside a marked piece that also holds earlier words",
+      [plain("Built a "), skill("design system")],
+      [plain("Built a "), skill("design ")],
+      [skill("system")],
+    ],
+    [
+      "a last word whose full stop is a piece of its own",
+      [plain("Built in "), skill("React"), plain(".")],
+      [plain("Built in ")],
+      [skill("React"), plain(".")],
+    ],
+    [
+      "a text with white space at its end",
+      [plain("Built the forms. \n")],
+      [plain("Built the ")],
+      [plain("forms. \n")],
+    ],
+    [
+      "a text of one word",
+      [skill("Mentoring"), plain(".")],
+      [],
+      [skill("Mentoring"), plain(".")],
+    ],
+  ])("cuts %s", (_case, pieces, before, lastWord) => {
+    expect(splitAtLastWord(pieces)).toEqual([before, lastWord]);
   });
 });

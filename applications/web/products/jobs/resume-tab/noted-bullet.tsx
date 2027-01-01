@@ -221,20 +221,12 @@ export function NotedSummary({ children }: { readonly children: ReactNode }) {
   return <LineButton lineKey={SUMMARY_KEY}>{children}</LineButton>;
 }
 
-// The word joiner keeps them on the line of the bullet's last word.
 function Dots({ asks }: Pick<BulletNotes, "asks">) {
-  return asks.length === 0 ? null : (
-    <>
-      {"\u2060"}
-      <span className={styles.dots}>
-        {asks.map(({ askId, kind, strength }) => (
-          <span key={askId} className={styles.dot}>
-            <StrengthDot kind={kind} strength={strength} />
-          </span>
-        ))}
-      </span>
-    </>
-  );
+  return asks.map(({ askId, kind, strength }) => (
+    <span key={askId} className={styles.dot}>
+      <StrengthDot kind={kind} strength={strength} />
+    </span>
+  ));
 }
 
 // The dots of a bullet, and what they say for a screen reader.

@@ -173,8 +173,8 @@ $sheet-width: 816px;
   margin: 0.25rem 0 0;
 }
 
-// The dots wrap together, with the last word.
-.dots {
+// A bullet's last word and its dots wrap together.
+.ending {
   white-space: nowrap;
 }
 
