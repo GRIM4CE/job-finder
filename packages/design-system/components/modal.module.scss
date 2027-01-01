@@ -1,0 +1,53 @@
+@use "../styles/breakpoints" as *;
+@use "../styles/lifted-surface" as *;
+
+.modal {
+  @include lifted-shadow;
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-card);
+  color: var(--color-body-text);
+
+  @include laptop {
+    width: 38rem;
+    padding: 1rem;
+  }
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--color-control) 40%, transparent);
+  }
+}
+
+// A modal dialog alone does not stop the page behind it from scrolling.
+:global(html):has(.modal[open]) {
+  overflow: hidden;
+}
+
+:global(html):has(.modal[data-keeps-gutter][open]) {
+  scrollbar-gutter: stable;
+}
+
+// Room for the close button, which is placed over the title's row.
+.title {
+  margin: 0;
+  padding-inline-end: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+}
+
+.line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

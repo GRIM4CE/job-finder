@@ -11,6 +11,7 @@ import {
 import { seedScore, seedScoreTask } from "./read-job-state.ts";
 import { countJobs } from "./job-counts.ts";
 import { unreadCard } from "./job-page-screen.ts";
+import { addLinkButton } from "./replace-posting.ts";
 import { cardOf } from "./score-screen.ts";
 import {
   boxOf,
@@ -163,7 +164,7 @@ for (const [name, viewport] of [
   test.describe(`the cards in Search, at the ${name} width`, () => {
     test.use({ viewport });
 
-    test("on an unverified card with no more tries, the line has no button and the card only Dismiss and Save, and the job's page has no Retry and Replace under the line", async ({
+    test("on an unverified card with no more tries, the line ends in Add link and the card has only Dismiss and Save, and the job's page has no Retry and Add link in the line", async ({
       page,
     }) => {
       seedPostings(
@@ -178,31 +179,28 @@ for (const [name, viewport] of [
         .filter({ hasText: "The page could not be read." });
 
       await expect(line).toHaveText(
-        "The page could not be read. No more tries.",
+        "The page could not be read. No more tries. Add link",
       );
-      await expect(line.getByRole("button")).toHaveCount(0);
+      await expect(line.getByRole("button")).toHaveText(["Add link"]);
       await expect(line).toHaveCSS("font-size", "13px");
       await expect(card.getByRole("button")).toHaveText([
         ...COPY_BUTTON_TEXTS,
+        "Add link",
         "Dismiss",
         "Save",
       ]);
 
       await openFirstJob(page);
       const unread = unreadCard(page);
-      await expect(unread.getByRole("button")).toHaveCount(0);
-      const unreadBox = await boxOf(unread);
+      await expect(unread.getByRole("button")).toHaveText(["Add link"]);
+      await expect(unread.getByRole("link")).toHaveCount(0);
       const textBox = await boxOf(unread.getByRole("paragraph"));
-      const replace = await boxOf(
-        unread.getByRole("link", { name: "Replace", exact: true }),
-      );
-      expect(replace.x).toBeGreaterThanOrEqual(unreadBox.x);
-      expect(replace.x + replace.width).toBeLessThanOrEqual(
-        unreadBox.x + unreadBox.width,
-      );
-      expect(replace.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
-      expect(replace.y + replace.height).toBeLessThanOrEqual(
-        unreadBox.y + unreadBox.height,
+      const add = await boxOf(addLinkButton(unread));
+      expect(add.x).toBeGreaterThanOrEqual(textBox.x);
+      expect(add.x + add.width).toBeLessThanOrEqual(textBox.x + textBox.width);
+      expect(add.y).toBeGreaterThanOrEqual(textBox.y);
+      expect(add.y + add.height).toBeLessThanOrEqual(
+        textBox.y + textBox.height,
       );
     });
 

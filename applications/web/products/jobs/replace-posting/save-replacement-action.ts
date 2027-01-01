@@ -17,8 +17,8 @@ import {
 export type ReplacementState =
   (ReplacementRefusal & { readonly typed: ReplacementFields }) | undefined;
 
-// A job saved, dismissed or filtered since the page opened is left as it is,
-// and its page shows what it now is.
+// A job saved, dismissed or filtered since the screen was drawn is left as it
+// is. A page then goes to the job's page, saved or not; a pop-up stays.
 export async function saveReplacement(
   _state: ReplacementState,
   formData: FormData,
@@ -38,5 +38,8 @@ export async function saveReplacement(
     new Date(),
   );
   refreshJobsPages();
+  if (formData.has("inPlace")) {
+    return undefined;
+  }
   redirect(jobAddressFromForm(postingId, formData, "overview"));
 }

@@ -31,6 +31,7 @@
     "./count-bars": "./components/count-bars.tsx",
     "./select": "./components/select.tsx",
     "./switch": "./components/switch.tsx",
+    "./modal": "./components/modal.tsx",
     "./menu-surface": "./styles/menu-surface.scss",
     "./lifted-surface": "./styles/lifted-surface.scss",
     "./scrolling-row": "./styles/scrolling-row.scss",

@@ -21,6 +21,7 @@ import {
   type JobDetails,
 } from "@job-finder/database/job-details-queries";
 import { findOwnerPhone } from "@job-finder/database/owner-contact-queries";
+import { findOwnerListing } from "@job-finder/database/owner-listing-queries";
 import { listOwnerNotes } from "@job-finder/database/owner-note-queries";
 import {
   findResumeLayout,
@@ -65,6 +66,7 @@ import {
   readPageNumber,
   resumePdfAddress,
 } from "../../../../products/jobs/views/page-number";
+import { givenListingOf } from "../../../../products/jobs/replace-posting/replace-forms";
 import { isRebuildOffered } from "../../../../products/jobs/resume-tab/out-of-date";
 import { newestBuildOf } from "../../../../products/jobs/resume-tab/rebuild-link-state";
 import {
@@ -268,6 +270,19 @@ function applicationsAt(database: Database, postingId: number) {
   ];
 }
 
+// The link given for an unread job that is not saved, and whether the page
+// listens for changes.
+function linkAndUpdatesOf(database: Database, job: JobDetails) {
+  const isAwaitingRead = job.savedJob === undefined && isUnread(job);
+  const ownerListing = isAwaitingRead
+    ? givenListingOf(findOwnerListing(database, job.id))
+    : undefined;
+  // Between a read and the filter's verdict an unread job has no page, so it
+  // listens only while the owner's link is read, to show how that ended.
+  const isLive = !isAwaitingRead || ownerListing?.read_status === "waiting";
+  return { ownerListing, isLive };
+}
+
 export default async function JobRoute({
   params,
   searchParams,
@@ -287,9 +302,7 @@ export default async function JobRoute({
     notFound();
   }
   const { rules, ...readProps } = postingReadPropsOf(database, job);
-  // Between a read that works and the filter's verdict an unread job has no
-  // page, so a redraw then would say "Job not found".
-  const isLive = job.savedJob !== undefined || !isUnread(job);
+  const { ownerListing, isLive } = linkAndUpdatesOf(database, job);
   return (
     <JobFrame database={database} view={view}>
       <JobPage
@@ -301,6 +314,7 @@ export default async function JobRoute({
         resume={resumeOf(database, job, { open, notes, size, rules })}
         applications={applicationsAt(database, job.id)}
         foundOn={foundOnOf(job, findFirstSightingSource(database, job.id))}
+        ownerListing={ownerListing}
         {...readProps}
       />
       {isLive ? <LiveUpdates seenMark={seenMark} /> : undefined}

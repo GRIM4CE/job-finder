@@ -48,11 +48,14 @@ beforeEach(() => {
   }).id;
 });
 
-function press(link: string) {
+function press(link: string, fields: Record<string, string> = {}) {
   const formData = new FormData();
   formData.set("postingId", String(postingId));
   formData.set("page", "3");
   formData.set("link", link);
+  for (const [name, value] of Object.entries(fields)) {
+    formData.set(name, value);
+  }
   return readLink(undefined, formData);
 }
 
@@ -89,6 +92,27 @@ describe("readLink", () => {
 
     expect(findOwnerListing(database, postingId)).toBeUndefined();
     expect(shared.redirected).toEqual([`/jobs/${String(postingId)}?page=3`]);
+  });
+
+  test("sent in place, stores the link as it does from a page", async () => {
+    await expect(press(LINK, { inPlace: "true" })).resolves.toBeUndefined();
+
+    expect(findOwnerListing(database, postingId)).toMatchObject({
+      read_status: "waiting",
+      url: LINK,
+    });
+    expect(queuedCount()).toBe(1);
+    expect(shared.redirected).toEqual([]);
+  });
+
+  test("sent in place, goes nowhere for a job saved since", async () => {
+    insertSavedJob(database, postingId, SEEN_AT);
+
+    await expect(press(LINK, { inPlace: "true" })).resolves.toBeUndefined();
+
+    expect(findOwnerListing(database, postingId)).toBeUndefined();
+    expect(queuedCount()).toBe(0);
+    expect(shared.redirected).toEqual([]);
   });
 
   test("does nothing without a session", async () => {

@@ -18,12 +18,20 @@ import styles from "./replace-page.module.scss";
 
 const DESCRIPTION_ROWS = 12;
 
-type ReplaceFormProps = ReplacementFields & {
-  readonly postingId: number;
-  // The list the job was opened from, and its page.
-  readonly openedFrom: JobsView | undefined;
-  readonly page: number;
-};
+// Where a form is sent from: a pop-up, which stays on its screen, or a page,
+// which returns to the job opened from this list and page.
+export type FormPlace =
+  | { readonly isInPlace: true }
+  | {
+      readonly isInPlace?: false;
+      readonly openedFrom: JobsView | undefined;
+      readonly page: number;
+    };
+
+type ReplaceFormProps = ReplacementFields &
+  FormPlace & {
+    readonly postingId: number;
+  };
 
 type Fault = Pick<
   ComponentPropsWithRef<"input">,
@@ -67,14 +75,14 @@ function Fields({
   );
 }
 
-type ListFieldsProps = Pick<ReplaceFormProps, "openedFrom" | "page">;
-
-// Where the job's page is returned to: its list and page.
-export function ListFields({ openedFrom, page }: ListFieldsProps) {
-  return (
+// Tells the action where to go: nowhere, or the job's page with its list.
+export function PlaceFields(place: FormPlace) {
+  return place.isInPlace === true ? (
+    <input type="hidden" name="inPlace" value="true" />
+  ) : (
     <>
-      <input type="hidden" name="openedFrom" value={openedFrom ?? ""} />
-      <input type="hidden" name="page" value={page} />
+      <input type="hidden" name="openedFrom" value={place.openedFrom ?? ""} />
+      <input type="hidden" name="page" value={place.page} />
     </>
   );
 }
@@ -108,12 +116,8 @@ export function useFocusOnFault(state: unknown) {
   return form;
 }
 
-export function ReplaceForm({
-  postingId,
-  openedFrom,
-  page,
-  ...fields
-}: ReplaceFormProps) {
+export function ReplaceForm(props: ReplaceFormProps) {
+  const { postingId, title, company, description } = props;
   const [state, save, isSaving] = useActionState(saveReplacement, undefined);
   const lineId = useId();
   const form = useFocusOnFault(state);
@@ -128,8 +132,11 @@ export function ReplaceForm({
     <form ref={form} action={save}>
       <div className={styles.fields}>
         <input type="hidden" name="postingId" value={postingId} />
-        <ListFields openedFrom={openedFrom} page={page} />
-        <Fields typed={state?.typed ?? fields} faultOf={faultOf} />
+        <PlaceFields {...props} />
+        <Fields
+          typed={state?.typed ?? { title, company, description }}
+          faultOf={faultOf}
+        />
         <Button
           variant="primary"
           type="submit"

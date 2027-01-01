@@ -7,6 +7,8 @@ import type { PostingCardPosting } from "./posting-card";
 import styles from "../posting-details/posting-card.module.scss";
 import { JobCard } from "../posting-details/job-card";
 import { jobAddress } from "../views/page-number";
+import { AddLink } from "../replace-posting/add-link";
+import type { GivenListing } from "../replace-posting/replace-forms";
 
 // A job from a board is read from the start, so no card here has a board's link.
 export type UnverifiedCardPosting = Omit<
@@ -20,6 +22,8 @@ type UnverifiedPostingCardProps = {
   readonly line: string;
   readonly timeText: string;
   readonly applicationLine?: ReactNode;
+  // The link given for the job, if one was.
+  readonly listing: GivenListing | undefined;
   // The page of the list; the job's page returns to it.
   readonly page: number;
 };
@@ -29,6 +33,7 @@ export function UnverifiedPostingCard({
   line,
   timeText,
   applicationLine,
+  listing,
   page,
 }: UnverifiedPostingCardProps) {
   const [isLeaving, leavingWith] = useLeavingCard();
@@ -43,7 +48,8 @@ export function UnverifiedPostingCard({
         titleHref={jobAddress(posting.id, page, "overview", "unverified")}
         note={
           <Text as="p" variant="hint-bad" className={styles.note}>
-            {line}
+            {`${line} `}
+            <AddLink variant="small-text" job={posting} listing={listing} />
           </Text>
         }
         applicationLine={applicationLine}

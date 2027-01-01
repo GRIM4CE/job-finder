@@ -152,6 +152,11 @@
   }
 }
 
+// With no application line, the note is placed in the card's grid itself.
+.bareNote {
+  display: contents;
+}
+
 // The application line and the note, as one row.
 .notes {
   grid-column: 1 / -1;

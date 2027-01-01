@@ -175,7 +175,7 @@ test.describe("the Unverified view", () => {
     await page.goto(UNVERIFIED_VIEW);
   });
 
-  test("has a card with a later try, one with no more tries and one over budget, each with its line, no Retry and Dismiss left of Save, and Retry on the page of the one over budget alone", async ({
+  test("has a card with a later try, one with no more tries and one over budget, each with its line and Add link, no Retry and Dismiss left of Save, and Retry on the page of the one over budget alone", async ({
     page,
   }) => {
     const lines = [
@@ -194,7 +194,7 @@ test.describe("the Unverified view", () => {
       const card = cardOf(page, title);
       await expect(card.getByText(/^Seen \d+ min ago$/)).toBeVisible();
       const line = card.locator("p").filter({ hasText: text });
-      await expect(line).toHaveText(text);
+      await expect(line).toHaveText(`${text} Add link`);
       await expect(line).toHaveCSS("font-size", "13px");
       await expect(line).toHaveCSS("color", RED);
       await expect(retryButton(card)).toHaveCount(0);
@@ -215,7 +215,9 @@ test.describe("the Unverified view", () => {
         .getByText(title, { exact: true })
         .click();
       const unread = unreadCard(page);
-      await expect(unread.getByRole("paragraph")).toHaveText(text);
+      await expect(unread.getByRole("paragraph")).toHaveText(
+        `${text} Add link`,
+      );
       await expect(unread.getByRole("paragraph")).toHaveCSS("color", RED);
       await expect(unread.getByRole("paragraph")).toHaveCSS(
         "font-size",

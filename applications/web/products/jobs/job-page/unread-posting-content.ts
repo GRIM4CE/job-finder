@@ -6,7 +6,7 @@ export type UnreadPosting = {
   readonly heading: string;
   readonly text: string;
   readonly hasRetry: boolean;
-  readonly hasReplace: boolean;
+  readonly hasAddLink: boolean;
 };
 
 type UnreadJob = Pick<
@@ -32,6 +32,6 @@ export function unreadPostingOf(
     heading:
       job.read_task_status === null ? "Could not be read" : "Not read yet",
     ...unreadLineOf(job, now),
-    hasReplace: job.savedJob === undefined,
+    hasAddLink: job.savedJob === undefined,
   };
 }

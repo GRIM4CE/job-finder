@@ -5,7 +5,7 @@ import { failedLinkLine } from "../link-words";
 describe("failedLinkLine", () => {
   test("says the page had no description only for that stored value", () => {
     expect(failedLinkLine(NO_DESCRIPTION_MESSAGE)).toBe(
-      "That page had no description.",
+      "That page had no description. Add the title and description.",
     );
   });
 
@@ -15,6 +15,8 @@ describe("failedLinkLine", () => {
     "The job was saved or dismissed.",
     null,
   ])("says the link could not be read for %s", (lastError) => {
-    expect(failedLinkLine(lastError)).toBe("That link could not be read.");
+    expect(failedLinkLine(lastError)).toBe(
+      "That link could not be read. Add the title and description.",
+    );
   });
 });

@@ -1,20 +1,21 @@
 "use client";
 
-import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { BusyDots } from "@job-finder/design-system/busy-dots";
 import { Button } from "@job-finder/design-system/button";
 import { TextField } from "@job-finder/design-system/text-field";
 import { useActionState, useId } from "react";
 import { LINK_TITLE } from "./link-words";
 import { readLink } from "./read-link-action";
-import { ListFields, RefusalLine, useFocusOnFault } from "./replace-form";
+import {
+  type FormPlace,
+  PlaceFields,
+  RefusalLine,
+  useFocusOnFault,
+} from "./replace-form";
 import styles from "./replace-page.module.scss";
 
-type LinkFormProps = {
+type LinkFormProps = FormPlace & {
   readonly postingId: number;
-  // The list the job was opened from, and its page.
-  readonly openedFrom: JobsView | undefined;
-  readonly page: number;
   // The link given last, empty when none was.
   readonly url: string;
   readonly isReading: boolean;
@@ -80,24 +81,23 @@ function LinkRow({
   );
 }
 
-// The link and Read on one line, with the line about the link under it.
-export function LinkForm({
-  postingId,
-  openedFrom,
-  page,
-  url,
-  isReading,
-  failedLine,
-}: LinkFormProps) {
+// The link and Read on one line, with the line about the link under it. In a
+// pop-up that line keeps its height even with nothing under it.
+export function LinkForm(props: LinkFormProps) {
+  const { postingId, url, isReading, failedLine } = props;
   const [state, read, isSending] = useActionState(readLink, undefined);
   const lineId = useId();
   const form = useFocusOnFault(state);
   const message = isSending ? undefined : (state?.message ?? failedLine);
+  const className =
+    props.isInPlace === true
+      ? `${styles.linkForm} ${styles.inPlace}`
+      : styles.linkForm;
   return (
-    <form ref={form} action={read} className={styles.linkForm}>
+    <form ref={form} action={read} className={className}>
       <div className={styles.linkRow}>
         <input type="hidden" name="postingId" value={postingId} />
-        <ListFields openedFrom={openedFrom} page={page} />
+        <PlaceFields {...props} />
         <LinkRow
           url={state?.typed ?? url}
           isReading={isReading}

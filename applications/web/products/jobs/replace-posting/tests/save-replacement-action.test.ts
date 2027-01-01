@@ -74,6 +74,22 @@ describe("saveReplacement", () => {
     expect(shared.redirected).toEqual([`/jobs/${String(postingId)}?page=3`]);
   });
 
+  test("sent in place, saves as it does from a page and goes nowhere", async () => {
+    await expect(press({ inPlace: "true" })).resolves.toBeUndefined();
+    expect(findOwnerListing(database, postingId)).toMatchObject({
+      read_status: "typed",
+      description: "Build the editor.",
+    });
+    expect(shared.redirected).toEqual([]);
+  });
+
+  test("sent in place, goes nowhere for a job saved since", async () => {
+    insertSavedJob(database, postingId, SEEN_AT);
+    await expect(press({ inPlace: "true" })).resolves.toBeUndefined();
+    expect(findOwnerListing(database, postingId)).toBeUndefined();
+    expect(shared.redirected).toEqual([]);
+  });
+
   test("stays, with what was typed, when a field is empty", async () => {
     const state = await press({ title: " " });
     expect(state?.typed.title).toBe(" ");

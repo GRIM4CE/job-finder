@@ -1,3 +1,5 @@
+@use "@job-finder/design-system/breakpoints" as *;
+
 // The title's link sits above the layer that makes a whole card open its own
 // page, so a press on it opens the other job.
 .link {
@@ -20,6 +22,15 @@
 .line {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+// Above the touch area of a control under it, so a press on its words is its
+// own.
+.neverShow {
+  @include phone {
+    position: relative;
+    z-index: 2;
+  }
 }
 
 .card {

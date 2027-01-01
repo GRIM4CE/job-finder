@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getSharedDatabase } from "@job-finder/database/database-connection";
 import { findMailAccount } from "@job-finder/database/mail-account-queries";
+import { findOwnerListing } from "@job-finder/database/owner-listing-queries";
 import {
   readSearchSwitches,
   type SearchSwitches,
@@ -41,6 +42,7 @@ import { cardTagsOf } from "../posting-asks/card-tags";
 import { readOwnerFacts } from "../posting-asks/owner-facts";
 import { type CardDates, cardDatesOf } from "../posting-details/move-lines";
 import { postingTimeText } from "../posting-details/posting-text";
+import { givenListingOf } from "../replace-posting/replace-forms";
 import { unreadLineOf } from "../posting-details/unread-line-text";
 import { SavedJobCard } from "../saved-job-card/saved-job-card";
 import {
@@ -166,6 +168,7 @@ type UnverifiedListProps = {
 function UnverifiedList({ postings, page, pageCount }: UnverifiedListProps) {
   const now = new Date();
   const timeZone = serverTimeZone();
+  const database = getSharedDatabase(process.env);
   return (
     <>
       <ul className={styles.list}>
@@ -180,6 +183,7 @@ function UnverifiedList({ postings, page, pageCount }: UnverifiedListProps) {
               timeZone,
             )}
             applicationLine={applicationLineFor(posting.id, now, timeZone)}
+            listing={givenListingOf(findOwnerListing(database, posting.id))}
             page={page}
           />
         ))}
