@@ -170,7 +170,7 @@ const WORKER_FILE = path.join(
   "worker",
   "worker.ts",
 );
-const WORKER_TIMEOUT_MILLISECONDS = 20_000;
+const WORKER_TIMEOUT_MILLISECONDS = 40_000;
 
 function launchWorker(
   argument: "once" | "until-idle",

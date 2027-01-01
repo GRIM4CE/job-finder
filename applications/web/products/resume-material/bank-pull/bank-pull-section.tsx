@@ -52,7 +52,7 @@ export async function BankPullSection() {
   const database = getSharedDatabase(process.env);
   const newest = getNewestBankVersion(database);
   return (
-    <SectionCard heading="Bank pull" className={styles.section}>
+    <SectionCard heading="Bank pull">
       <AddressForm savedAddress={getBankSource(database)?.address ?? ""} />
       {newest === undefined ? (
         <Text as="p" variant="muted" className={styles.nothing}>
