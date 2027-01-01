@@ -1,6 +1,10 @@
-import { NO_ADDRESS_MESSAGE } from "@job-finder/database/listing-errors";
+import {
+  NO_ADDRESS_MESSAGE,
+  siteAnsweredMessage,
+} from "@job-finder/database/listing-errors";
 import { expect } from "@playwright/test";
 import {
+  closeButton,
   COMPANY,
   failOwnerLink,
   fieldIn,
@@ -12,7 +16,8 @@ import {
   TOUCH_REACH,
   UNREAD_KEY,
 } from "./add-link-screen.ts";
-import { test } from "./database-state.ts";
+import { minutesAgo, posting, test } from "./database-state.ts";
+import { seedFailedRead } from "./failed-reads.ts";
 import { addressOf, seedMovedJob, unreadCard } from "./job-page-screen.ts";
 import {
   addLinkButton,
@@ -38,6 +43,7 @@ const NOT_A_LINK_LINE = "Enter a link that starts with https://.";
 const LAPTOP_WIDTH_OF_POP_UP = 608;
 const PHONE_MARGIN = 16;
 const SHORT_WINDOW = { width: 390, height: 500 };
+const NARROW_PHONE = { width: 360, height: 844 };
 
 for (const viewport of [PHONE, LAPTOP]) {
   test.describe(`Add link on an Unverified card at ${String(viewport.width)} px wide`, () => {
@@ -55,6 +61,12 @@ for (const viewport of [PHONE, LAPTOP]) {
       const popUp = await openPopUp(card, page);
 
       await expect(popUp.getByRole("heading")).toHaveText(REPLACE_TITLE);
+      const title = await boxOf(popUp.getByRole("heading"));
+      const close = await boxOf(closeButton(popUp));
+      expect(close.y + close.height / 2).toBeCloseTo(
+        title.y + title.height / 2,
+        0,
+      );
       await expect(popUp.getByText(`${TITLE}, ${COMPANY}`)).toBeVisible();
       await expect(linkFieldIn(popUp)).toHaveValue("");
       await expect(linkFieldIn(popUp)).toBeFocused();
@@ -154,6 +166,45 @@ test.describe("Add link on a phone", () => {
     expect(add.y + add.height / 2 - y).toBeLessThanOrEqual(TOUCH_REACH);
 
     const isItsOwn = await button.evaluate(
+      (element, [atX, atY]) => document.elementFromPoint(atX, atY) === element,
+      [x, y] as const,
+    );
+
+    expect(isItsOwn).toBe(true);
+  });
+});
+
+test.describe("Add link on a narrow phone", () => {
+  test.use({ viewport: NARROW_PHONE });
+
+  test("leaves the posting link its own press where its touch area reaches it", async ({
+    page,
+  }) => {
+    // Seen minutes ago with a try to come, so the red line and the foot each
+    // take two rows, which puts the posting link right under Add link.
+    seedFailedRead(
+      posting({
+        key: UNREAD_KEY,
+        title: TITLE,
+        company: COMPANY,
+        firstSeenAt: minutesAgo(3),
+      }),
+      { error: siteAnsweredMessage(429), nextTryInMinutes: 60 },
+    );
+    await startSignedIn(page);
+    await page.goto(UNVERIFIED_VIEW);
+    const card = cardOf(page, TITLE);
+    const link = card.getByRole("link", { name: /posting/i });
+    const own = await boxOf(link);
+    const add = await boxOf(addLinkButton(card));
+    // The top of its words, as near under the middle of Add link as it goes.
+    const middle = add.x + add.width / 2;
+    const x = Math.min(Math.max(middle, own.x + 1), own.x + own.width - 1);
+    const y = own.y + 1;
+    expect(Math.abs(x - middle)).toBeLessThanOrEqual(TOUCH_REACH);
+    expect(y - (add.y + add.height / 2)).toBeLessThanOrEqual(TOUCH_REACH);
+
+    const isItsOwn = await link.evaluate(
       (element, [atX, atY]) => document.elementFromPoint(atX, atY) === element,
       [x, y] as const,
     );
