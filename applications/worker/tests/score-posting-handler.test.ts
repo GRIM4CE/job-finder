@@ -337,6 +337,20 @@ describe("the score_posting handler, scoring", () => {
     ]);
   });
 
+  test.each(["Document editing software", null])(
+    "stores the answer's company label %j as the score's",
+    async (companyLabel) => {
+      addProfile();
+      const postingId = addScorable();
+
+      await run(claudeStub(answer({ companyLabel })), { postingId });
+
+      expect(findLatestScore(database, postingId)?.company_label).toBe(
+        companyLabel,
+      );
+    },
+  );
+
   test("keeps a score from claude-opus-5-5 for the latest profile version", async () => {
     addProfile();
     const postingId = addScorable();

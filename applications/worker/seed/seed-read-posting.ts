@@ -60,6 +60,7 @@ export type SeedScore = {
   readonly canDo: number;
   readonly wantIt: number;
   readonly worthApplying: number;
+  readonly companyLabel?: string;
 };
 
 export type SeedFilteredRule = {

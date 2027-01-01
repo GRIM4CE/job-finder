@@ -12,7 +12,13 @@ import { jobAddress } from "../views/page-number";
 
 export type PostingCardPosting = Pick<
   NewPostingRow,
-  "id" | "title" | "company" | "location" | "url" | "link_board"
+  | "id"
+  | "title"
+  | "company"
+  | "location"
+  | "url"
+  | "link_board"
+  | "company_label"
 > & {
   readonly industry: string | null;
   readonly is_agency: 0 | 1;
@@ -51,6 +57,7 @@ export function PostingCard({
         company={posting.company}
         location={posting.location}
         industry={posting.industry}
+        companyLabel={posting.company_label}
         isAgency={posting.is_agency === 1}
         url={posting.url}
         linkBoard={posting.link_board}

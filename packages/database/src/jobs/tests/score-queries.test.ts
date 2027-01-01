@@ -16,6 +16,7 @@ import {
   queueScoreOnRequest,
   queueScorePosting,
   queueScoresForUnscoredPostings,
+  replaceScore,
 } from "../score-queries.ts";
 import { addPosting, SAVED_AT } from "./saved-job-state.ts";
 
@@ -216,6 +217,48 @@ describe("insertScore and findLatestScore", () => {
     insertScore(database, scoreOf(scored.id, profile, 88));
 
     expect(findLatestScore(database, other.id)).toBeUndefined();
+  });
+});
+
+describe("the company label of a score", () => {
+  test("insertScore stores it, and stores null without one", () => {
+    const profile = addProfile();
+    const labeled = addPosting(database, "a").id;
+    const bare = addPosting(database, "b").id;
+
+    insertScore(database, {
+      ...scoreOf(labeled, profile, 88),
+      companyLabel: "Payroll software",
+    });
+    insertScore(database, scoreOf(bare, profile, 88));
+
+    expect(findLatestScore(database, labeled)?.company_label).toBe(
+      "Payroll software",
+    );
+    expect(findLatestScore(database, bare)?.company_label).toBeNull();
+  });
+
+  test("replaceScore writes a new label over the old one, and null over a label", () => {
+    const profile = addProfile();
+    const { id } = addPosting(database, "a");
+    insertScore(database, {
+      ...scoreOf(id, profile, 88),
+      companyLabel: "Payroll software",
+    });
+
+    replaceScore(database, {
+      ...scoreOf(id, profile, 88),
+      companyLabel: "Hospital network",
+    });
+    expect(findLatestScore(database, id)?.company_label).toBe(
+      "Hospital network",
+    );
+
+    replaceScore(database, scoreOf(id, profile, 88));
+    expect(findLatestScore(database, id)?.company_label).toBeNull();
+    expect(
+      database.prepare("SELECT count(*) AS rows FROM score").get(),
+    ).toMatchObject({ rows: 1 });
   });
 });
 

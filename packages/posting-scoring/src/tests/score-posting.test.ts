@@ -267,6 +267,7 @@ describe("scorePosting, the request", () => {
       "worthApplying",
       "reasons",
       "summary",
+      "companyLabel",
       "summarySections",
     ]);
     expect(Object.keys(properties)).toEqual(schema.required);

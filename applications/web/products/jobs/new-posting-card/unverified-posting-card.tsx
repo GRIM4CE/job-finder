@@ -13,7 +13,7 @@ import type { GivenListing } from "../replace-posting/replace-forms";
 // A job from a board is read from the start, so no card here has a board's link.
 export type UnverifiedCardPosting = Omit<
   PostingCardPosting,
-  "industry" | "link_board"
+  "industry" | "link_board" | "company_label"
 >;
 
 type UnverifiedPostingCardProps = {

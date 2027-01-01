@@ -32,7 +32,7 @@ function score(
   postingId: number,
   profileVersionId: number,
   worthApplying: number,
-  extra: { summary?: string } = {},
+  extra: { summary?: string; companyLabel?: string } = {},
 ): void {
   insertScore(database, {
     postingId,
@@ -114,6 +114,33 @@ describe("listSavedJobs with a score and a listing", () => {
       title: "No Listing",
       industry: null,
       worth_applying: null,
+    });
+  });
+});
+
+describe("listSavedJobs with a company label", () => {
+  test("returns the latest score's label, null when it has none or there is no score, and the listing's industry either way", () => {
+    const labeled = saveNew(database, "labeled");
+    const dropped = saveNew(database, "dropped");
+    saveNew(database, "unscored");
+    database.prepare("UPDATE listing SET industry = 'Software'").run();
+    const first = addProfile();
+    const second = addProfile();
+    score(labeled.posting_id, first, 50, { companyLabel: "Payroll software" });
+    score(labeled.posting_id, second, 80, { companyLabel: "Hospital network" });
+    score(dropped.posting_id, first, 50, { companyLabel: "Payroll software" });
+    score(dropped.posting_id, second, 80);
+
+    const jobs = listSavedJobs(database, "saved", { limit: LIMIT });
+
+    expect(
+      Object.fromEntries(
+        jobs.map((job) => [job.title, [job.company_label, job.industry]]),
+      ),
+    ).toEqual({
+      "Title labeled": ["Hospital network", "Software"],
+      "Title dropped": [null, "Software"],
+      "Title unscored": [null, "Software"],
     });
   });
 });
