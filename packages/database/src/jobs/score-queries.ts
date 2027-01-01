@@ -47,6 +47,7 @@ export type ScoreRow = {
   readonly tech_tags: string | null;
   // JSON of SummarySections, null for a score made before the column.
   readonly summary_sections: string | null;
+  readonly company_label: string | null;
 };
 
 export type SummarySections = {
@@ -74,6 +75,7 @@ export type NewScore = {
   readonly summary?: string;
   // A score made before migration 0016 has none.
   readonly summarySections?: SummarySections;
+  readonly companyLabel?: string;
 };
 
 // Undefined when the column is null or does not hold the three reasons.
@@ -183,8 +185,9 @@ function writeScore(
     .prepare(
       `${insert} INTO score
          (posting_id, profile_version_id, can_do, want_it, worth_applying,
-          reasons, basis, model, created_at, summary, summary_sections)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ${onConflict}`,
+          reasons, basis, model, created_at, summary, summary_sections,
+          company_label)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ${onConflict}`,
     )
     .run(
       score.postingId,
@@ -200,6 +203,7 @@ function writeScore(
       score.summarySections === undefined
         ? null
         : JSON.stringify(score.summarySections),
+      score.companyLabel ?? null,
     );
 }
 
@@ -220,7 +224,8 @@ export function replaceScore(database: Database, score: NewScore): void {
           reasons = excluded.reasons, basis = excluded.basis,
           model = excluded.model, created_at = excluded.created_at,
           summary = excluded.summary, tech_tags = NULL,
-          summary_sections = excluded.summary_sections`,
+          summary_sections = excluded.summary_sections,
+          company_label = excluded.company_label`,
   });
 }
 

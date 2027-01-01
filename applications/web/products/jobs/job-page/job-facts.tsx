@@ -6,7 +6,7 @@ import { isFilled } from "@job-finder/utilities/text-checks";
 import type { ReactNode } from "react";
 import { RouteLink } from "../../../layout/route-link";
 import { AgencySelect } from "../agency-choice/agency-select";
-import { postingTimeRow } from "../posting-details/posting-text";
+import { postingTimeRow, shownIndustry } from "../posting-details/posting-text";
 import styles from "./job-page.module.scss";
 import { payTextOf } from "./pay-text";
 
@@ -56,8 +56,10 @@ function rowsOf({
     name: "Location",
     text: isFilled(job.location) ? job.location : NOT_STATED_TEXT,
   });
-  if (isRead && isFilled(job.industry)) {
-    rows.push({ name: "Industry", text: job.industry });
+  // Passed as false for every job: an agency's page keeps this row.
+  const industry = shownIndustry(job.company_label, job.industry, false);
+  if (isRead && industry !== undefined) {
+    rows.push({ name: "Industry", text: industry });
   }
   rows.push({
     name: "Agency",

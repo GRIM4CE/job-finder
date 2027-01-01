@@ -164,6 +164,7 @@ export function createScorePosting({
       reasons: score.reasons,
       summary: score.summary,
       summarySections: score.summarySections,
+      companyLabel: score.companyLabel,
       basis: "full_description",
       model: SCORING_MODEL,
       createdAt: now.toISOString(),

@@ -29,6 +29,7 @@ export const SCORING_MODEL = "claude-opus-5-6";
 export const NO_BANK_MESSAGE = "No resume bank to score against.";
 const MAX_TOKENS = 16_000;
 const HIGHEST_SCORE = 100;
+const LONGEST_COMPANY_LABEL = 40;
 const MOST_ITEMS: Readonly<Record<keyof SummarySections, number>> = {
   theJob: 5,
   payAndBenefits: 5,
@@ -60,6 +61,7 @@ Do not lower a score because the job is a contract or because an agency posts it
 Also describe the job itself.
 
 - summary: one plain sentence, about 20 words at most, saying what the work of the job is.
+- companyLabel: two to four words, 40 characters at most, naming what the company makes, sells or does, such as "Payroll software", "Technology consulting" or "Hospital network". Go by what the company sells, or by what this team builds when the posting says so. It is not the job, not a slogan and not the company's name. When a recruiter or agency lists the job for another company, label that company. When the posting does not say what the company does, give null.
 
 Then summarize the job in two lists, so that the owner can compare jobs quickly. Each item is one short plain phrase, about 15 words at most.
 
@@ -115,6 +117,16 @@ const SCORE_SCHEMA = {
       description:
         "One plain sentence, about 20 words at most, on what the work is.",
     },
+    companyLabel: {
+      anyOf: [
+        {
+          type: "string",
+          description:
+            "Two to four words on what the company makes, sells or does.",
+        },
+        { type: "null" },
+      ],
+    },
     summarySections: {
       type: "object",
       properties: {
@@ -142,6 +154,7 @@ const SCORE_SCHEMA = {
     "worthApplying",
     "reasons",
     "summary",
+    "companyLabel",
     "summarySections",
   ],
   additionalProperties: false,
@@ -164,6 +177,7 @@ export type PostingScore = {
     readonly worthApplying: string;
   };
   readonly summary: string;
+  readonly companyLabel: string | undefined;
   // Each list is trimmed, without empty items and cut to its limit.
   readonly summarySections: SummarySections;
 };
@@ -245,6 +259,14 @@ function summaryOf(value: unknown): string {
   return text;
 }
 
+// A label over the limit is dropped, not cut, and never fails the score.
+function companyLabelOf(value: unknown): string | undefined {
+  const text = trimmedText(value);
+  return text !== undefined && text.length <= LONGEST_COMPANY_LABEL
+    ? text
+    : undefined;
+}
+
 // An answer without the list cannot be used, though it is not kept.
 function checkRuledOut(value: unknown): void {
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
@@ -296,6 +318,7 @@ function scoreFrom(answer: unknown): PostingScore {
       worthApplying: reasonOf(reasons.worthApplying, "worth applying"),
     },
     summary: summaryOf(answer.summary),
+    companyLabel: companyLabelOf(answer.companyLabel),
     summarySections: summarySectionsOf(answer.summarySections),
   };
 }

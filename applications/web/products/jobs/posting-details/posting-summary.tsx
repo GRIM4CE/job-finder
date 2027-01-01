@@ -9,6 +9,7 @@ import {
   companyLineText,
   postingLinkName,
   postingLinkText,
+  shownIndustry,
 } from "./posting-text";
 
 type PostingSummaryProps = {
@@ -16,28 +17,32 @@ type PostingSummaryProps = {
   readonly company: string;
   readonly location?: string | null;
   readonly industry?: string | null;
+  readonly companyLabel?: string | null;
   readonly isAgency?: boolean;
   readonly titleHref?: string;
 };
 
-// The mark takes the industry's place, after the company's name. The line
-// always starts with the company, so what follows it is cut off by length. The
-// name's own span takes the chip color while its copy button is pointed at.
+// An agency's mark follows the company's name. The line always starts with the
+// company, so what follows it is cut off by length. The name's own span takes
+// the chip color while its copy button is pointed at.
 function CompanyLine({
   company,
   location,
   industry,
+  companyLabel,
   isAgency,
 }: Pick<
   PostingSummaryProps,
-  "company" | "location" | "industry" | "isAgency"
+  "company" | "location" | "industry" | "companyLabel" | "isAgency"
 >) {
   const name = <span className={styles.companyName}>{company}</span>;
+  const shown = shownIndustry(companyLabel, industry, isAgency === true);
+  const rest = companyLineText(company, location, shown).slice(company.length);
   if (isAgency !== true) {
     return (
       <>
         {name}
-        {companyLineText(company, location, industry).slice(company.length)}
+        {rest}
       </>
     );
   }
@@ -47,7 +52,7 @@ function CompanyLine({
       <Text as="span" variant="medium-hint">
         (agency)
       </Text>
-      {companyLineText(company, location).slice(company.length)}
+      {rest}
     </>
   );
 }

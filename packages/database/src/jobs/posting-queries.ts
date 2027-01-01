@@ -94,7 +94,7 @@ export function recordPostingSeen(
 }
 
 // The score's fields are null when the posting has none; summary also when the
-// score predates it.
+// score predates it, and company_label when the score has no label.
 export type NewPostingRow = PostingRow & {
   // The board whose link url is, null for any other link.
   readonly link_board: JobBoard | null;
@@ -102,6 +102,7 @@ export type NewPostingRow = PostingRow & {
   readonly industry: string | null;
   readonly posted_at: string | null;
   readonly summary: string | null;
+  readonly company_label: string | null;
   readonly can_do: number | null;
   readonly want_it: number | null;
   readonly worth_applying: number | null;
@@ -206,7 +207,7 @@ export function listFeedPostings(
               listing.industry, listing.posted_at,
               ${IS_AGENCY_SQL} AS is_agency,
               score.can_do, score.want_it, score.worth_applying,
-              score.summary,
+              score.summary, score.company_label,
               ${newestScoreTaskStatusSql("posting.id")} AS score_task_status,
               EXISTS (SELECT 1 FROM profile_version) AS has_profile,
               ${POSTING_READ_SQL}

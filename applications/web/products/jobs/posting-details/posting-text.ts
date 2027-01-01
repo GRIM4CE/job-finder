@@ -1,4 +1,5 @@
 import type { JobBoard } from "@job-finder/database/board-job-queries";
+import { isFilled } from "@job-finder/utilities/text-checks";
 import { elapsedTimeText } from "@job-finder/utilities/time-formatting";
 import { boardName } from "./alert-site";
 
@@ -20,6 +21,19 @@ export function companyLineText(
   return hasIndustry
     ? `${company}, ${industry}, ${place}`
     : `${company}, ${place}`;
+}
+
+// For an agency, the posting page's industry is the agency's own, not the
+// hiring company's, so it is left out.
+export function shownIndustry(
+  companyLabel: string | null | undefined,
+  industry: string | null | undefined,
+  isAgency: boolean,
+): string | undefined {
+  if (isFilled(companyLabel)) {
+    return companyLabel;
+  }
+  return !isAgency && isFilled(industry) ? industry : undefined;
 }
 
 // A board is named on the link that goes to it. linkBoard is null for any

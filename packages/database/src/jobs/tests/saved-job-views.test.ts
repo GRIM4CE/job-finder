@@ -121,6 +121,7 @@ describe("listSavedJobs", () => {
       want_it: null,
       worth_applying: null,
       summary: null,
+      company_label: null,
       resume_state: null,
       resume_error: null,
       has_built_resume: 0,

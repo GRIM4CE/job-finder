@@ -59,6 +59,7 @@ function asNew(row: PostingRow) {
     is_agency: 0,
     posted_at: null,
     summary: null,
+    company_label: null,
     can_do: null,
     want_it: null,
     worth_applying: null,

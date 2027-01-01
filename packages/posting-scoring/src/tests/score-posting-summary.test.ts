@@ -78,6 +78,70 @@ describe("scorePosting, the summary", () => {
   });
 });
 
+const COMPANY_LABEL_LINE = `- companyLabel: two to four words, 40 characters at most, naming what the company makes, sells or does, such as "Payroll software", "Technology consulting" or "Hospital network". Go by what the company sells, or by what this team builds when the posting says so. It is not the job, not a slogan and not the company's name. When a recruiter or agency lists the job for another company, label that company. When the posting does not say what the company does, give null.`;
+
+describe("scorePosting, the company label", () => {
+  const FORTY = "Scheduling software for regional clinics";
+
+  async function labelOf(companyLabel: unknown) {
+    const { client } = clientAnswering({ ...ANSWER, companyLabel });
+    return (await scorePosting(client, INPUT)).companyLabel;
+  }
+
+  test("asks for the label right after the summary, in these words, and requires it as text or null", async () => {
+    const { client, create } = clientAnswering(ANSWER);
+
+    await scorePosting(client, INPUT);
+
+    const [params] = create.mock.calls[0];
+    const lines = String(params.system).split("\n");
+    const summaryAt = lines.findIndex((line) => line.startsWith("- summary:"));
+    expect(summaryAt).toBeGreaterThanOrEqual(0);
+    expect(lines[summaryAt + 1]).toBe(COMPANY_LABEL_LINE);
+    const schema = params.output_config?.format?.schema as {
+      properties: Record<string, unknown>;
+      required: string[];
+    };
+    expect(schema.required).toContain("companyLabel");
+    expect(schema.properties.companyLabel).toEqual({
+      anyOf: [
+        {
+          type: "string",
+          description:
+            "Two to four words on what the company makes, sells or does.",
+        },
+        { type: "null" },
+      ],
+    });
+  });
+
+  test("keeps the label trimmed, and one of exactly 40 characters", async () => {
+    expect(await labelOf("  Payroll software\n")).toBe("Payroll software");
+    expect(FORTY).toHaveLength(40);
+    expect(await labelOf(FORTY)).toBe(FORTY);
+    expect(await labelOf(` ${FORTY} `)).toBe(FORTY);
+  });
+
+  test.each([
+    ["null", null],
+    ["missing", undefined],
+    ["not text", 7],
+    ["empty", ""],
+    ["blank", "  \n"],
+    ["41 characters long", `${FORTY}s`],
+  ])(
+    "gives no label, and still the score, for one that is %s",
+    async (_name, companyLabel) => {
+      const { client } = clientAnswering({ ...ANSWER, companyLabel });
+
+      const score = await scorePosting(client, INPUT);
+
+      expect(score.companyLabel).toBeUndefined();
+      expect(score.worthApplying).toBe(ANSWER.worthApplying);
+    },
+  );
+});
+
 describe("scorePosting, the summary sections", () => {
   const MANY = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
