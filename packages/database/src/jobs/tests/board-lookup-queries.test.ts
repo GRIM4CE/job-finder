@@ -296,6 +296,7 @@ describe("a job read from a company's board", () => {
           company: "Harbor & Finch",
           title: "Product Engineer",
           url: COMPANY_LINK,
+          postedAt: MONTH_AGO,
         },
         later,
       ),

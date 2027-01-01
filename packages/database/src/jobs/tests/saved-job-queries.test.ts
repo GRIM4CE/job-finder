@@ -47,6 +47,7 @@ describe("insertSavedJob", () => {
       origin: "app",
       saved_at: SAVED_AT,
       updated_at: SAVED_AT,
+      never_show_at: null,
     });
     expect(rowsOf(database, "saved_job")).toEqual([saved]);
     expect(rowsOf(database, "status_event")).toEqual([

@@ -79,6 +79,8 @@ export type ReadPostingSpec = {
   readonly isListingMissing?: boolean;
   // A try failed, and the next is this many hours ahead.
   readonly nextTryInHours?: number;
+  // Another posting of the same job has the plain link.
+  readonly isPostedAgain?: boolean;
   // The alert gave no link, so the page could not be asked for.
   readonly hasNoLink?: boolean;
   // Too little text to be read, so the posting is marked.
@@ -354,6 +356,15 @@ function seedUnreadListing(
   return true;
 }
 
+function addressOf(spec: ReadPostingSpec, key: string): string | undefined {
+  if (spec.hasNoLink === true) {
+    return undefined;
+  }
+  return spec.isPostedAgain === true
+    ? `${addressFor(key)}-again`
+    : addressFor(key);
+}
+
 // saveListingRead queues a filter task for each posting. The seed writes the
 // verdicts itself, so the caller finishes those tasks.
 export function seedReadPosting(
@@ -367,7 +378,7 @@ export function seedReadPosting(
     title: spec.title,
     company: spec.company,
     location: spec.location,
-    url: spec.hasNoLink === true ? undefined : addressFor(key),
+    url: addressOf(spec, key),
     firstSeenAt: hoursAgo(spec.hoursOld + 1),
     lastSeenAt: hoursAgo(0),
   });

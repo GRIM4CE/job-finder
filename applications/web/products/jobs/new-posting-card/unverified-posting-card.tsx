@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Text } from "@job-finder/design-system/text";
-import { CardActions, useLeavingCard } from "./card-parts";
+import { CardActions, LeavingCardContext, useLeavingCard } from "./card-parts";
 import type { PostingCardPosting } from "./posting-card";
 import styles from "../posting-details/posting-card.module.scss";
 import { JobCard } from "../posting-details/job-card";
@@ -33,22 +33,24 @@ export function UnverifiedPostingCard({
 }: UnverifiedPostingCardProps) {
   const [isLeaving, leavingWith] = useLeavingCard();
   return (
-    <JobCard
-      title={posting.title}
-      company={posting.company}
-      location={posting.location}
-      isAgency={posting.is_agency === 1}
-      url={posting.url}
-      titleHref={jobAddress(posting.id, page, "overview", "unverified")}
-      note={
-        <Text as="p" variant="hint-bad" className={styles.note}>
-          {line}
-        </Text>
-      }
-      applicationLine={applicationLine}
-      timeText={timeText}
-      end={<CardActions postingId={posting.id} leavingWith={leavingWith} />}
-      isLeaving={isLeaving}
-    />
+    <LeavingCardContext value={leavingWith}>
+      <JobCard
+        title={posting.title}
+        company={posting.company}
+        location={posting.location}
+        isAgency={posting.is_agency === 1}
+        url={posting.url}
+        titleHref={jobAddress(posting.id, page, "overview", "unverified")}
+        note={
+          <Text as="p" variant="hint-bad" className={styles.note}>
+            {line}
+          </Text>
+        }
+        applicationLine={applicationLine}
+        timeText={timeText}
+        end={<CardActions postingId={posting.id} leavingWith={leavingWith} />}
+        isLeaving={isLeaving}
+      />
+    </LeavingCardContext>
   );
 }

@@ -94,7 +94,7 @@ erDiagram
 | `knockout_check`       | What a second model found in one text of a posting, for one kind of read, about what could rule the owner out                                            | [`jobs/knockout-check-queries.ts`](src/jobs/knockout-check-queries.ts)                                                     |
 | `read_comparison`      | How many must-haves and knockouts a save read found that the read before it had not                                                                      | [`jobs/read-comparison-queries.ts`](src/jobs/read-comparison-queries.ts)                                                   |
 | `model_call`           | One call to a model: its tokens, those of the prompt cache too, and its cost                                                                             | [`models/model-call-queries.ts`](src/models/model-call-queries.ts)                                                         |
-| `saved_job`            | A posting the owner saved or dismissed, and its current status                                                                                           | [`jobs/saved-job-queries.ts`](src/jobs/saved-job-queries.ts)                                                               |
+| `saved_job`            | A posting the owner saved or dismissed, its current status, and whether it may come back                                                                 | [`jobs/saved-job-queries.ts`](src/jobs/saved-job-queries.ts)                                                               |
 | `status_event`         | One change of a saved job's status. Never changed or deleted                                                                                             | [`jobs/saved-job-queries.ts`](src/jobs/saved-job-queries.ts)                                                               |
 | `weekly_goal`          | The owner's weekly application goal, one row at most. Stands alone                                                                                       | [`analytics/weekly-goal-queries.ts`](src/analytics/weekly-goal-queries.ts)                                                 |
 | `posting_reader`       | Which model reads postings as they arrive, one row at most. Stands alone                                                                                 | [`jobs/posting-reader-queries.ts`](src/jobs/posting-reader-queries.ts)                                                     |
@@ -117,7 +117,7 @@ erDiagram
 
 ## Files that work across tables
 
-These read across several tables for one screen or one task, or work on the rows of one. The two that change data do it through the files above.
+These read across several tables for one screen or one task, or work on the rows of one. The three that change data do it through the files above, but for `never_show_at` of a saved job, which `dismissal-queries.ts` sets itself.
 
 | File                                                                                         | Does                                                                                    |
 | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -132,6 +132,7 @@ These read across several tables for one screen or one task, or work on the rows
 | [`jobs/posting-mark-queries.ts`](src/jobs/posting-mark-queries.ts)                           | Reads and stores one mark of the app's for a posting, for agencies and contracts        |
 | [`jobs/company-application-queries.ts`](src/jobs/company-application-queries.ts)             | Reads earlier applications at the same company                                          |
 | [`jobs/reposted-job-queries.ts`](src/jobs/reposted-job-queries.ts)                           | Reads whether an alert brings back a job posted again                                   |
+| [`jobs/dismissal-queries.ts`](src/jobs/dismissal-queries.ts)                                 | Reads when a job was last dismissed, and dismisses one for good                         |
 | [`jobs/silent-applications.ts`](src/jobs/silent-applications.ts)                             | Closes Applied jobs with no answer after 30 days                                        |
 | [`jobs/stuck-posting-queries.ts`](src/jobs/stuck-posting-queries.ts)                         | Queues the missing step for postings that are stuck                                     |
 | [`jobs/posting-ask-queries.ts`](src/jobs/posting-ask-queries.ts)                             | Lists what the saved jobs ask for, and the jobs counted, for Improve your resume        |
