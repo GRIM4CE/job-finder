@@ -119,7 +119,7 @@ test.describe("Add link on a phone", () => {
     );
     expect((await boxOf(line)).height).toBeCloseTo(lineHeight, 0);
 
-    // Below the words, over the foot of the card.
+    // Below the words, over the gray line under them.
     const words = await boxOf(addLinkButton(card));
     await page.mouse.click(
       words.x + words.width / 2,
@@ -177,11 +177,12 @@ test.describe("Add link on a phone", () => {
 test.describe("Add link on a narrow phone", () => {
   test.use({ viewport: NARROW_PHONE });
 
-  test("leaves the posting link its own press where its touch area reaches it", async ({
+  test("has the posting link below the reach of its touch area, where the link takes its own press", async ({
     page,
   }) => {
     // Seen minutes ago with a try to come, so the red line and the foot each
-    // take two rows, which puts the posting link right under Add link.
+    // take two rows, which puts the posting link as near under Add link as it
+    // gets: the gray line's row is between them.
     seedFailedRead(
       posting({
         key: UNREAD_KEY,
@@ -198,11 +199,12 @@ test.describe("Add link on a narrow phone", () => {
     const own = await boxOf(link);
     const add = await boxOf(addLinkButton(card));
     // The top of its words, as near under the middle of Add link as it goes.
+    // It is still right under it, and further down than Add link reaches.
     const middle = add.x + add.width / 2;
     const x = Math.min(Math.max(middle, own.x + 1), own.x + own.width - 1);
     const y = own.y + 1;
     expect(Math.abs(x - middle)).toBeLessThanOrEqual(TOUCH_REACH);
-    expect(y - (add.y + add.height / 2)).toBeLessThanOrEqual(TOUCH_REACH);
+    expect(y - (add.y + add.height / 2)).toBeGreaterThan(TOUCH_REACH);
 
     const isItsOwn = await link.evaluate(
       (element, [atX, atY]) => document.elementFromPoint(atX, atY) === element,

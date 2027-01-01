@@ -131,6 +131,7 @@ These read across several tables for one screen or one task, or work on the rows
 | [`jobs/owner-text-rules.ts`](src/jobs/owner-text-rules.ts)                                   | Says in SQL what a description the owner typed changes                                  |
 | [`jobs/posting-mark-queries.ts`](src/jobs/posting-mark-queries.ts)                           | Reads and stores one mark of the app's for a posting, for agencies and contracts        |
 | [`jobs/company-application-queries.ts`](src/jobs/company-application-queries.ts)             | Reads earlier applications at the same company                                          |
+| [`jobs/company-job-queries.ts`](src/jobs/company-job-queries.ts)                             | Lists the other scored jobs at the same company                                         |
 | [`jobs/reposted-job-queries.ts`](src/jobs/reposted-job-queries.ts)                           | Reads whether an alert brings back a job posted again                                   |
 | [`jobs/dismissal-queries.ts`](src/jobs/dismissal-queries.ts)                                 | Reads when a job was last dismissed, and dismisses one for good                         |
 | [`jobs/silent-applications.ts`](src/jobs/silent-applications.ts)                             | Closes Applied jobs with no answer after 30 days                                        |

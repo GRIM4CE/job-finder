@@ -144,7 +144,7 @@ test.describe("Retry", () => {
     await startOnSkippedJob(page);
     const address = page.url();
     const heading = unreadCard(page).getByRole("heading");
-    const line = unreadCard(page).getByRole("paragraph");
+    const line = unreadCard(page).getByRole("paragraph").first();
     await expect(heading).toHaveText("Could not be read");
     await expect(line).toHaveText(`${OVER_BUDGET_SKIP_MESSAGE} Add link`);
 

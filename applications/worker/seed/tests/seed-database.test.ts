@@ -3,6 +3,7 @@ import {
   OVER_BUDGET_SKIP_MESSAGE,
   siteAnsweredMessage,
 } from "@job-finder/database/listing-errors";
+import { listScoredCompanyJobs } from "@job-finder/database/company-job-queries";
 import {
   listClearedSkills,
   listUnprovenAsks,
@@ -24,11 +25,15 @@ import {
   IN_PROGRESS_STATUSES,
 } from "@job-finder/database/saved-job-statuses";
 import { listSuggestedSkillNames } from "@job-finder/database/suggested-skill-name-queries";
-import { countUnverifiedPostings } from "@job-finder/database/unverified-posting-queries";
+import {
+  countUnverifiedPostings,
+  listUnverifiedPostings,
+} from "@job-finder/database/unverified-posting-queries";
 import { askedSkillsOf } from "@job-finder/posting-reading/asked-skills";
 import { POSTING_READER_MODELS } from "@job-finder/posting-reading/read-posting";
 import { SKILL_LIST_VERSION } from "@job-finder/posting-reading/skill-list";
 import { readTechnologyRules } from "@job-finder/posting-reading/technology-match";
+import { calendarDay } from "@job-finder/utilities/time-formatting";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   openSeededDatabase,
@@ -229,7 +234,8 @@ describe("the seeded database", () => {
                   AS hours_to_try
            FROM posting
            JOIN listing ON listing.posting_id = posting.id
-          WHERE posting.company = '${company}'`,
+          WHERE posting.company = '${company}'
+            AND listing.read_status <> 'read'`,
       ).map((row) => ({ ...row }));
     const linkedIn: unknown = expect.stringMatching(
       /^https:\/\/www\.linkedin\.com\//,
@@ -257,6 +263,60 @@ describe("the seeded database", () => {
         last_error: OVER_BUDGET_SKIP_MESSAGE,
         hours_to_try: null,
       },
+    ]);
+  });
+
+  it("has scored jobs at the companies of three jobs in Unverified, and of no other one", () => {
+    const now = new Date();
+    const daysSince = (time: string) =>
+      calendarDay(now, "UTC") - calendarDay(new Date(time), "UTC");
+    const unread = listUnverifiedPostings(database, now, 1000).map((job) => ({
+      company: job.company,
+      isOverBudget: job.last_error === OVER_BUDGET_SKIP_MESSAGE,
+      mates: listScoredCompanyJobs(database, job.id),
+    }));
+    const matesAt = (company: string) =>
+      unread.find((job) => job.company === company)?.mates ?? [];
+
+    expect(
+      unread
+        .filter((job) => job.mates.length > 0)
+        .map((job) => job.company)
+        .toSorted(),
+    ).toEqual(["Cascadia Works", "Otterburn Labs", "Thistledown Apps"]);
+    expect(
+      matesAt("Otterburn Labs").map((job) => [
+        job.title,
+        job.worth_applying,
+        job.status,
+        daysSince(job.status_event_at ?? ""),
+      ]),
+    ).toEqual([
+      ["Senior Frontend Engineer", 88, "saved", 21],
+      ["Product Engineer", 64, "dismissed", 60],
+    ]);
+    expect(
+      matesAt("Thistledown Apps").map((job) => [
+        job.worth_applying,
+        job.status,
+        daysSince(job.first_seen_at),
+      ]),
+    ).toEqual([[72, null, 5]]);
+    const six = unread.find((job) => job.isOverBudget)?.mates ?? [];
+    expect(
+      six.map((job) => [
+        job.worth_applying,
+        job.status,
+        daysSince(job.first_seen_at),
+        job.location === null,
+      ]),
+    ).toEqual([
+      [91, null, 1, true],
+      [84, null, 2, false],
+      [77, null, 3, false],
+      [70, null, 4, false],
+      [63, null, 5, false],
+      [56, null, 6, false],
     ]);
   });
 

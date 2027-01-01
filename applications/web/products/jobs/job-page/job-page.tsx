@@ -19,6 +19,7 @@ import {
   replaceAddress,
 } from "../views/page-number";
 import { CompanyApplicationsCard } from "../company-applications/applications-card";
+import type { CompanyJobEntry } from "../company-jobs/company-jobs-card";
 import { AsksCard } from "../posting-asks/asks-card";
 import type { AsksState } from "../posting-asks/asks-state";
 import type { CardTags } from "../posting-asks/card-tags";
@@ -28,7 +29,7 @@ import { cardDatesOf, type MovedJob } from "../posting-details/move-lines";
 import { ScoreArea, scoreNoteOf } from "../score-badge/score-area";
 import { cardScoreOf } from "../score-badge/score-state";
 import { DescriptionCard } from "./job-description";
-import { JobFactsDetails, type ReplaceRow } from "./job-facts";
+import { JobFactsDetails, type ReplaceRow, replaceRowOf } from "./job-facts";
 import { HistoryCard, ScoreCard } from "./job-overview";
 import { SummaryCard } from "./job-summary";
 import { JobTabs, type JobTab, jobTabsOf, readJobTab } from "./job-tabs";
@@ -36,7 +37,7 @@ import { BackLink } from "./back-link";
 import { PageDecision } from "./page-decision";
 import { payTextOf } from "./pay-text";
 import { ReturnFields } from "./return-fields";
-import { UnreadPostingCard } from "./unread-posting";
+import { UnreadCards } from "./unread-posting";
 import { unreadPostingOf } from "./unread-posting-content";
 import type { GivenListing } from "../replace-posting/replace-forms";
 import { ResumeTab, type ResumeTabProps } from "../resume-tab/resume-tab";
@@ -60,6 +61,9 @@ type JobPageProps = {
   // The live applications at the job's company, the latest first, then the ones
   // that ended under the same key, the one that ended last first.
   readonly applications: readonly CompanyApplication[];
+  // The other scored jobs at an unread job's company, the newest first. A job
+  // that was read has none.
+  readonly companyJobs: readonly CompanyJobEntry[];
   // Undefined when there is no "What they ask for" card.
   readonly asks: AsksState | undefined;
   // The instructions of the read in use, as stored.
@@ -80,6 +84,7 @@ type JobHeaderProps = Omit<
   JobPageProps,
   | "tab"
   | "applications"
+  | "companyJobs"
   | "asks"
   | "instructions"
   | "foundOn"
@@ -281,23 +286,13 @@ function JobBody({
   );
 }
 
-// An unread job's card has Add link, so its Details have no link.
-function replaceRowOf(
-  foundOn: FoundOn | undefined,
-  isUnreadJob: boolean,
-  replaceHref: string,
-): ReplaceRow | undefined {
-  return foundOn === undefined
-    ? undefined
-    : { ...foundOn, href: isUnreadJob ? undefined : replaceHref };
-}
-
 type JobCardsProps = Omit<JobBodyProps, "replaceRow" | "main"> &
   Pick<
     JobPageProps,
     | "instructions"
     | "foundOn"
     | "ownerListing"
+    | "companyJobs"
     | "openedFrom"
     | "page"
     | "resume"
@@ -307,6 +302,7 @@ function JobCards({
   instructions,
   foundOn,
   ownerListing,
+  companyJobs,
   openedFrom,
   page,
   resume,
@@ -330,7 +326,12 @@ function JobCards({
             page={page}
           />
         ) : (
-          <UnreadPostingCard job={job} unread={unread} listing={ownerListing} />
+          <UnreadCards
+            job={job}
+            unread={unread}
+            listing={ownerListing}
+            companyJobs={companyJobs}
+          />
         )
       }
     />
@@ -382,6 +383,7 @@ function AboveTheTabs({
 export function JobPage({
   tab,
   applications,
+  companyJobs,
   asks,
   instructions,
   foundOn,
@@ -403,6 +405,7 @@ export function JobPage({
         <TabbedCards
           {...header}
           applications={applications}
+          companyJobs={companyJobs}
           asks={asks}
           instructions={instructions}
           foundOn={foundOn}

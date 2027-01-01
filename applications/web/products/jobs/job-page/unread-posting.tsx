@@ -1,8 +1,13 @@
 import type { JobDetails } from "@job-finder/database/job-details-queries";
 import { Button } from "@job-finder/design-system/button";
 import { Card } from "@job-finder/design-system/card";
+import { Link } from "@job-finder/design-system/link";
 import { Text } from "@job-finder/design-system/text";
 import { AddLink } from "../replace-posting/add-link";
+import {
+  CompanyJobsCard,
+  type CompanyJobEntry,
+} from "../company-jobs/company-jobs-card";
 import type { GivenListing } from "../replace-posting/replace-forms";
 import styles from "./job-page.module.scss";
 import { retryListingRead } from "./retry-listing-read-action";
@@ -28,11 +33,22 @@ function RetryRow({ postingId }: { readonly postingId: number }) {
   );
 }
 
-export function UnreadPostingCard({
-  job,
-  unread,
-  listing,
-}: UnreadPostingCardProps) {
+function SearchLine({ address }: { readonly address: string }) {
+  return (
+    <Text as="p" variant="hint" className={styles.searchLine}>
+      <Link
+        variant="navigation"
+        href={address}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Search the web for this job
+      </Link>
+    </Text>
+  );
+}
+
+function UnreadPostingCard({ job, unread, listing }: UnreadPostingCardProps) {
   return (
     <Card className={styles.card} aria-labelledby="unread-posting">
       <Text
@@ -56,7 +72,24 @@ export function UnreadPostingCard({
           </>
         ) : null}
       </Text>
+      <SearchLine address={unread.searchAddress} />
       {unread.hasRetry ? <RetryRow postingId={job.id} /> : null}
     </Card>
+  );
+}
+
+// In place of the summary of a job that was not read: why not, and under it the
+// other jobs at its company.
+export function UnreadCards({
+  companyJobs,
+  ...card
+}: UnreadPostingCardProps & {
+  readonly companyJobs: readonly CompanyJobEntry[];
+}) {
+  return (
+    <div className={styles.unreadCards}>
+      <UnreadPostingCard {...card} />
+      <CompanyJobsCard company={card.job.company} jobs={companyJobs} />
+    </div>
   );
 }

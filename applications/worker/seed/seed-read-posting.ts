@@ -70,7 +70,7 @@ export type SeedFilteredRule = {
 export type ReadPostingSpec = {
   readonly company: string;
   readonly title: string;
-  readonly location: string;
+  readonly location?: string;
   readonly hoursOld: number;
   readonly salaryMinimumDollars?: number;
   readonly salaryMaximumDollars?: number;

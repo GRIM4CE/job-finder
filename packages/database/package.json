@@ -20,6 +20,7 @@
     "./board-lookup-queries": "./src/jobs/board-lookup-queries.ts",
     "./filter-verdict-queries": "./src/jobs/filter-verdict-queries.ts",
     "./company-application-queries": "./src/jobs/company-application-queries.ts",
+    "./company-job-queries": "./src/jobs/company-job-queries.ts",
     "./contract-queries": "./src/jobs/contract-queries.ts",
     "./dismissal-queries": "./src/jobs/dismissal-queries.ts",
     "./deep-read-queries": "./src/jobs/deep-read-queries.ts",

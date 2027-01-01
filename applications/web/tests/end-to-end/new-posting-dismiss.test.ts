@@ -193,8 +193,10 @@ for (const [name, viewport] of [
       await openFirstJob(page);
       const unread = unreadCard(page);
       await expect(unread.getByRole("button")).toHaveText(["Add link"]);
-      await expect(unread.getByRole("link")).toHaveCount(0);
-      const textBox = await boxOf(unread.getByRole("paragraph"));
+      await expect(unread.getByRole("link")).toHaveText([
+        "Search the web for this job",
+      ]);
+      const textBox = await boxOf(unread.getByRole("paragraph").first());
       const add = await boxOf(addLinkButton(unread));
       expect(add.x).toBeGreaterThanOrEqual(textBox.x);
       expect(add.x + add.width).toBeLessThanOrEqual(textBox.x + textBox.width);

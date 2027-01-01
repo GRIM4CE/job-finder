@@ -215,25 +215,21 @@ test.describe("the Unverified view", () => {
         .getByText(title, { exact: true })
         .click();
       const unread = unreadCard(page);
-      await expect(unread.getByRole("paragraph")).toHaveText(
+      await expect(unread.getByRole("paragraph")).toHaveText([
         `${text} Add link`,
-      );
-      await expect(unread.getByRole("paragraph")).toHaveCSS("color", RED);
-      await expect(unread.getByRole("paragraph")).toHaveCSS(
-        "font-size",
-        "16px",
-      );
-      await expect(unread.getByRole("paragraph")).toHaveCSS(
-        "font-weight",
-        "400",
-      );
+        "Search the web for this job",
+      ]);
+      const why = unread.getByRole("paragraph").first();
+      await expect(why).toHaveCSS("color", RED);
+      await expect(why).toHaveCSS("font-size", "16px");
+      await expect(why).toHaveCSS("font-weight", "400");
       const [heading, retries] = pages[title];
       await expect(unread.getByRole("heading")).toHaveText(heading);
       await expect(retryButton(unread)).toHaveCount(retries);
     }
-    // The last page opened is the one with Retry.
+    // The last page opened is the one with Retry, under the search link.
     const unread = unreadCard(page);
-    const textBox = await boxOf(unread.getByRole("paragraph"));
+    const textBox = await boxOf(unread.getByRole("paragraph").last());
     const retry = await boxOf(retryButton(unread));
     expect(retry.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
   });

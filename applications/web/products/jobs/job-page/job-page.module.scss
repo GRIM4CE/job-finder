@@ -305,6 +305,25 @@
   background: var(--color-accent);
 }
 
+// An unread job's card and the company's other jobs under it, with the gap of
+// the side column's cards.
+.unreadCards {
+  display: grid;
+  gap: 8px;
+}
+
+.searchLine {
+  margin: 0.5rem 0 0;
+}
+
+// On a phone, Add link's touch area in the red line reaches down to it.
+.searchLine a {
+  @include phone {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 .unreadActions {
   display: flex;
   gap: 0.5rem;

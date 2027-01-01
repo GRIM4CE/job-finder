@@ -6,6 +6,7 @@ import { isFilled } from "@job-finder/utilities/text-checks";
 import type { ReactNode } from "react";
 import { RouteLink } from "../../../layout/route-link";
 import { AgencySelect } from "../agency-choice/agency-select";
+import type { FoundOn } from "../posting-details/alert-site";
 import { postingTimeRow } from "../posting-details/posting-text";
 import styles from "./job-page.module.scss";
 import { payTextOf } from "./pay-text";
@@ -25,6 +26,17 @@ export type ReplaceRow = {
   readonly siteName: string | undefined;
   readonly href: string | undefined;
 };
+
+// An unread job's card has Add link, so its Details have no link.
+export function replaceRowOf(
+  foundOn: FoundOn | undefined,
+  isUnreadJob: boolean,
+  replaceHref: string,
+): ReplaceRow | undefined {
+  return foundOn === undefined
+    ? undefined
+    : { ...foundOn, href: isUnreadJob ? undefined : replaceHref };
+}
 
 type JobFactsProps = {
   readonly job: JobDetails;

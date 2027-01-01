@@ -9,6 +9,8 @@ import { unreadPostingOf } from "../unread-posting-content";
 const NOW = new Date("2026-12-12T12:00:00.000Z");
 const LATER = "2026-12-12T15:00:00.000Z";
 const REFUSED_LINE = "The site refused the page.";
+const SEARCH_ADDRESS =
+  "https://www.google.com/search?q=%22Web%20Engineer%22%20%22Otterburn%20Labs%22";
 
 const SAVED_JOB = {
   id: 1,
@@ -27,6 +29,8 @@ type Job = Parameters<typeof unreadPostingOf>[0];
 function unreadOf(fields: Partial<Job>) {
   return unreadPostingOf(
     {
+      title: "Web Engineer",
+      company: "Otterburn Labs",
       url: "https://jobs.example.com/1",
       read_status: "waiting",
       last_error: siteAnsweredMessage(503),
@@ -46,7 +50,19 @@ describe("unreadPostingOf", () => {
       text: `${REFUSED_LINE} One more try in about 3 hours.`,
       hasRetry: false,
       hasAddLink: true,
+      searchAddress: SEARCH_ADDRESS,
     });
+  });
+
+  test("gives the address of a web search for the title and the company", () => {
+    expect(unreadOf({})?.searchAddress).toBe(SEARCH_ADDRESS);
+  });
+
+  test("leaves a double quote inside the title or the company out of the search", () => {
+    expect(
+      unreadOf({ title: 'Web "Engineer"', company: 'Otterburn "Labs' })
+        ?.searchAddress,
+    ).toBe(SEARCH_ADDRESS);
   });
 
   test("heads a job with a read running Not read yet, with no Retry", () => {
@@ -70,6 +86,7 @@ describe("unreadPostingOf", () => {
       text: "The alert gave no link to the page.",
       hasRetry: false,
       hasAddLink: true,
+      searchAddress: SEARCH_ADDRESS,
     });
   });
 
@@ -79,6 +96,7 @@ describe("unreadPostingOf", () => {
       text: `${REFUSED_LINE} Trying again soon.`,
       hasRetry: false,
       hasAddLink: true,
+      searchAddress: SEARCH_ADDRESS,
     });
   });
 
@@ -95,6 +113,7 @@ describe("unreadPostingOf", () => {
       text: "The site refused the page twice. No more tries.",
       hasRetry: false,
       hasAddLink: false,
+      searchAddress: SEARCH_ADDRESS,
     });
   });
 
@@ -117,6 +136,7 @@ describe("unreadPostingOf", () => {
         text: "Skipped: over the model budget.",
         hasRetry: true,
         hasAddLink,
+        searchAddress: SEARCH_ADDRESS,
       });
     },
   );

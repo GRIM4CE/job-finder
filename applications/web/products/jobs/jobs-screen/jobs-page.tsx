@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getSharedDatabase } from "@job-finder/database/database-connection";
+import { listScoredCompanyJobs } from "@job-finder/database/company-job-queries";
 import { findMailAccount } from "@job-finder/database/mail-account-queries";
 import { findOwnerListing } from "@job-finder/database/owner-listing-queries";
 import {
@@ -38,6 +39,7 @@ import {
   type UnverifiedCardPosting,
 } from "../new-posting-card/unverified-posting-card";
 import { applicationLineFor } from "../company-applications/application-line";
+import { otherScoresText } from "../company-jobs/company-jobs-words";
 import { cardTagsOf } from "../posting-asks/card-tags";
 import { readOwnerFacts } from "../posting-asks/owner-facts";
 import { type CardDates, cardDatesOf } from "../posting-details/move-lines";
@@ -177,6 +179,9 @@ function UnverifiedList({ postings, page, pageCount }: UnverifiedListProps) {
             key={posting.id}
             posting={unverifiedCardPostingOf(posting)}
             line={unreadLineOf(posting, now).text}
+            otherScoresLine={otherScoresText(
+              listScoredCompanyJobs(database, posting.id),
+            )}
             timeText={postingTimeText(
               { first_seen_at: posting.first_seen_at, posted_at: null },
               now,

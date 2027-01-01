@@ -152,6 +152,17 @@
   }
 }
 
+// An Unverified card's note: why the page was not read, and under it how the
+// company's other jobs scored. The second keeps its row while it is empty.
+.unreadLine {
+  margin: 0;
+}
+
+.otherScores {
+  min-height: 1lh;
+  margin: 0.125rem 0 0;
+}
+
 // With no application line, the note is placed in the card's grid itself.
 .bareNote {
   display: contents;

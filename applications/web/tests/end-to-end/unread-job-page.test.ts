@@ -63,6 +63,7 @@ const READABLE_TITLE = "Design Engineer, Design Systems";
 // Its page is no job listing, so a read of it ends missing at once.
 const NO_LISTING_ADDRESS = "https://jobs.example.com/listing/2";
 const NEXT_TRY_MINUTES = 180;
+const SEARCH_LINK = "Search the web for this job";
 const PAGE_OF_21 = 20;
 const CONTROL_HEIGHT = 32;
 
@@ -292,11 +293,12 @@ test.describe("an unread job", () => {
     await expect(statusSelect(page)).toHaveValue("saved");
     expect(addressOf(page)).toBe(openedAddress);
     await expect(backLink(page, "Unverified")).toBeVisible();
-    await expect(unreadCard(page).getByRole("paragraph")).toHaveText(
+    await expect(unreadCard(page).getByRole("paragraph")).toHaveText([
       "The site refused the page twice. No more tries.",
-    );
+      SEARCH_LINK,
+    ]);
     await expect(unreadCard(page).getByRole("button")).toHaveCount(0);
-    await expect(unreadCard(page).getByRole("link")).toHaveCount(0);
+    await expect(unreadCard(page).getByRole("link")).toHaveText([SEARCH_LINK]);
     await expect(retryButton(unreadCard(page))).toHaveCount(0);
     await expect(replaceLink(page)).toHaveCount(0);
     await expect(addLink(page)).toHaveCount(0);
@@ -345,11 +347,12 @@ for (const viewport of [PHONE, LAPTOP]) {
 
       const card = unreadCard(page);
       await expect(card.getByRole("heading")).toHaveText("Not read yet");
-      await expect(card.getByRole("paragraph")).toHaveText(
+      await expect(card.getByRole("paragraph")).toHaveText([
         "LinkedIn refused the page. One more try in about 3 hours. Add link",
-      );
+        SEARCH_LINK,
+      ]);
       await expect(card.getByRole("button")).toHaveText(["Add link"]);
-      await expect(card.getByRole("link")).toHaveCount(0);
+      await expect(card.getByRole("link")).toHaveText([SEARCH_LINK]);
       await expect(replaceLink(page)).toHaveCount(0);
 
       await expect(detailsCard(page).getByRole("term")).toHaveText([
@@ -368,7 +371,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(cardNamed(page, "Score")).toHaveCount(0);
       await expect(cardNamed(page, "What they ask for")).toHaveCount(0);
 
-      const line = await boxOf(card.getByRole("paragraph"));
+      const line = await boxOf(card.getByRole("paragraph").first());
       const add = await boxOf(addLink(page));
       expect(add.y).toBeGreaterThanOrEqual(line.y);
       expect(add.y + add.height).toBeLessThanOrEqual(line.y + line.height);
