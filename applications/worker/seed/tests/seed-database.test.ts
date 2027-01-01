@@ -7,7 +7,11 @@ import {
   listCountedPostings,
   listPostingAsks,
 } from "@job-finder/database/posting-ask-queries";
-import { countFeedPostings } from "@job-finder/database/posting-queries";
+import { postingCutoff } from "@job-finder/database/posting-limits";
+import {
+  countFeedPostings,
+  listFeedPostings,
+} from "@job-finder/database/posting-queries";
 import { findPostingReader } from "@job-finder/database/posting-reader-queries";
 import { readReadingQuality } from "@job-finder/database/reading-quality-queries";
 import { isSavedBeforeResumes } from "@job-finder/database/resume-queries";
@@ -80,6 +84,24 @@ describe("the seeded database", () => {
       { company: "Cobalt Kitchen", state: "added", worth_applying: 46 },
       { company: "Driftwood Games", state: "left_out", worth_applying: null },
     ]);
+  });
+
+  it("has one job in Search read from a company's board, posted over 48 hours ago", () => {
+    const jobs = rowsOf(
+      `SELECT posting_id, company_board_url, posted_at FROM listing
+        WHERE company_board_url IS NOT NULL`,
+    );
+    expect(jobs).toHaveLength(1);
+    const [job] = jobs;
+    const now = new Date();
+
+    expect(Date.parse(String(job?.posted_at))).toBeLessThan(
+      Date.parse(postingCutoff(now)),
+    );
+    const { postings } = listFeedPostings(database, "new", now, { limit: 100 });
+    expect(postings.find(({ id }) => id === job?.posting_id)?.url).toBe(
+      job?.company_board_url,
+    );
   });
 
   it("holds two copies of the resume bank", () => {

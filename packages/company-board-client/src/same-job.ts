@@ -21,7 +21,8 @@ const COMPANY_FORM_WORDS: ReadonlySet<string> = new Set(
 );
 // A shorter form must be the whole of the other.
 const SHORTEST_BEGINNING = 4;
-const ACCOUNT_HOSTS = ["greenhouse.io", "lever.co", "ashbyhq.com"];
+// A plain ending of the host, with no dot asked for before it.
+const ACCOUNT_HOST = /(?:greenhouse\.io|lever\.co|ashbyhq\.com)$/;
 
 const TITLE_SWAPS: readonly (readonly [RegExp, string])[] = [
   [/front-end|front end/g, "frontend"],
@@ -61,13 +62,10 @@ function companyForms(name: string): string[] {
 // The board's account in the row's link, the first part of its path.
 function accountForms(address: string): string[] {
   const { hostname, pathname } = new URL(address);
-  const isAccountHost = ACCOUNT_HOSTS.some(
-    (host) => hostname === host || hostname.endsWith(`.${host}`),
-  );
   const account = (pathname.split("/")[1] ?? "")
     .toLowerCase()
     .replaceAll(/[^a-z0-9]/g, "");
-  return isAccountHost && account !== "" ? [account] : [];
+  return ACCOUNT_HOST.test(hostname) && account !== "" ? [account] : [];
 }
 
 function isSameForm(first: string, second: string): boolean {

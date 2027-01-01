@@ -94,6 +94,7 @@ describe("isSameCompany", () => {
     ["a Greenhouse link", "https://boards.greenhouse.io/Maple-Learning/jobs/1"],
     ["a Lever link", `https://jobs.lever.co/maple-learning/${UUID}`],
     ["an Ashby link", `https://jobs.ashbyhq.com/Maple.Learning/${UUID}`],
+    ["a host that only ends alike", "https://jobs.clever.co/maplelearning/1"],
   ])("is true for the account in %s", (_what, url) => {
     expect(isSame("Maple Learning", "mlx", url)).toBe(true);
   });
@@ -113,7 +114,6 @@ describe("isSameCompany", () => {
 
   test.each([
     ["another host", "https://careers.example.com/maplelearning/?gh_jid=1"],
-    ["a host that only ends alike", "https://jobs.clever.co/maplelearning/1"],
     ["a Workable link", "https://apply.workable.com/maplelearning"],
   ])("takes no account from %s", (_what, url) => {
     expect(isSame("Maple Learning", "mlx", url)).toBe(false);
