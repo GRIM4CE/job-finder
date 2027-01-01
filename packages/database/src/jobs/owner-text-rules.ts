@@ -17,11 +17,13 @@ export function hasOwnerText(database: Database, postingId: number): boolean {
   return row.has_owner_text === 1;
 }
 
-// Where the posting link goes: the link the owner gave, read or not, and else
-// the alert's. For a query that has posting.
-export const POSTING_LINK_SQL = `IFNULL(
+// Where the posting link goes: the link the owner gave, read or not, else the
+// company's board's, else the posting's own. For a query that has posting.
+export const POSTING_LINK_SQL = `COALESCE(
     (SELECT owner_listing.url FROM owner_listing
       WHERE owner_listing.posting_id = posting.id),
+    (SELECT listing.company_board_url FROM listing
+      WHERE listing.posting_id = posting.id),
     posting.url)`;
 
 // The board whose link POSTING_LINK_SQL gives: null for a posting from alert

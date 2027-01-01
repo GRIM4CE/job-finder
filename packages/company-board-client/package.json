@@ -7,7 +7,8 @@
     "./company-board-client": "./src/company-board-client.ts",
     "./fake-company-board-client": "./src/fake-company-board-client.ts",
     "./read-collection": "./src/read-collection.ts",
-    "./real-company-board-client": "./src/real-company-board-client.ts"
+    "./real-company-board-client": "./src/real-company-board-client.ts",
+    "./same-job": "./src/same-job.ts"
   },
   "scripts": {
     "test": "vitest run",

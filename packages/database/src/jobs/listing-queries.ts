@@ -35,6 +35,8 @@ export type ListingRow = {
   readonly created_at: string;
   // Null when the page does not say, and for a page read before the column.
   readonly posted_at: string | null;
+  // Null for a listing not read from a company's board.
+  readonly company_board_url: string | null;
 };
 
 export type ListingRead = {

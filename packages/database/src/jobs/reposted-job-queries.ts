@@ -36,6 +36,10 @@ const IS_POSTED_AGAIN_QUERY = `
         JOIN posting ON posting.id = sighting.posting_id
        WHERE posting.canonical_key = :key AND sighting.source_url = :url)
     OR EXISTS (
+      SELECT 1 FROM listing
+        JOIN posting ON posting.id = listing.posting_id
+       WHERE posting.canonical_key = :key AND listing.company_board_url = :url)
+    OR EXISTS (
       SELECT 1 FROM posting
         LEFT JOIN listing ON listing.posting_id = posting.id
         LEFT JOIN saved_job ON saved_job.posting_id = posting.id

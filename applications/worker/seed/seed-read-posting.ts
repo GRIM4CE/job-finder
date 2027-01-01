@@ -87,6 +87,11 @@ export type ReadPostingSpec = {
   readonly contractLine?: string;
   // When the page was read, for a listing not read just now.
   readonly readAt?: string;
+  // Read from the company's board, whose posted date is older than hoursOld.
+  readonly companyBoard?: {
+    readonly url: string;
+    readonly postedHoursOld: number;
+  };
 };
 
 type JobContent = {
@@ -289,10 +294,15 @@ function saveRead(
       salaryCurrency: "USD",
       description: descriptionFor(spec, content),
       industry: content.industry,
-      postedAt: hoursAgo(spec.hoursOld),
+      postedAt: hoursAgo(spec.companyBoard?.postedHoursOld ?? spec.hoursOld),
     },
     spec.readAt ?? new Date().toISOString(),
   );
+  if (spec.companyBoard !== undefined) {
+    database
+      .prepare("UPDATE listing SET company_board_url = ? WHERE posting_id = ?")
+      .run(spec.companyBoard.url, postingId);
+  }
 }
 
 function insertSeedScore(

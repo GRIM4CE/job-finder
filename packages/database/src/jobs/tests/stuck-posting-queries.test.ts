@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Database } from "../../database-connection.ts";
-import type { TaskRow } from "../../mail/task-queries.ts";
+import { queueTask, type TaskRow } from "../../mail/task-queries.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import { insertFilterVerdict } from "../filter-verdict-queries.ts";
 import {
+  countListingFetch,
   findListing,
   insertWaitingListing,
+  recordListingError,
   saveListingRead,
 } from "../listing-queries.ts";
 import { insertPosting } from "../posting-queries.ts";
@@ -160,6 +162,45 @@ describe("queueStuckPostings, a posting with a waiting listing", () => {
     expect(queueStuckPostings(database, NOW)).toBe(1);
 
     expect(tasksOf("read_listing")).toHaveLength(2);
+  });
+});
+
+function readPayloads(): string[] {
+  return tasksOf("read_listing").map((task) => task.payload);
+}
+
+describe("queueStuckPostings, with a look-up task on companies' boards", () => {
+  function queueLookup(state: OpenState): void {
+    queueTask(database, "find_on_company_boards", {}, NOW, NOW);
+    reopenTask("find_on_company_boards", state);
+  }
+
+  test.each<OpenState>(["queued for later", "running"])(
+    "leaves a listing with no try and no error to one %s, and queues the others",
+    (state) => {
+      addWaiting("untried");
+      const failed = addWaiting("failed");
+      recordListingError(database, failed, "Boom.");
+      const tried = addWaiting("tried");
+      countListingFetch(database, tried);
+      queueLookup(state);
+
+      expect(queueStuckPostings(database, NOW)).toBe(2);
+
+      expect(readPayloads()).toEqual(
+        [failed, tried].map((postingId) => JSON.stringify({ postingId })),
+      );
+    },
+  );
+
+  test("queues the read of an untried listing once the look-up has ended", () => {
+    const postingId = addWaiting("untried");
+    queueLookup("running");
+    endTasks("find_on_company_boards");
+
+    expect(queueStuckPostings(database, NOW)).toBe(1);
+
+    expect(readPayloads()).toEqual([JSON.stringify({ postingId })]);
   });
 });
 

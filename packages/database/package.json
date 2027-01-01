@@ -17,6 +17,7 @@
     "./add-board-posting": "./src/jobs/add-board-posting.ts",
     "./agency-queries": "./src/jobs/agency-queries.ts",
     "./board-job-queries": "./src/jobs/board-job-queries.ts",
+    "./board-lookup-queries": "./src/jobs/board-lookup-queries.ts",
     "./filter-verdict-queries": "./src/jobs/filter-verdict-queries.ts",
     "./company-application-queries": "./src/jobs/company-application-queries.ts",
     "./contract-queries": "./src/jobs/contract-queries.ts",

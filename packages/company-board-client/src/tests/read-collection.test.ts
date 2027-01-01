@@ -3,9 +3,9 @@ import { daysBefore } from "@job-finder/utilities/moments";
 import { describe, expect, test } from "vitest";
 import type { CompanyBoardClient } from "../company-board-client.ts";
 import { findCompanyBoardJobs, readCollection } from "../read-collection.ts";
+import { clientOf, whole } from "./collection-client.ts";
 
 const NOW = new Date("2026-12-10T12:00:00.000Z");
-const MANIFEST = { last_updated: NOW.toISOString(), chunks: ["a", "b"] };
 
 function row(name: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -24,21 +24,6 @@ function row(name: string, overrides: Record<string, unknown> = {}) {
 // cut of the text.
 function stored(rows: readonly unknown[]): Buffer {
   return gzipSync(JSON.stringify(rows), { level: 0 });
-}
-
-function clientOf(
-  readChunk: CompanyBoardClient["readChunk"],
-  manifest: unknown = MANIFEST,
-): CompanyBoardClient {
-  return {
-    readManifest: () => Promise.resolve(manifest),
-    readChunk,
-    readJob: () => Promise.reject(new Error("No job is read here.")),
-  };
-}
-
-async function* whole(bytes: Uint8Array) {
-  yield await Promise.resolve(bytes);
 }
 
 async function rowsOf(client: CompanyBoardClient): Promise<unknown[]> {

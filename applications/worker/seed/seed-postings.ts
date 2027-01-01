@@ -18,6 +18,11 @@ const MATCHES: readonly ReadPostingSpec[] = [
     location: REMOTE,
     hoursOld: 3,
     score: { canDo: 94, wantIt: 88, worthApplying: 92 },
+    // Posted 12 days ago, and on Search because its alert is new.
+    companyBoard: {
+      url: "https://boards.greenhouse.io/northwindlabs/jobs/4000001",
+      postedHoursOld: 288,
+    },
   },
   {
     company: "Harborline Software",

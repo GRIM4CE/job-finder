@@ -80,6 +80,7 @@ describe("insertWaitingListing", () => {
       last_error: null,
       read_at: null,
       created_at: CREATED_AT,
+      company_board_url: null,
     });
   });
 

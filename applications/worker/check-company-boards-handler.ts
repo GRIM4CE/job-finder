@@ -2,9 +2,7 @@ import { insertBoardJob } from "@job-finder/database/board-job-queries";
 import type { Database } from "@job-finder/database/database-connection";
 import type { CompanyBoardClient } from "@job-finder/company-board-client/company-board-client";
 import { findCompanyBoardJobs } from "@job-finder/company-board-client/read-collection";
-import { ownerHomeOf } from "@job-finder/portfolio-client/owner-home";
-import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
-import { findBoardSearch } from "./board-rules.ts";
+import { findBoardSearch, homeCountryOf } from "./board-rules.ts";
 
 type CheckCompanyBoardsDependencies = {
   readonly companyBoardClient: CompanyBoardClient;
@@ -13,13 +11,6 @@ type CheckCompanyBoardsDependencies = {
 const MOST_NEW_JOBS = 200;
 
 type Found = Awaited<ReturnType<typeof findCompanyBoardJobs>>;
-
-function homeCountryOf(bank: ResumeBank) {
-  const { country } = ownerHomeOf(bank);
-  return country === undefined
-    ? undefined
-    : { code: bank.location.countryCode.trim(), name: country };
-}
 
 // What the collection says of a job: its full text, pay and posted time come
 // from the company's own board, at the job's sort.
