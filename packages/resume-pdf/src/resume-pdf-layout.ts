@@ -362,9 +362,9 @@ function drawBody(drawing: Drawing, section: SheetSection): SectionLayout {
   return { kind: "rows", rows };
 }
 
-// A heading asks only for the room to its first line, as in the old renderer,
-// so it can be alone at the foot of a page. Where headings are kept, one over
-// entries also asks for its first entry's room, and the two move together.
+// A heading asks only for the room to its first line, as in the old renderer.
+// One over entries that would be alone at the foot of a page moves to the next
+// page with its first entry, but only if the PDF has as many pages either way.
 function drawSection(drawing: Drawing, section: SheetSection): SectionLayout {
   const isEntries = section.kind === "entries";
   const toFirstLine = isEntries ? GAPS.headingToEntry : GAPS.headingToLine;
@@ -436,7 +436,7 @@ function drawOnce(input: PdfInput, shouldKeepHeadings: boolean) {
   return { drawing, pdf, layout };
 }
 
-// The drawing with its headings kept, where one was alone and no page is added.
+// The drawing to write out: the first, or the one with its headings kept.
 function drawChosen(input: PdfInput) {
   const first = drawOnce(input, false);
   if (!first.drawing.hasLoneHeading) {
