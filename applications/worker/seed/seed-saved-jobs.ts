@@ -1,4 +1,5 @@
 import type { Database } from "@job-finder/database/database-connection";
+import { dismissForGood } from "@job-finder/database/dismissal-queries";
 import {
   changeSavedJobStatus,
   insertDismissedJob,
@@ -11,6 +12,8 @@ import { seedReadPosting } from "./seed-read-posting.ts";
 import { daysAgo, HOURS_PER_DAY } from "./seed-time.ts";
 
 const REMOTE = "Remote, United States";
+const RETURNED_JOB_DISMISSED_DAYS_AGO = 40;
+const NEVER_SHOWN_DISMISSED_DAYS_AGO = 19;
 const GOOD_SCORE = { canDo: 86, wantIt: 80, worthApplying: 84 };
 
 // moves reads "status:days", each the days after the job was saved.
@@ -335,6 +338,50 @@ function seedDismissedPosting(
   return posting;
 }
 
+// Dismissed over a month ago and back on Matches, posted again.
+function seedReturnedPosting(
+  database: Database,
+  profileVersionId: number,
+): PostingRow[] {
+  const job = {
+    company: "Foxglove Interactive",
+    title: "Design Engineer",
+    location: REMOTE,
+    score: { canDo: 79, wantIt: 74, worthApplying: 77 },
+  };
+  const earlier = seedReadPosting(database, profileVersionId, {
+    ...job,
+    hoursOld: (RETURNED_JOB_DISMISSED_DAYS_AGO + 1) * HOURS_PER_DAY,
+  });
+  insertDismissedJob(
+    database,
+    earlier.id,
+    daysAgo(RETURNED_JOB_DISMISSED_DAYS_AGO),
+  );
+  const returned = seedReadPosting(database, profileVersionId, {
+    ...job,
+    hoursOld: 6,
+    isPostedAgain: true,
+  });
+  return [earlier, returned];
+}
+
+// A job the owner asked never to see again.
+function seedNeverShown(
+  database: Database,
+  profileVersionId: number,
+): PostingRow {
+  const posting = seedReadPosting(database, profileVersionId, {
+    company: "Nettlebed Systems",
+    title: "Web Engineer",
+    location: REMOTE,
+    hoursOld: (NEVER_SHOWN_DISMISSED_DAYS_AGO + 1) * HOURS_PER_DAY,
+    score: { canDo: 64, wantIt: 48, worthApplying: 60 },
+  });
+  dismissForGood(database, posting.id, daysAgo(NEVER_SHOWN_DISMISSED_DAYS_AGO));
+  return posting;
+}
+
 // Saved though no try could read its page.
 function seedSavedUnread(
   database: Database,
@@ -360,5 +407,7 @@ export function seedSavedJobs(
     ...saved,
     seedSavedUnread(database, profileVersionId),
     seedDismissedPosting(database, profileVersionId),
+    ...seedReturnedPosting(database, profileVersionId),
+    seedNeverShown(database, profileVersionId),
   ];
 }

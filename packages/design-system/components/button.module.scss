@@ -148,6 +148,13 @@
   line-height: inherit;
 }
 
+.inlineText {
+  @extend .text;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+}
+
 // A text action that is rarely the thing to do.
 .quietText {
   @extend .smallText;

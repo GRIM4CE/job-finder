@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@job-finder/design-system/button";
-import { useOptimistic } from "react";
+import { createContext, useOptimistic } from "react";
 import { dismissJob } from "./dismiss-job-action";
 import { saveJob } from "./save-job-action";
 
@@ -20,10 +20,14 @@ function prefersReducedMotion(): boolean {
 
 export type CardAction = (formData: FormData) => Promise<void>;
 
-export function useLeavingCard(): [
-  boolean,
-  (action: CardAction) => CardAction,
-] {
+type LeavingWith = (action: CardAction) => CardAction;
+
+// For a control in a part of the card that the server draws.
+export const LeavingCardContext = createContext<LeavingWith>(
+  (action) => action,
+);
+
+export function useLeavingCard(): [boolean, LeavingWith] {
   const [isLeaving, setIsLeaving] = useOptimistic(false);
   const leavingWith =
     (action: CardAction): CardAction =>
@@ -60,7 +64,7 @@ export function CardActions({
   leavingWith,
 }: {
   readonly postingId: number;
-  readonly leavingWith: (action: CardAction) => CardAction;
+  readonly leavingWith: LeavingWith;
 }) {
   return (
     <>

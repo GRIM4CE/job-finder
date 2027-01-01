@@ -1,3 +1,4 @@
+import { dismissForGood } from "@job-finder/database/dismissal-queries";
 import {
   insertWaitingListing,
   markListingMissing,
@@ -39,6 +40,22 @@ const BRINGS_BACK: readonly [string, (postingId: number) => void][] = [
   [
     "dismissed by the import after saved, dismissed, saved, dismissed",
     (id) => importHistory(id, ["saved", "dismissed", "saved", "dismissed"]),
+  ],
+  ["dismissed by the app after it was saved", (id) => moveTo(id, "dismissed")],
+  [
+    "imported as Saved, then dismissed in the app",
+    (id) => {
+      importHistory(id, ["saved"]);
+      changeInApplication(id, "dismissed", WITHIN_TIME);
+    },
+  ],
+  [
+    "imported as dismissed, saved again in the app, then dismissed in the app",
+    (id) => {
+      importHistory(id, ["saved", "dismissed"]);
+      changeInApplication(id, "saved", WITHIN_TIME);
+      changeInApplication(id, "dismissed", PAST_TIME);
+    },
   ],
   ...(["rejected", "withdrawn", "no_response"] as const).map(
     (status): [string, (postingId: number) => void] => [
@@ -150,22 +167,7 @@ describe("a job posted again under a new link", () => {
 
 const STAYS: readonly [string, (postingId: number) => void][] = [
   ["undecided and within 48 hours", () => undefined],
-  ["dismissed by the app after it was saved", (id) => moveTo(id, "dismissed")],
-  [
-    "imported as Saved, then dismissed in the app",
-    (id) => {
-      importHistory(id, ["saved"]);
-      changeInApplication(id, "dismissed", WITHIN_TIME);
-    },
-  ],
-  [
-    "imported as dismissed, saved again in the app, then dismissed in the app",
-    (id) => {
-      importHistory(id, ["saved", "dismissed"]);
-      changeInApplication(id, "saved", WITHIN_TIME);
-      changeInApplication(id, "dismissed", PAST_TIME);
-    },
-  ],
+  ["dismissed for good", (id) => dismissForGood(database, id, FIRST_TIME)],
   ...[...IN_PROGRESS_STATUSES, "accepted" as const].map(
     (status): [string, (postingId: number) => void] => [
       `saved and moved to ${status}`,

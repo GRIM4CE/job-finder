@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   applicationLineWords,
+  dismissedBeforeText,
   postedAgainText,
 } from "../application-line-text";
 
@@ -94,5 +95,18 @@ describe("postedAgainText", () => {
         "+13:00",
       ),
     ).toBe("Posted again. You applied on Oct 29 and withdrew.");
+  });
+});
+
+describe("dismissedBeforeText", () => {
+  test("says the job was posted again and the day it was dismissed, in the time zone", () => {
+    const dismissedAt = "2026-12-03T23:30:00.000Z";
+
+    expect(dismissedBeforeText(dismissedAt, "UTC")).toBe(
+      "Posted again. You dismissed it on Dec 3.",
+    );
+    expect(dismissedBeforeText(dismissedAt, "+13:00")).toBe(
+      "Posted again. You dismissed it on Dec 4.",
+    );
   });
 });

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { type Database, runInTransaction } from "../../database-connection.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import { addBoardPosting, isKnownBoardJob } from "../add-board-posting.ts";
+import { dismissForGood } from "../dismissal-queries.ts";
 import {
   changeSavedJobStatus,
   insertDismissedJob,
@@ -174,10 +175,17 @@ const STATES: readonly State[] = [
   },
 ];
 
-function isKnown(url: string, now: Date, title = "Senior Frontend Engineer") {
+function isKnown(
+  url: string,
+  now: Date,
+  {
+    title = "Senior Frontend Engineer",
+    postedAt,
+  }: { title?: string; postedAt?: string } = {},
+) {
   return isKnownBoardJob(
     database,
-    { company: "Maple Learning", title, url },
+    { company: "Maple Learning", title, url, postedAt },
     now,
   );
 }
@@ -202,9 +210,75 @@ describe("isKnownBoardJob", () => {
     ({ decide, askedAt }) => {
       decide(add());
 
-      expect(isKnown(RELISTED_LINK, askedAt, "Staff Frontend Engineer")).toBe(
-        false,
-      );
+      expect(
+        isKnown(RELISTED_LINK, askedAt, { title: "Staff Frontend Engineer" }),
+      ).toBe(false);
     },
   );
+
+  test.each([
+    [
+      "dismissed from Search",
+      (id: number) => insertDismissedJob(database, id, AT),
+    ],
+    ["dismissed after it was saved", (id: number) => move(id, ["dismissed"])],
+  ])(
+    "lets a job %s back under a new link once it is posted after the dismissal",
+    (_name, decide) => {
+      decide(add());
+      const later = hoursAfter(NOW, 72);
+
+      expect(
+        isKnown(RELISTED_LINK, later, {
+          postedAt: hoursAfter(NOW, 1).toISOString(),
+        }),
+      ).toBe(false);
+      expect(isKnown(RELISTED_LINK, later, { postedAt: AT })).toBe(true);
+      expect(
+        isKnown(JOB_LINK, later, {
+          postedAt: hoursAfter(NOW, 1).toISOString(),
+        }),
+      ).toBe(true);
+    },
+  );
+
+  test("lets a dismissed job with no posted date back 30 days after the dismissal", () => {
+    insertDismissedJob(database, add(), AT);
+
+    expect(isKnown(RELISTED_LINK, hoursAfter(NOW, 30 * 24 - 1))).toBe(true);
+    expect(isKnown(RELISTED_LINK, hoursAfter(NOW, 30 * 24))).toBe(false);
+  });
+
+  test("measures from the last dismissal of a job that came back", () => {
+    insertDismissedJob(database, add(), AT);
+    const returned = addBoardPosting(
+      database,
+      boardPosting({ url: RELISTED_LINK }),
+      hoursAfter(NOW, 24),
+    );
+    insertDismissedJob(database, returned, hoursAfter(NOW, 30).toISOString());
+    const thirdLink = `${JOB_LINK}&again`;
+    const asked = hoursAfter(NOW, 90);
+
+    expect(
+      isKnown(thirdLink, asked, {
+        postedAt: hoursAfter(NOW, 26).toISOString(),
+      }),
+    ).toBe(true);
+    expect(
+      isKnown(thirdLink, asked, {
+        postedAt: hoursAfter(NOW, 31).toISOString(),
+      }),
+    ).toBe(false);
+  });
+
+  test("never lets a job back that was dismissed for good", () => {
+    dismissForGood(database, add(), AT);
+
+    expect(
+      isKnown(RELISTED_LINK, hoursAfter(NOW, 365 * 24), {
+        postedAt: hoursAfter(NOW, 364 * 24).toISOString(),
+      }),
+    ).toBe(true);
+  });
 });

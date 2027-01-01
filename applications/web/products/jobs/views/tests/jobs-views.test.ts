@@ -114,6 +114,7 @@ describe("viewOfJob", () => {
     origin: "app" as const,
     saved_at: "2026-12-10T00:00:00.000Z",
     updated_at: "2026-12-10T00:00:00.000Z",
+    never_show_at: null,
   });
   const read = { read_status: "read", last_error: null } as const;
   const failed = { read_status: "waiting", last_error: "Refused." } as const;
