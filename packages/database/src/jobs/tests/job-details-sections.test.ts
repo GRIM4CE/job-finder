@@ -3,7 +3,11 @@ import type { Database } from "../../database-connection.ts";
 import { insertProfileVersion } from "../../profile/profile-version-queries.ts";
 import { openTestDatabase } from "../../test-database.ts";
 import { findJobDetails } from "../job-details-queries.ts";
-import { insertScore, type NewScore } from "../score-queries.ts";
+import {
+  insertScore,
+  type NewScore,
+  parseSummarySections,
+} from "../score-queries.ts";
 import { SAVED_AT, saveNew } from "./saved-job-state.ts";
 
 const SECTIONS = {
@@ -88,4 +92,38 @@ describe("findJobDetails, the summary sections", () => {
       SECTIONS,
     );
   });
+});
+
+describe("parseSummarySections, the company lines", () => {
+  const LINES = ["Tide tables for small ports", "About 40 people"];
+  const parsed = (value: unknown) =>
+    parseSummarySections(JSON.stringify(value));
+
+  test("returns theCompany when the stored value has it as a list of text, an empty one too", () => {
+    expect(parsed({ theCompany: LINES, ...SECTIONS })).toStrictEqual({
+      theCompany: LINES,
+      ...SECTIONS,
+    });
+    expect(parsed({ theCompany: [], ...SECTIONS })).toStrictEqual({
+      theCompany: [],
+      ...SECTIONS,
+    });
+  });
+
+  test("returns the other two lists without it from a value stored before it", () => {
+    expect(parsed(SECTIONS)).toStrictEqual(SECTIONS);
+  });
+
+  test.each([
+    ["null", null],
+    ["text", "Tide tables"],
+    ["a number", 7],
+    ["an object", { line: "Tide tables" }],
+    ["a list with a number", ["Tide tables", 7]],
+  ])(
+    "returns the other two lists without it when it is stored as %s",
+    (_name, theCompany) => {
+      expect(parsed({ theCompany, ...SECTIONS })).toStrictEqual(SECTIONS);
+    },
+  );
 });

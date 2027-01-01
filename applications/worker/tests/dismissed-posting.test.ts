@@ -32,6 +32,7 @@ const SCORE = {
   reasons: { canDo: "a", wantIt: "b", worthApplying: "c" },
   summary: "Own the editor.",
   summarySections: {
+    theCompany: [],
     theJob: ["Own the editor."],
     payAndBenefits: [],
   },

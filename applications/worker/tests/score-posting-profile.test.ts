@@ -49,7 +49,7 @@ function answer(worthApplying = 88) {
     worthApplying,
     reasons: { canDo: "a", wantIt: "b", worthApplying: "c" },
     summary: "Own the editor.",
-    summarySections: { theJob: [], payAndBenefits: [] },
+    summarySections: { theCompany: [], theJob: [], payAndBenefits: [] },
   });
 }
 

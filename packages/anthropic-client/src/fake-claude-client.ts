@@ -55,6 +55,7 @@ const SCORING_ANSWER = {
     "Own the editor and sharing features end to end in a small product team.",
   companyLabel: null,
   summarySections: {
+    theCompany: [],
     theJob: ["Own the editor and sharing features of a small product team."],
     payAndBenefits: ["$120,000 to $150,000 a year", "Health insurance"],
   },

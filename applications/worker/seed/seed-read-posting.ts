@@ -61,6 +61,8 @@ export type SeedScore = {
   readonly wantIt: number;
   readonly worthApplying: number;
   readonly companyLabel?: string;
+  // The summary's lines about the company. Left out, the job page has none.
+  readonly theCompany?: readonly string[];
 };
 
 export type SeedFilteredRule = {
@@ -326,7 +328,7 @@ function insertSeedScore(
     ...score,
     reasons: reasonsFor(score),
     summary: content.summary,
-    summarySections: content.sections,
+    summarySections: { ...content.sections, theCompany: score.theCompany },
     basis: "full_description",
     model: "claude-opus-5-6",
     createdAt: new Date().toISOString(),
