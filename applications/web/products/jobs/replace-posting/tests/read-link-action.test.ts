@@ -52,7 +52,6 @@ function press(link: string) {
   const formData = new FormData();
   formData.set("postingId", String(postingId));
   formData.set("page", "3");
-  formData.set("sort", "score");
   formData.set("link", link);
   return readLink(undefined, formData);
 }
@@ -89,9 +88,7 @@ describe("readLink", () => {
     await press(LINK);
 
     expect(findOwnerListing(database, postingId)).toBeUndefined();
-    expect(shared.redirected).toEqual([
-      `/jobs/${String(postingId)}?page=3&sort=score`,
-    ]);
+    expect(shared.redirected).toEqual([`/jobs/${String(postingId)}?page=3`]);
   });
 
   test("does nothing without a session", async () => {

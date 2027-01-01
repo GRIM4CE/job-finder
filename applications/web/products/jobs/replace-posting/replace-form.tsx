@@ -4,7 +4,6 @@ import { Button } from "@job-finder/design-system/button";
 import { Text } from "@job-finder/design-system/text";
 import { TextArea } from "@job-finder/design-system/text-area";
 import { TextField } from "@job-finder/design-system/text-field";
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import {
   type ComponentPropsWithRef,
@@ -21,10 +20,9 @@ const DESCRIPTION_ROWS = 12;
 
 type ReplaceFormProps = ReplacementFields & {
   readonly postingId: number;
-  // The list the job was opened from, its page and its sort.
+  // The list the job was opened from, and its page.
   readonly openedFrom: JobsView | undefined;
   readonly page: number;
-  readonly sort: JobsSort;
 };
 
 type Fault = Pick<
@@ -69,15 +67,14 @@ function Fields({
   );
 }
 
-type ListFieldsProps = Pick<ReplaceFormProps, "openedFrom" | "page" | "sort">;
+type ListFieldsProps = Pick<ReplaceFormProps, "openedFrom" | "page">;
 
-// Where the job's page is returned to: its list, page and sort.
-export function ListFields({ openedFrom, page, sort }: ListFieldsProps) {
+// Where the job's page is returned to: its list and page.
+export function ListFields({ openedFrom, page }: ListFieldsProps) {
   return (
     <>
       <input type="hidden" name="openedFrom" value={openedFrom ?? ""} />
       <input type="hidden" name="page" value={page} />
-      <input type="hidden" name="sort" value={sort} />
     </>
   );
 }
@@ -115,7 +112,6 @@ export function ReplaceForm({
   postingId,
   openedFrom,
   page,
-  sort,
   ...fields
 }: ReplaceFormProps) {
   const [state, save, isSaving] = useActionState(saveReplacement, undefined);
@@ -132,7 +128,7 @@ export function ReplaceForm({
     <form ref={form} action={save}>
       <div className={styles.fields}>
         <input type="hidden" name="postingId" value={postingId} />
-        <ListFields openedFrom={openedFrom} page={page} sort={sort} />
+        <ListFields openedFrom={openedFrom} page={page} />
         <Fields typed={state?.typed ?? fields} faultOf={faultOf} />
         <Button
           variant="primary"
