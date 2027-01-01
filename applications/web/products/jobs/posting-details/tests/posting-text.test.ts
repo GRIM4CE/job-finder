@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   companyLineText,
   postingLinkName,
+  postingLinkText,
   postingTimeRow,
   postingTimeText,
 } from "../posting-text";
@@ -11,6 +12,25 @@ describe("postingLinkName", () => {
     expect(postingLinkName("Design Engineer", "Northwind Labs")).toBe(
       "Posting link: Design Engineer at Northwind Labs (opens in a new tab)",
     );
+  });
+});
+
+describe("the link of a posting", () => {
+  test.each([
+    ["from an alert", null, "Posting link"],
+    ["from Himalayas", "himalayas" as const, "View on Himalayas"],
+    ["from Hacker News", "hacker_news" as const, "View on Hacker News"],
+    [
+      "from a company's board",
+      "company_board" as const,
+      "View on company site",
+    ],
+    ["whose link the owner gave", null, "Posting link"],
+  ])("reads and is named for a posting %s", (_which, linkBoard, words) => {
+    expect(postingLinkText(linkBoard)).toBe(words);
+    expect(
+      postingLinkName("Design Engineer", "Northwind Labs", linkBoard),
+    ).toBe(`${words}: Design Engineer at Northwind Labs (opens in a new tab)`);
   });
 });
 

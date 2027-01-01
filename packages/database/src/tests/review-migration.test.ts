@@ -10,6 +10,7 @@ import {
   insertCall,
   migrateBefore,
   migrateFully,
+  withNoCacheCounts,
 } from "./model-call-state.ts";
 
 const REVIEW_MIGRATION = "0041-add-resume-review.sql";
@@ -45,7 +46,7 @@ describe("the resume review migration", () => {
 
     migrateFully(database);
 
-    expect(callsOf(database)).toEqual(before);
+    expect(callsOf(database)).toEqual(withNoCacheCounts(before));
     expect(database.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     insertCall(database, "resume_review");
     expect(callsOf(database).at(-1)).toMatchObject({ id: 10 });

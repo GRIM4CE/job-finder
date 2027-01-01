@@ -110,6 +110,7 @@ describe("listSavedJobs", () => {
       company: "Northwind Labs",
       location: "Remote",
       url: "https://jobs.example.com/newest",
+      link_board: null,
       status_event_at: "2026-12-10T10:00:00.000Z",
       applied_at: null,
       first_seen_at: SAVED_AT,

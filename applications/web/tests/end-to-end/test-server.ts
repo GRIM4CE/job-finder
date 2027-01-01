@@ -111,6 +111,11 @@ export function fakeMessagesFolder(serverNumber: number): string {
   return path.join(serverDataFolder(serverNumber), "fake-messages");
 }
 
+// The folder the fake board client reads. A missing file means no jobs.
+function fakeBoardFolder(serverNumber: number): string {
+  return path.join(serverDataFolder(serverNumber), "fake-boards");
+}
+
 // The file the fake portfolio client serves. A missing one cannot be reached.
 export function fakeResumeFilePath(serverNumber: number): string {
   return path.join(serverDataFolder(serverNumber), "fake-resume.json");
@@ -121,6 +126,18 @@ export const SERVER_URL = serverUrl(WORKER_NUMBER);
 export const APP_ORIGIN = SERVER_URL;
 export const TEST_DATABASE_PATH = databasePath(WORKER_NUMBER);
 export const FAKE_MESSAGES_FOLDER = fakeMessagesFolder(WORKER_NUMBER);
+const FAKE_BOARD_FILE = path.join(
+  fakeBoardFolder(WORKER_NUMBER),
+  "himalayas.json",
+);
+const FAKE_THREAD_FILE = path.join(
+  fakeBoardFolder(WORKER_NUMBER),
+  "hacker-news.json",
+);
+const FAKE_COMPANY_BOARDS_FILE = path.join(
+  fakeBoardFolder(WORKER_NUMBER),
+  "company-boards.json",
+);
 
 // The server and the worker both run with this cap.
 export const TEST_DAILY_CAP_DOLLARS = 5;
@@ -168,6 +185,8 @@ function launchWorker(
       GMAIL_CLIENT: "fake",
       GMAIL_FAKE_MESSAGES_PATH: FAKE_MESSAGES_FOLDER,
       LISTING_CLIENT: "fake",
+      JOB_BOARD_CLIENT: "fake",
+      JOB_BOARD_FAKE_PATH: fakeBoardFolder(SERVER_NUMBER),
       CLAUDE_CLIENT: "fake",
       TYPESAFE_CLIENT: "fake",
       MODEL_DAILY_CAP_DOLLARS: String(TEST_DAILY_CAP_DOLLARS),
@@ -240,4 +259,46 @@ export function copyAlertEmailWith(
 export function removeAlertEmails(): void {
   rmSync(FAKE_MESSAGES_FOLDER, { recursive: true, force: true });
   mkdirSync(FAKE_MESSAGES_FOLDER, { recursive: true });
+}
+
+// The jobs every search of the fake Himalayas gives from now on.
+export function writeFakeBoard(jobs: readonly unknown[]): void {
+  mkdirSync(path.dirname(FAKE_BOARD_FILE), { recursive: true });
+  writeFileSync(FAKE_BOARD_FILE, JSON.stringify({ jobs }));
+}
+
+// The hiring thread the fake Hacker News gives from now on.
+export function writeFakeThread(posts: readonly unknown[]): void {
+  const thread = {
+    objectID: "1",
+    title: "Ask HN: Who is hiring? (an invented month)",
+    created_at: new Date().toISOString(),
+  };
+  mkdirSync(path.dirname(FAKE_THREAD_FILE), { recursive: true });
+  writeFileSync(
+    FAKE_THREAD_FILE,
+    JSON.stringify({
+      threads: { hits: [thread] },
+      items: { [thread.objectID]: { children: posts } },
+    }),
+  );
+}
+
+// The collection of company boards the fake gives from now on, and under each
+// row's url the job its company's board gives.
+export function writeFakeCompanyBoards(
+  rows: readonly unknown[],
+  jobs: Readonly<Record<string, unknown>>,
+): void {
+  mkdirSync(path.dirname(FAKE_COMPANY_BOARDS_FILE), { recursive: true });
+  writeFileSync(
+    FAKE_COMPANY_BOARDS_FILE,
+    JSON.stringify({ lastUpdated: new Date().toISOString(), rows, jobs }),
+  );
+}
+
+export function removeFakeBoard(): void {
+  rmSync(FAKE_BOARD_FILE, { force: true });
+  rmSync(FAKE_THREAD_FILE, { force: true });
+  rmSync(FAKE_COMPANY_BOARDS_FILE, { force: true });
 }

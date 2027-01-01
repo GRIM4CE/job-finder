@@ -1,4 +1,6 @@
+import type { JobBoard } from "@job-finder/database/board-job-queries";
 import { elapsedTimeText } from "@job-finder/utilities/time-formatting";
+import { boardName } from "./alert-site";
 
 const NO_LOCATION_TEXT = "Location not stated";
 
@@ -20,9 +22,20 @@ export function companyLineText(
     : `${company}, ${place}`;
 }
 
+// A board is named on the link that goes to it. linkBoard is null for any
+// other link.
+export function postingLinkText(linkBoard?: JobBoard | null): string {
+  const name = boardName(linkBoard);
+  return name === undefined ? "Posting link" : `View on ${name}`;
+}
+
 // A screen reader lists links by name, so each posting link's name has its job.
-export function postingLinkName(title: string, company: string): string {
-  return `Posting link: ${title} at ${company} (opens in a new tab)`;
+export function postingLinkName(
+  title: string,
+  company: string,
+  linkBoard?: JobBoard | null,
+): string {
+  return `${postingLinkText(linkBoard)}: ${title} at ${company} (opens in a new tab)`;
 }
 
 // The posted time once the listing gave one, else when the alert came.

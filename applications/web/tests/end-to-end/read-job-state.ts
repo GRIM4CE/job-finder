@@ -233,3 +233,15 @@ export function scoreTaskPayloads(): unknown[] {
     ).map((row): unknown => JSON.parse(row.payload)),
   );
 }
+
+export function scoringCallCacheTokens() {
+  return withDatabase((database) =>
+    database
+      .prepare(
+        `SELECT cache_write_tokens, cache_read_tokens FROM model_call
+          WHERE feature = 'scoring' ORDER BY id`,
+      )
+      .all()
+      .map((row) => ({ ...row })),
+  );
+}

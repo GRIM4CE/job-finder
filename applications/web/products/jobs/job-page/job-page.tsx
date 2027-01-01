@@ -154,6 +154,7 @@ export function JobHeader({ job, history, tags, ...place }: JobHeaderProps) {
       company={job.company}
       isAgency={job.is_agency === 1}
       url={job.url}
+      linkBoard={job.link_board}
       badge={
         isRead ? (
           <ScoreArea score={cardScoreOf(job)} postingId={job.id} />

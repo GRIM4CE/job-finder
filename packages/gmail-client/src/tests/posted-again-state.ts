@@ -9,9 +9,9 @@ import {
   type SavedJobStatus,
 } from "@job-finder/database/saved-job-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
+import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import { afterEach, beforeEach } from "vitest";
 import type { ParsedPosting } from "../alert-parser.ts";
-import { canonicalKey } from "../canonical-key.ts";
 import { recordParsedPostings } from "../record-parsed-postings.ts";
 
 export const FIRST_TIME = "2026-12-01T15:00:00.000Z";

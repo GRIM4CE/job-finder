@@ -62,6 +62,26 @@ describe("the seeded database", () => {
     ).toEqual([]);
   });
 
+  it("has a job from the board scored high, one scored low and one sorted out", () => {
+    expect(
+      rowsOf(
+        `SELECT board_job.company, board_job.state,
+                (SELECT worth_applying FROM score
+                  WHERE score.posting_id = posting.id
+                  ORDER BY score.id DESC LIMIT 1) AS worth_applying
+           FROM board_job
+           LEFT JOIN posting ON posting.board = board_job.board
+            AND posting.company = board_job.company
+          WHERE board_job.board = 'himalayas'
+          ORDER BY board_job.id`,
+      ).map((row) => ({ ...row })),
+    ).toEqual([
+      { company: "Maple Learning", state: "added", worth_applying: 88 },
+      { company: "Cobalt Kitchen", state: "added", worth_applying: 46 },
+      { company: "Driftwood Games", state: "left_out", worth_applying: null },
+    ]);
+  });
+
   it("holds two copies of the resume bank", () => {
     expect(
       rowsOf("SELECT file_version FROM bank_version ORDER BY id").map(

@@ -1,0 +1,24 @@
+{
+  "name": "@job-finder/himalayas-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./choose-himalayas-client": "./src/choose-himalayas-client.ts",
+    "./fake-himalayas-client": "./src/fake-himalayas-client.ts",
+    "./himalayas-client": "./src/himalayas-client.ts",
+    "./read-himalayas-jobs": "./src/read-himalayas-jobs.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@job-finder/database": "workspace:*",
+    "@job-finder/http-client": "workspace:*",
+    "@job-finder/job-posting-client": "workspace:*",
+    "@job-finder/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

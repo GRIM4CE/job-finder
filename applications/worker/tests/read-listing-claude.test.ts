@@ -206,6 +206,8 @@ describe("Claude returns details", () => {
         model: "claude-haiku-5-5",
         input_tokens: 2000,
         output_tokens: 500,
+        cache_write_tokens: null,
+        cache_read_tokens: null,
         cost_microdollars: 450,
         posting_id: postingId,
         created_at: NOW.toISOString(),

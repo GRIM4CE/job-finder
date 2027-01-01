@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type {
   JobsSort,
-  PostingRow,
+  NewPostingRow,
 } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { CardActions, useLeavingCard } from "./card-parts";
@@ -14,8 +14,8 @@ import type { CardDescription, CardScore } from "../score-badge/score-state";
 import { jobAddress } from "../views/page-number";
 
 export type PostingCardPosting = Pick<
-  PostingRow,
-  "id" | "title" | "company" | "location" | "url"
+  NewPostingRow,
+  "id" | "title" | "company" | "location" | "url" | "link_board"
 > & {
   readonly industry: string | null;
   readonly is_agency: 0 | 1;
@@ -58,6 +58,7 @@ export function PostingCard({
       industry={posting.industry}
       isAgency={posting.is_agency === 1}
       url={posting.url}
+      linkBoard={posting.link_board}
       titleHref={jobAddress(posting.id, page, "overview", sort, view)}
       badge={<ScoreArea score={score} postingId={posting.id} />}
       note={scoreNoteOf(score)}

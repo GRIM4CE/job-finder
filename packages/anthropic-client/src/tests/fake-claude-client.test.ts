@@ -109,6 +109,35 @@ describe("the fake Claude client", () => {
     ]);
   });
 
+  test("given a cachedText, reads the two blocks joined and answers with 500 input, 0 written and 2,500 read tokens", async () => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "deep_read",
+      cachedText: "<posting>\nTitle: Engineer\n\nAbout",
+      userText: " the team\n</posting>",
+    });
+
+    expect(answer).toMatchObject({
+      asks: expect.arrayContaining([
+        expect.objectContaining({ quotes: ["About the team"] }),
+      ]) as unknown,
+    });
+    expect(database.prepare("SELECT * FROM model_call").all()).toMatchObject([
+      {
+        input_tokens: 500,
+        output_tokens: 500,
+        cache_write_tokens: 0,
+        cache_read_tokens: 2500,
+      },
+    ]);
+  });
+
   test("answers a deep_read request from the posting it was sent, and records 450 microdollars", async () => {
     const client = createFakeClaudeClient({
       database,
@@ -225,6 +254,62 @@ describe("the fake Claude client", () => {
       "<posting>\nReact engineers.\n</posting>\n\nSKILLS\nRoles: Engineers";
 
     expect(fakeResumeReview(userText).comments).toHaveLength(1);
+  });
+
+  test.each([
+    ["A frontend job.", 80],
+    ["This job fits nobody who reads it.", 10],
+  ])("sorts %j with a fit of %i, and records the call", async (text, fit) => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "board_sorting",
+      userText: text,
+    });
+
+    expect(answer).toEqual({ isOpenToHome: "yes", ruledOut: "", fit });
+    expect(database.prepare("SELECT * FROM model_call").all()).toMatchObject([
+      { feature: "board_sorting", model: "claude-haiku-5-5" },
+    ]);
+  });
+
+  test("splits a post of a job board by its lines that start with Role:", async () => {
+    const client = createFakeClaudeClient({
+      database,
+      now: NOW,
+      postingId: undefined,
+    });
+    const post = [
+      "Larkspur Labs | Remote",
+      "Role: Frontend Engineer | Toronto",
+      "We also need a Role: in the middle of a line.",
+      "Role: Jester, which fits nobody",
+    ].join("\n");
+
+    const answer = await askClaude(client, {
+      ...REQUEST,
+      feature: "board_sorting",
+      userText: `<person>\nText.\n</person>\n\n<posting>\nDescription: ${post}\n</posting>`,
+    });
+
+    const sorted = { salary: null, isOpenToHome: "yes", ruledOut: "" };
+    expect(answer).toEqual({
+      company: "Larkspur Labs",
+      roles: [
+        { ...sorted, title: "Frontend Engineer", location: "Toronto", fit: 80 },
+        {
+          ...sorted,
+          title: "Jester, which fits nobody",
+          location: "",
+          fit: 10,
+        },
+      ],
+    });
   });
 
   test("throws for any other feature, and records nothing", async () => {

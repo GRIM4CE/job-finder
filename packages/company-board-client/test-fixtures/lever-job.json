@@ -1,0 +1,29 @@
+{
+  "id": "0b7d3c1a-5f2e-4d8a-9c6b-1a2b3c4d5e6f",
+  "text": "Senior Frontend Engineer",
+  "categories": {
+    "location": "Austin, Texas",
+    "allLocations": ["Austin, Texas", "Chicago, Illinois"],
+    "team": "Product"
+  },
+  "workplaceType": "hybrid",
+  "salaryRange": {
+    "min": 165000,
+    "max": 215000,
+    "currency": "USD",
+    "interval": "per-year-salary"
+  },
+  "descriptionPlain": "Maple Learning makes lessons that teachers can change.",
+  "lists": [
+    {
+      "text": "What you would do",
+      "content": "<li>Build the lesson editor.</li><li>Look after the shared parts.</li>"
+    },
+    {
+      "text": "What we offer",
+      "content": "<li>A budget for books.</li>"
+    }
+  ],
+  "additionalPlain": "We meet twice a week.",
+  "createdAt": 1796722200000
+}

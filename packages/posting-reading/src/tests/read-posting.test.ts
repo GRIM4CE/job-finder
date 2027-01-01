@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import type { Database } from "@job-finder/database/database-connection";
 import { openTestDatabase } from "@job-finder/database/test-database";
@@ -118,7 +119,7 @@ describe("readPosting, the call", () => {
       HAIKU,
     );
 
-    const text = create.mock.calls[0][0].messages[0].content;
+    const text = joinedText(create.mock.calls[0][0].messages[0].content);
     expect(text.match(/<\s*\/?\s*posting/gi)).toEqual([
       "<posting",
       "</posting",

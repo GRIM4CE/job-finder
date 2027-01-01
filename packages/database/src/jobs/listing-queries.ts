@@ -38,7 +38,8 @@ export type ListingRow = {
 };
 
 export type ListingRead = {
-  readonly reader: ListingReader;
+  // Undefined for a job from a board, whose page no reader read.
+  readonly reader: ListingReader | undefined;
   readonly isOpen: boolean | undefined;
   readonly locationText: string | undefined;
   readonly salaryMinimumCents: number | undefined;
@@ -140,7 +141,7 @@ export function saveListingRead(
           WHERE posting_id = ?`,
       )
       .run(
-        found.reader,
+        found.reader ?? null,
         openFlag(found.isOpen),
         found.locationText ?? null,
         found.salaryMinimumCents ?? null,

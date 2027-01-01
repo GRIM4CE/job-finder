@@ -105,6 +105,7 @@ function cardPostingOf(posting: NewPostingRow): PostingCardPosting {
     company: posting.company,
     location: posting.location,
     url: posting.url,
+    link_board: posting.link_board,
     industry: posting.industry,
     is_agency: posting.is_agency,
   };

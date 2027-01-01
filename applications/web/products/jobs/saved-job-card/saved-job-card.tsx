@@ -70,6 +70,18 @@ function resumeStripOf(savedJob: SavedJobWithPosting) {
   );
 }
 
+function statusSelectOf(savedJob: SavedJobWithPosting, action: CardAction) {
+  return (
+    <StatusSelect
+      savedJobId={savedJob.id}
+      postingId={savedJob.posting_id}
+      title={savedJob.title}
+      status={savedJob.status}
+      action={action}
+    />
+  );
+}
+
 // A job moved from Accepted to Rejected is still in Closed, so its card stays.
 function useStatusChange(view: JobStageView): [boolean, CardAction] {
   const [isLeaving, leavingWith] = useLeavingCard();
@@ -103,6 +115,7 @@ export function SavedJobCard({
       industry={savedJob.industry}
       isAgency={savedJob.is_agency === 1}
       url={savedJob.url}
+      linkBoard={savedJob.link_board}
       titleHref={jobAddress(savedJob.posting_id, page, "overview", sort, view)}
       badge={scoreBadgeOf(savedJob)}
       note={resumeNoteOf(savedJob)}
@@ -111,15 +124,7 @@ export function SavedJobCard({
       tags={tags}
       timeText={dates.timeText}
       moveLines={dates.moveLines}
-      end={
-        <StatusSelect
-          savedJobId={savedJob.id}
-          postingId={savedJob.posting_id}
-          title={savedJob.title}
-          status={savedJob.status}
-          action={changeStatus}
-        />
-      }
+      end={statusSelectOf(savedJob, changeStatus)}
       strip={resumeStripOf(savedJob)}
       isLeaving={isLeaving}
     />

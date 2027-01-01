@@ -35,6 +35,7 @@ import { test as base } from "@playwright/test";
 import { removeFakeResumeFile } from "./portfolio-file.ts";
 import {
   removeAlertEmails,
+  removeFakeBoard,
   SERVER_NUMBER,
   SERVER_URL,
   TEST_DATABASE_PATH,
@@ -117,6 +118,7 @@ export const test = base.extend<{ emptyApp: undefined }>({
       }
       emptyDatabase();
       removeAlertEmails();
+      removeFakeBoard();
       removeFakeResumeFile(SERVER_NUMBER);
       await use(undefined);
     },

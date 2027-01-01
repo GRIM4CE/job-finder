@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./canonical-key": "./src/canonical-key.ts",
     "./cents": "./src/cents.ts",
     "./clipboard": "./src/clipboard.ts",
     "./entry-list": "./src/entry-list.ts",
@@ -10,6 +11,7 @@
     "./error-message": "./src/error-message.ts",
     "./json-schema": "./src/json-schema.ts",
     "./key-text": "./src/key-text.ts",
+    "./labeled-lines": "./src/labeled-lines.ts",
     "./moments": "./src/moments.ts",
     "./salary-text": "./src/salary-text.ts",
     "./text-checks": "./src/text-checks.ts",

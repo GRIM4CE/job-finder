@@ -1,3 +1,4 @@
+import { joinedText } from "@job-finder/anthropic-client/message-content";
 import { UnusableAnswerError } from "@job-finder/anthropic-client/ask-claude";
 import type { Database } from "@job-finder/database/database-connection";
 import type { ProfilePicks } from "@job-finder/database/profile-picks";
@@ -109,7 +110,7 @@ describe("suggestRoles", () => {
       }),
     );
 
-    const sent = params?.messages[0].content ?? "";
+    const sent = joinedText(params?.messages[0].content ?? "");
     for (const tag of ["<profile>", "</profile>"]) {
       expect(sent.split(tag)).toHaveLength(2);
     }

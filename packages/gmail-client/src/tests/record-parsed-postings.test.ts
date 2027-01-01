@@ -3,9 +3,9 @@ import { insertEmailMessage } from "@job-finder/database/email-message-queries";
 import { saveMailAccount } from "@job-finder/database/mail-account-queries";
 import { findLatestPostingByCanonicalKey } from "@job-finder/database/reposted-job-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
+import { canonicalKey } from "@job-finder/utilities/canonical-key";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { ParsedPosting } from "../alert-parser.ts";
-import { canonicalKey } from "../canonical-key.ts";
 import { recordParsedPostings } from "../record-parsed-postings.ts";
 
 const FIRST_TIME = "2026-12-08T15:00:00.000Z";

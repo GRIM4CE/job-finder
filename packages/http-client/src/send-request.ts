@@ -14,6 +14,8 @@ type RequestOptions = {
 
 type GetOptions = RequestOptions & {
   readonly cache?: "no-store";
+  // A redirect is answered as it is, with its Location header.
+  readonly redirect?: "manual";
 };
 
 type PostOptions = RequestOptions & {
@@ -63,11 +65,33 @@ export function get(
   options: GetOptions,
 ): Promise<HttpResponse> {
   const headers = requestHeaders(options);
+  const { cache, redirect } = options;
   return sendRequest(
     address,
-    { method: "GET", headers, cache: options.cache },
+    { method: "GET", headers, cache, redirect },
     options,
   );
+}
+
+export type HttpStreamResponse = {
+  readonly status: number;
+  readonly headers: Headers;
+  readonly body: AsyncIterable<Uint8Array>;
+};
+
+// For an answer too large to hold: its body comes as it is read. The time limit
+// covers that too, up to the body's end.
+export async function getStream(
+  address: string,
+  options: RequestOptions,
+): Promise<HttpStreamResponse> {
+  const response = await fetch(address, {
+    method: "GET",
+    headers: requestHeaders(options),
+    signal: AbortSignal.timeout(options.timeoutMilliseconds),
+  });
+  const { status, headers } = response;
+  return { status, headers, body: response.body ?? new Blob([]).stream() };
 }
 
 export function post(

@@ -7,8 +7,10 @@ import type { OwnerHome } from "@job-finder/portfolio-client/owner-home";
 import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import {
   askClaude,
+  type ClaudeRequest,
   UnusableAnswerError,
 } from "@job-finder/anthropic-client/ask-claude";
+import { labeled, lines } from "@job-finder/utilities/labeled-lines";
 import { amountText, salaryText } from "@job-finder/utilities/salary-text";
 import { isFilled, trimmedText } from "@job-finder/utilities/text-checks";
 import { isObject } from "@job-finder/utilities/type-checks";
@@ -171,13 +173,9 @@ function homeText(home: OwnerHome): string | undefined {
   return parts.length === 0 ? undefined : `Home: ${parts.join(", ")}`;
 }
 
-function lines(fields: readonly (string | null | undefined)[]): string {
-  return fields.filter(isFilled).join("\n");
-}
-
 // A version with picks is scored from them and the resume, and its long text is
 // not sent. An older version is scored from its text.
-function profileText(
+export function profileText(
   profile: ScoringProfile,
   home: OwnerHome,
   bank: ResumeBank | undefined,
@@ -197,10 +195,6 @@ function profileText(
     blocks = [profileTextOf(picks, bank), lines(rest)];
   }
   return neutralizeTags(blocks.filter(isFilled).join("\n\n"), WRAPPER_TAGS);
-}
-
-function labeled(label: string, value: string | null | undefined) {
-  return isFilled(value) ? `${label}: ${value}` : undefined;
 }
 
 function postingText(posting: ScoredPosting, details: ListingDetails): string {
@@ -315,18 +309,25 @@ type ScoringInput = {
   readonly bank: ResumeBank | undefined;
   // Undefined when the posting has no finished read.
   readonly read: ScoringRead | undefined;
+  // Whether the start of the prompt is stored in Anthropic's prompt cache.
+  readonly isCached: boolean;
 };
 
-function userTextOf(input: ScoringInput): string {
-  const { posting, details, profile, home, bank, read } = input;
-  const blocks = [
-    `<profile>\n${profileText(profile, home, bank)}\n</profile>`,
-    `<posting>\n${postingText(posting, details)}\n</posting>`,
-  ];
+// The profile's part comes first and is the same for every posting, so it is
+// the part a cache can hold.
+function userTextOf(
+  input: ScoringInput,
+): Pick<ClaudeRequest, "cachedText" | "userText"> {
+  const { posting, details, profile, home, bank, read, isCached } = input;
+  const start = `<profile>\n${profileText(profile, home, bank)}\n</profile>\n\n`;
+  const blocks = [`<posting>\n${postingText(posting, details)}\n</posting>`];
   if (read !== undefined) {
     blocks.push(scoringReadText(read));
   }
-  return blocks.join("\n\n");
+  const rest = blocks.join("\n\n");
+  return isCached
+    ? { cachedText: start, userText: rest }
+    : { userText: start + rest };
 }
 
 // The profile, the posting and its read are untrusted input.
@@ -341,7 +342,7 @@ export async function scorePosting(
     effort: "medium",
     maxTokens: MAX_TOKENS,
     system: SYSTEM_PROMPT,
-    userText: userTextOf(input),
+    ...userTextOf(input),
     schema: SCORE_SCHEMA,
   });
   return scoreFrom(answer);

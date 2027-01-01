@@ -12,7 +12,6 @@
     "./oauth-state": "./src/oauth-state.ts",
     "./alert-parser": "./src/alert-parser.ts",
     "./alert-parsers": "./src/alert-parsers.ts",
-    "./canonical-key": "./src/canonical-key.ts",
     "./record-parsed-postings": "./src/record-parsed-postings.ts",
     "./split-email": "./src/split-email.ts"
   },

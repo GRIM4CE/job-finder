@@ -12,7 +12,8 @@ type SightingRow = {
 
 export type NewSighting = {
   readonly postingId: number;
-  readonly emailMessageId: number;
+  // Undefined for a job from a board, which no email brought.
+  readonly emailMessageId: number | undefined;
   readonly source: string;
   readonly sourceUrl: string | undefined;
   readonly location: string | undefined;
@@ -34,7 +35,7 @@ export function insertSighting(
     )
     .run(
       sighting.postingId,
-      sighting.emailMessageId,
+      sighting.emailMessageId ?? null,
       sighting.source,
       sighting.sourceUrl ?? null,
       sighting.location ?? null,
@@ -42,9 +43,9 @@ export function insertSighting(
     );
   return database
     .prepare(
-      "SELECT * FROM sighting WHERE posting_id = ? AND email_message_id = ?",
+      "SELECT * FROM sighting WHERE posting_id = ? AND email_message_id IS ?",
     )
-    .get(sighting.postingId, sighting.emailMessageId) as SightingRow;
+    .get(sighting.postingId, sighting.emailMessageId ?? null) as SightingRow;
 }
 
 // The source of the posting's earliest sighting, undefined with none.
