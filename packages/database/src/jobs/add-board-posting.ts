@@ -1,6 +1,8 @@
 import { canonicalKey } from "@job-finder/utilities/canonical-key";
+import { daysBefore } from "@job-finder/utilities/moments";
 import type { Database } from "../database-connection.ts";
 import type { BoardSalary, JobBoard } from "./board-job-queries.ts";
+import { findLatestDismissal } from "./dismissal-queries.ts";
 import { insertWaitingListing, saveListingRead } from "./listing-queries.ts";
 import { insertPosting } from "./posting-queries.ts";
 import {
@@ -8,7 +10,6 @@ import {
   isJobPostedAgain,
 } from "./reposted-job-queries.ts";
 import { insertSighting } from "./sighting-queries.ts";
-import { DISMISSED_STATUS } from "./saved-job-statuses.ts";
 
 export type BoardPosting = {
   readonly board: JobBoard;
@@ -21,32 +22,39 @@ export type BoardPosting = {
   readonly postedAt: string | undefined;
 };
 
-function isJobDismissed(database: Database, key: string): boolean {
-  return (
-    database
-      .prepare(
-        `SELECT 1 FROM posting
-           JOIN saved_job ON saved_job.posting_id = posting.id
-          WHERE posting.canonical_key = ? AND saved_job.status = ?`,
-      )
-      .get(key, DISMISSED_STATUS) !== undefined
-  );
+// A board lists an open job under new links, so a new link alone does not show
+// that a dismissed job was posted again: its posted date does. A board that
+// gives no date has to list the job this long after it was dismissed.
+const UNDATED_RETURN_DAYS = 30;
+
+function isPostedSinceDismissal(
+  dismissedAt: string,
+  postedAt: string | undefined,
+  now: Date,
+): boolean {
+  return postedAt === undefined
+    ? dismissedAt <= daysBefore(now, UNDATED_RETURN_DAYS).toISOString()
+    : postedAt > dismissedAt;
 }
 
-// Whether a posting the app has keeps a board's job from being added. A board
-// lists an open job under new links, so a dismissed job never comes back from
-// one. Any other comes back as one in an alert does.
+// Whether a posting the app has keeps a board's job from being added. A job
+// comes back from a board as it does from an alert, but for a dismissed one,
+// which has to be posted since.
 export function isKnownBoardJob(
   database: Database,
-  job: Pick<BoardPosting, "company" | "title" | "url">,
+  job: Pick<BoardPosting, "company" | "title" | "url" | "postedAt">,
   now: Date,
 ): boolean {
   const key = canonicalKey(job.company, job.title);
   if (findLatestPostingByCanonicalKey(database, key) === undefined) {
     return false;
   }
+  const dismissedAt = findLatestDismissal(database, key);
+  const isHeldBack =
+    dismissedAt !== undefined &&
+    !isPostedSinceDismissal(dismissedAt, job.postedAt, now);
   return (
-    isJobDismissed(database, key) ||
+    isHeldBack ||
     !isJobPostedAgain(database, {
       canonicalKey: key,
       url: job.url,

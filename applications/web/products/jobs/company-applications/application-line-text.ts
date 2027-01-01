@@ -57,3 +57,10 @@ export function postedAgainText(
   }
   return `Posted again. You applied on ${shortDateText(application.applied_at, timeZone)} and ${ending}.`;
 }
+
+export function dismissedBeforeText(
+  dismissedAt: string,
+  timeZone: string,
+): string {
+  return `Posted again. You dismissed it on ${shortDateText(dismissedAt, timeZone)}.`;
+}

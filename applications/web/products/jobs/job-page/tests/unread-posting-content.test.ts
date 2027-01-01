@@ -17,6 +17,7 @@ const SAVED_JOB = {
   origin: "app",
   saved_at: "2026-12-10T00:00:00.000Z",
   updated_at: "2026-12-10T00:00:00.000Z",
+  never_show_at: null,
 } as const;
 
 type Job = Parameters<typeof unreadPostingOf>[0];

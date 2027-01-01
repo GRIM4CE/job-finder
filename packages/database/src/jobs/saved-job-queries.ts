@@ -40,6 +40,8 @@ export type SavedJobRow = {
   readonly status: SavedJobStatus;
   readonly closed_from: string | null;
   readonly origin: "app" | "import";
+  // Set when a dismissed job is never to come back.
+  readonly never_show_at: string | null;
   readonly saved_at: string;
   readonly updated_at: string;
 };

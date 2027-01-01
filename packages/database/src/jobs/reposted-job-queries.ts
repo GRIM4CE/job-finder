@@ -13,18 +13,13 @@ export type AlertEntry = {
   readonly receivedAt: string;
 };
 
-// The import wrote a whole history at once, so one
-// recorded_at; a move in the app has its own. COALESCE: with no saved job the
-// status is NULL, and a NULL here would make the NOT around this NULL too.
+// COALESCE: with no saved job the status is NULL, and a NULL here would make the
+// NOT around this NULL too.
 const LETS_JOB_COME_BACK = `
   (saved_job.id IS NULL AND ${POSTED_OR_SEEN_AT} <= :cutoff)
   OR COALESCE(saved_job.status IN (${ENDED_APPLICATION_STATUSES_SQL}), 0)
   OR (saved_job.status IS '${DISMISSED_STATUS}'
-      AND (saved_job.closed_from IS NULL
-           OR (saved_job.origin = 'import'
-               AND saved_job.closed_from = 'saved'
-               AND (SELECT count(DISTINCT recorded_at) FROM status_event
-                     WHERE saved_job_id = saved_job.id) <= 1)))`;
+      AND saved_job.never_show_at IS NULL)`;
 
 const IS_POSTED_AGAIN_QUERY = `
   SELECT NOT (
