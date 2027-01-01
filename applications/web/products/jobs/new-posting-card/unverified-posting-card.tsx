@@ -20,7 +20,8 @@ type UnverifiedPostingCardProps = {
   readonly posting: UnverifiedCardPosting;
   // Why the page was not read, and when the next try is.
   readonly line: string;
-  // How other jobs at the company scored; empty where none did.
+  // That jobs on the company's board fit, and how its other jobs scored; empty
+  // where neither.
   readonly otherScoresLine: string;
   readonly timeText: string;
   readonly applicationLine?: ReactNode;

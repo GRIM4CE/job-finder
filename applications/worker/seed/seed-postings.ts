@@ -15,7 +15,11 @@ import {
   insertSavedJob,
 } from "@job-finder/database/saved-job-queries";
 import { SCORE_POSTING_TASK_KIND } from "@job-finder/database/score-queries";
-import { type ReadPostingSpec, seedReadPosting } from "./seed-read-posting.ts";
+import {
+  type ReadPostingSpec,
+  type SeedBoardFit,
+  seedReadPosting,
+} from "./seed-read-posting.ts";
 import { daysAgo, HOURS_PER_DAY } from "./seed-time.ts";
 
 const REMOTE = "Remote, United States";
@@ -155,6 +159,20 @@ const FILTERED_OUT: readonly ReadPostingSpec[] = [
   },
 ];
 
+// Two jobs that fit, and the most that are kept, among them one with no place
+// and one with no time.
+const TWO_FITS: readonly SeedBoardFit[] = [
+  { title: "Web Engineer", location: REMOTE, daysOld: 2 },
+  { title: "Web Engineer", location: REMOTE, daysOld: 9 },
+];
+const FIVE_FITS: readonly SeedBoardFit[] = [
+  { title: "Design Engineer", location: REMOTE, daysOld: 1 },
+  { title: "Design Engineer", location: "New York, NY", daysOld: 4 },
+  { title: "Design Engineer (Remote)", location: undefined, daysOld: 8 },
+  { title: "Design Engineer", location: "Austin, TX", daysOld: 20 },
+  { title: "Design Engineer", location: REMOTE },
+];
+
 const UNVERIFIED: readonly ReadPostingSpec[] = [
   {
     company: "Thistledown Apps",
@@ -172,6 +190,7 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     hoursOld: 22,
     isListingMissing: true,
     listingError: OVER_BUDGET_SKIP_MESSAGE,
+    boardFits: FIVE_FITS,
   },
   {
     company: "Otterburn Labs",
@@ -180,6 +199,7 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     hoursOld: 4,
     nextTryInHours: 1,
     address: `${LINKEDIN_JOBS}/9000000202/`,
+    boardFits: TWO_FITS,
   },
   {
     company: "Quarrystone Apps",

@@ -3,6 +3,7 @@ import {
   findBankVersion,
   getNewestBankVersion,
 } from "@job-finder/database/bank-version-queries";
+import { listBoardFits } from "@job-finder/database/board-fit-queries";
 import { readChangeMark } from "@job-finder/database/change-mark-queries";
 import {
   type Database,
@@ -272,17 +273,21 @@ function applicationsAt(database: Database, postingId: number) {
   ];
 }
 
-// The other scored jobs at an unread job's company, each with whether it has a
-// page to link to.
+// What is known at an unread job's company: the jobs on its board that fit, and
+// the other scored jobs, each with whether it has a page to link to.
 function companyJobsAt(database: Database, job: JobDetails) {
   if (!isUnread(job)) {
-    return [];
+    return { fitsOnBoard: [], scored: [] };
   }
   const jobs = listScoredCompanyJobs(database, job.id);
-  return companyJobRowsOf(jobs, new Date(), serverTimeZone()).map((row) => ({
-    ...row,
-    hasPage: findJobDetails(database, row.id) !== undefined,
-  }));
+  const rows = companyJobRowsOf(jobs, new Date(), serverTimeZone());
+  return {
+    fitsOnBoard: listBoardFits(database, job.id),
+    scored: rows.map((row) => ({
+      ...row,
+      hasPage: findJobDetails(database, row.id) !== undefined,
+    })),
+  };
 }
 
 // The link given for an unread job that is not saved, and whether the page

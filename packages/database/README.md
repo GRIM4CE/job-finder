@@ -15,6 +15,7 @@ erDiagram
   email_message |o--o{ sighting : "mentions"
   posting ||--o{ sighting : "seen as"
   posting ||--o| listing : "read from its site"
+  posting ||--o{ board_fit : "fits on a company's board"
   posting ||--o| owner_listing : "replaced by the owner"
   posting ||--o| agency_check : "marked"
   posting ||--o| contract_check : "marked"
@@ -74,6 +75,7 @@ erDiagram
 | `sighting`             | One time a posting turned up, in an email or elsewhere                                                                                                   | [`jobs/sighting-queries.ts`](src/jobs/sighting-queries.ts)                                                                 |
 | `listing`              | What the posting's own page, or its company's board, said: open or closed, pay, location, description. `company_board_url` is the board's address        | [`jobs/listing-queries.ts`](src/jobs/listing-queries.ts), [`jobs/posted-time-queries.ts`](src/jobs/posted-time-queries.ts) |
 | `owner_listing`        | The posting the owner replaced: the text they typed or that was read from their link, used over the listing's. One row, overwritten                      | [`jobs/owner-listing-queries.ts`](src/jobs/owner-listing-queries.ts)                                                       |
+| `board_fit`            | One job on a company's board that fits an unread posting, kept when more than one fits, for the owner to choose from                                     | [`jobs/board-fit-queries.ts`](src/jobs/board-fit-queries.ts)                                                               |
 | `agency_check`         | The app's mark that one posting is an agency's                                                                                                           | [`jobs/agency-queries.ts`](src/jobs/agency-queries.ts)                                                                     |
 | `company_agency`       | The owner's choice that a company is or is not an agency. Wins over `agency_check`                                                                       | [`jobs/agency-queries.ts`](src/jobs/agency-queries.ts)                                                                     |
 | `contract_check`       | The app's mark that one posting is a contract job                                                                                                        | [`jobs/contract-queries.ts`](src/jobs/contract-queries.ts)                                                                 |

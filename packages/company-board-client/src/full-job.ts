@@ -73,7 +73,7 @@ function placeOf(
 }
 
 // Undefined for no time, or one that cannot be read.
-function momentOf(value: unknown): string | undefined {
+export function momentOf(value: unknown): string | undefined {
   const moment =
     typeof value === "string" || typeof value === "number"
       ? new Date(value)

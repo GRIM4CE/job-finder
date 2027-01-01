@@ -203,9 +203,25 @@ describe("findSameJobs", () => {
         title: "Frontend Engineer",
         company: "Maple Learning",
         locationText: "Austin",
+        firstSeenAt: NOW.toISOString(),
       },
     ]);
   });
+
+  test.each([null, "soon"])(
+    "gives a row no time for the first seen value %s",
+    async (firstSeen) => {
+      const { client } = clientWith([row({ first_seen: firstSeen })]);
+
+      const [found] = await findSameJobs(client, {
+        now: NOW,
+        country: undefined,
+        wanted: [WANTED],
+      });
+
+      expect(found?.rows[0]?.firstSeenAt).toBeUndefined();
+    },
+  );
 
   test.each([
     ["a recruiter's row", { is_recruiter: true }],

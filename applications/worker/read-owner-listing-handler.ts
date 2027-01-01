@@ -1,4 +1,13 @@
 import type { ClaudeClientFactory } from "@job-finder/anthropic-client/claude-client";
+import type {
+  CompanyBoardClient,
+  ListedJob,
+} from "@job-finder/company-board-client/company-board-client";
+import {
+  greenhouseAccountOf,
+  jobLinkOf,
+} from "@job-finder/company-board-client/job-link";
+import { listBoardFits } from "@job-finder/database/board-fit-queries";
 import {
   type Database,
   runInTransaction,
@@ -14,7 +23,10 @@ import {
   READ_OWNER_LISTING_TASK_KIND,
   saveOwnerListing,
 } from "@job-finder/database/owner-listing-queries";
-import { findPostingById } from "@job-finder/database/posting-queries";
+import {
+  findPostingById,
+  type PostingRow,
+} from "@job-finder/database/posting-queries";
 import {
   isPostingDismissed,
   isPostingSaved,
@@ -35,6 +47,7 @@ import type { SiteGap } from "./site-gap.ts";
 type ReadOwnerListingDependencies = {
   readonly client: ListingClient;
   readonly createClaudeClient: ClaudeClientFactory;
+  readonly companyBoardClient: CompanyBoardClient;
   readonly siteGap?: SiteGap;
 };
 
@@ -93,6 +106,60 @@ function linkToFetch(
   return row.url;
 }
 
+// A Greenhouse job shown on a company's own site names no account in its link,
+// so its board cannot be asked.
+function hostedJobOf(posting: PostingRow, url: string): ListedJob | undefined {
+  const link = jobLinkOf(url, posting.company);
+  const company =
+    link?.board === "greenhouse" ? greenhouseAccountOf(url) : posting.company;
+  return link === undefined || company === undefined
+    ? undefined
+    : {
+        url,
+        title: posting.title,
+        company,
+        locationText: posting.location ?? undefined,
+      };
+}
+
+// What a company's board is asked with: the kept row with this link, or else the
+// link itself where it is a job on a board's own site. Undefined for any other
+// link, which is read as a page.
+function listedJobOf(
+  database: Database,
+  postingId: number,
+  url: string,
+): ListedJob | undefined {
+  const fit = listBoardFits(database, postingId).find((row) => row.url === url);
+  if (fit !== undefined) {
+    const { title, company, location } = fit;
+    return { url, title, company, locationText: location ?? undefined };
+  }
+  const posting = findPostingById(database, postingId);
+  return posting === undefined ? undefined : hostedJobOf(posting, url);
+}
+
+// The board's answer is untrusted text, as a page is, and it is asked once. The
+// job keeps its own title and company.
+async function readBoardListing(
+  client: CompanyBoardClient,
+  listed: ListedJob,
+): Promise<LinkedPage> {
+  try {
+    const answer = await client.readJob(listed);
+    return answer === "gone"
+      ? failed(PAGE_GONE_MESSAGE)
+      : {
+          kind: "listing",
+          description: answer.description,
+          title: undefined,
+          company: undefined,
+        };
+  } catch (error) {
+    return failed(errorMessage(error));
+  }
+}
+
 // As an alert's listing is read: by the reader in code, and else by Claude, past
 // the budget. It tries once. Undefined when the wait ended before Claude's call.
 async function readLinkedPage(
@@ -102,6 +169,7 @@ async function readLinkedPage(
   settings: ReadOwnerListingDependencies & { readonly now: Date },
 ): Promise<LinkedPage | undefined> {
   const { client, createClaudeClient, siteGap, now } = settings;
+  siteGap?.recordAsked(url);
   const fetched = await client.fetchListing(url, now);
   siteGap?.recordAnswer(url, fetched);
   if (fetched.kind !== "page") {
@@ -177,8 +245,9 @@ function storeLinkedPage(
   });
 }
 
-// The page is untrusted input and only read as data. Every await
-// comes before a transaction, which is synchronous.
+// A job on a company's board is read from the board, and any other link from
+// its page. Both are untrusted input and only read as data. Every await comes
+// before a transaction, which is synchronous.
 export function createReadOwnerListing(
   dependencies: ReadOwnerListingDependencies,
 ) {
@@ -194,11 +263,11 @@ export function createReadOwnerListing(
     if (url === undefined) {
       return;
     }
-    dependencies.siteGap?.recordAsked(url);
-    const page = await readLinkedPage(database, task, url, {
-      ...dependencies,
-      now,
-    });
+    const listed = listedJobOf(database, task.postingId, url);
+    const page =
+      listed === undefined
+        ? await readLinkedPage(database, task, url, { ...dependencies, now })
+        : await readBoardListing(dependencies.companyBoardClient, listed);
     if (page !== undefined) {
       storeLinkedPage(database, task.postingId, url, page, now);
     }

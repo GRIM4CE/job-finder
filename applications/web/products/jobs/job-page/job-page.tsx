@@ -19,7 +19,6 @@ import {
   replaceAddress,
 } from "../views/page-number";
 import { CompanyApplicationsCard } from "../company-applications/applications-card";
-import type { CompanyJobEntry } from "../company-jobs/company-jobs-card";
 import { AsksCard } from "../posting-asks/asks-card";
 import type { AsksState } from "../posting-asks/asks-state";
 import type { CardTags } from "../posting-asks/card-tags";
@@ -37,7 +36,7 @@ import { BackLink } from "./back-link";
 import { PageDecision } from "./page-decision";
 import { payTextOf } from "./pay-text";
 import { ReturnFields } from "./return-fields";
-import { UnreadCards } from "./unread-posting";
+import { type UnreadCompanyJobs, UnreadCards } from "./unread-posting";
 import { unreadPostingOf } from "./unread-posting-content";
 import type { GivenListing } from "../replace-posting/replace-forms";
 import { ResumeTab, type ResumeTabProps } from "../resume-tab/resume-tab";
@@ -61,9 +60,9 @@ type JobPageProps = {
   // The live applications at the job's company, the latest first, then the ones
   // that ended under the same key, the one that ended last first.
   readonly applications: readonly CompanyApplication[];
-  // The other scored jobs at an unread job's company, the newest first. A job
-  // that was read has none.
-  readonly companyJobs: readonly CompanyJobEntry[];
+  // At an unread job's company, the jobs on its board that fit and the other
+  // scored jobs, the newest first. A job that was read has none.
+  readonly companyJobs: UnreadCompanyJobs;
   // Undefined when there is no "What they ask for" card.
   readonly asks: AsksState | undefined;
   // The instructions of the read in use, as stored.

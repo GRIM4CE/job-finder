@@ -15,6 +15,7 @@
     "./passkey-queries": "./src/access/passkey-queries.ts",
     "./email-message-queries": "./src/mail/email-message-queries.ts",
     "./add-board-posting": "./src/jobs/add-board-posting.ts",
+    "./board-fit-queries": "./src/jobs/board-fit-queries.ts",
     "./agency-queries": "./src/jobs/agency-queries.ts",
     "./board-job-queries": "./src/jobs/board-job-queries.ts",
     "./board-lookup-queries": "./src/jobs/board-lookup-queries.ts",

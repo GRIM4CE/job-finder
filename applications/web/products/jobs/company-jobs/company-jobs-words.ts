@@ -29,7 +29,11 @@ export function otherScoresText(
 }
 
 // Calendar days in the time zone, as the line about an application counts them.
-function howLongAgoText(time: string, now: Date, timeZone: string): string {
+export function howLongAgoText(
+  time: string,
+  now: Date,
+  timeZone: string,
+): string {
   const days =
     calendarDay(now, timeZone) - calendarDay(new Date(time), timeZone);
   if (days < WEEKS_FROM_DAYS) {

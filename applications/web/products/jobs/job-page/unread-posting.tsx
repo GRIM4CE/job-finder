@@ -1,8 +1,12 @@
+import type { BoardFitRow } from "@job-finder/database/board-fit-queries";
 import type { JobDetails } from "@job-finder/database/job-details-queries";
 import { Button } from "@job-finder/design-system/button";
 import { Card } from "@job-finder/design-system/card";
 import { Link } from "@job-finder/design-system/link";
 import { Text } from "@job-finder/design-system/text";
+import { serverTimeZone } from "@job-finder/utilities/time-formatting";
+import { BoardFitsCard } from "../board-fits/board-fits-card";
+import { boardFitsContentOf } from "../board-fits/board-fits-words";
 import { AddLink } from "../replace-posting/add-link";
 import {
   CompanyJobsCard,
@@ -78,18 +82,37 @@ function UnreadPostingCard({ job, unread, listing }: UnreadPostingCardProps) {
   );
 }
 
-// In place of the summary of a job that was not read: why not, and under it the
-// other jobs at its company.
-export function UnreadCards({
-  companyJobs,
-  ...card
-}: UnreadPostingCardProps & {
-  readonly companyJobs: readonly CompanyJobEntry[];
-}) {
+// What is known at an unread job's company.
+export type UnreadCompanyJobs = {
+  readonly fitsOnBoard: readonly BoardFitRow[];
+  readonly scored: readonly CompanyJobEntry[];
+};
+
+type UnreadCardsProps = UnreadPostingCardProps & {
+  readonly job: Pick<JobDetails, "savedJob">;
+  readonly companyJobs: UnreadCompanyJobs;
+};
+
+// In place of the summary of a job that was not read: why not, under it the jobs
+// on the company's board that fit it, and then the other jobs at its company.
+export function UnreadCards({ companyJobs, ...card }: UnreadCardsProps) {
+  const fits = boardFitsContentOf(
+    companyJobs.fitsOnBoard,
+    card.listing,
+    new Date(),
+    serverTimeZone(),
+  );
   return (
     <div className={styles.unreadCards}>
       <UnreadPostingCard {...card} />
-      <CompanyJobsCard company={card.job.company} jobs={companyJobs} />
+      {fits === undefined ? null : (
+        <BoardFitsCard
+          postingId={card.job.id}
+          content={fits}
+          canRead={card.job.savedJob === undefined}
+        />
+      )}
+      <CompanyJobsCard company={card.job.company} jobs={companyJobs.scored} />
     </div>
   );
 }

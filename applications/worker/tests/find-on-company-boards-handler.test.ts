@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import type { CompanyBoardClient } from "@job-finder/company-board-client/company-board-client";
+import { listBoardFits } from "@job-finder/database/board-fit-queries";
 import {
   type Database,
   openDatabase,
@@ -10,6 +11,7 @@ import { insertDismissedJob } from "@job-finder/database/saved-job-queries";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import type { ParsedPosting } from "@job-finder/gmail-client/alert-parser";
 import { recordParsedPostings } from "@job-finder/gmail-client/record-parsed-postings";
+import { minutesBefore } from "@job-finder/utilities/moments";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   createFindOnCompanyBoards,
@@ -146,6 +148,7 @@ describe("a job that fits one row", () => {
       title: "Frontend Engineer",
       company: "maplelearning",
       locationText: "Remote, United States",
+      firstSeenAt: minutesBefore(NOW, 1).toISOString(),
     });
     expect(findListing(database, 1)).toMatchObject({
       read_status: "read",
@@ -238,6 +241,21 @@ describe("a job the boards give no answer for", () => {
     expect(client.readJob).not.toHaveBeenCalled();
     expect(readsQueuedFor()).toEqual([1]);
     expect(boardUrlOf(1)).toBeNull();
+    const kept = {
+      posting_id: 1,
+      title: "Frontend Engineer",
+      company: "maplelearning",
+      location: "Remote, United States",
+    };
+    expect(listBoardFits(database, 1)).toMatchObject(
+      [
+        { ...kept, url: linkOf(1), first_seen_at: minutesBefore(NOW, 1) },
+        { ...kept, url: linkOf(2), first_seen_at: minutesBefore(NOW, 2) },
+      ].map((row) => ({
+        ...row,
+        first_seen_at: row.first_seen_at.toISOString(),
+      })),
+    );
   });
 
   const ONE_ELSEWHERE = [
@@ -282,6 +300,70 @@ describe("a job the boards give no answer for", () => {
       expect([boardUrlOf(1), boardUrlOf(2)]).toEqual([null, linkOf(2)]);
     },
   );
+});
+
+function keptLinksOf(postingId: number): string[] {
+  return listBoardFits(database, postingId).map(({ url }) => url);
+}
+
+describe("a job that fits more than one row", () => {
+  function untimedRow(id: number) {
+    return collectionRow(id, { first_seen: null });
+  }
+
+  test.each([
+    [
+      "the five newest of seven",
+      [7, 3, 1, 6, 4, 2, 5].map((id) => collectionRow(id)),
+      [1, 2, 3, 4, 5],
+    ],
+    [
+      "a row with no time last",
+      [
+        untimedRow(11),
+        collectionRow(3),
+        untimedRow(12),
+        collectionRow(1),
+        collectionRow(4),
+        untimedRow(13),
+        collectionRow(2),
+      ],
+      [1, 2, 3, 4, 11],
+    ],
+  ])("keeps %s", async (_what, rows, ids) => {
+    receive([JOB]);
+
+    await lookUp(companyClient({ files: [rows] }));
+
+    expect(keptLinksOf(1)).toEqual(ids.map((id) => linkOf(id)));
+  });
+
+  test("keeps the same rows once when it is run twice", async () => {
+    receive([JOB]);
+    const client = companyClient({
+      files: [[collectionRow(1), collectionRow(2)]],
+    });
+
+    await lookUp(client);
+    await lookUp(client);
+
+    expect(keptLinksOf(1)).toEqual([linkOf(1), linkOf(2)]);
+  });
+
+  test("keeps none for a job dismissed while another job's board is asked", async () => {
+    receive([DESIGN_JOB, JOB]);
+    const client = companyClient({
+      files: [[DESIGN_ROW, collectionRow(1), collectionRow(3)]],
+    });
+    client.readJob.mockImplementation(() => {
+      insertDismissedJob(database, 2, NOW.toISOString());
+      return Promise.resolve(FULL_JOB);
+    });
+
+    await lookUp(client);
+
+    expect(keptLinksOf(2)).toEqual([]);
+  });
 });
 
 describe("the look-up with no job to serve", () => {

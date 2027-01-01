@@ -266,6 +266,35 @@ describe("the seeded database", () => {
     ]);
   });
 
+  it("keeps two jobs that fit the one with a later try, and five for another", () => {
+    const fitsOf = (company: string) =>
+      rowsOf(
+        `SELECT board_fit.url, board_fit.title, board_fit.location,
+                CAST(round(julianday('now') -
+                  julianday(board_fit.first_seen_at)) AS INTEGER) AS days
+           FROM board_fit
+           JOIN posting ON posting.id = board_fit.posting_id
+          WHERE posting.company = '${company}'
+          ORDER BY board_fit.id`,
+      ).map((row) => ({ ...row }));
+    const fit = (id: number, days: number) => ({
+      url: `https://boards.greenhouse.io/otterburnlabs/jobs/${String(id)}`,
+      title: "Web Engineer",
+      location: "Remote, United States",
+      days,
+    });
+
+    expect(fitsOf("Otterburn Labs")).toEqual([
+      fit(4_000_002, 2),
+      fit(4_000_003, 9),
+    ]);
+    const five = fitsOf("Cascadia Works");
+    expect(five).toHaveLength(5);
+    expect(five.filter((row) => row.location === null)).toHaveLength(1);
+    expect(five.filter((row) => row.days === null)).toHaveLength(1);
+    expect(rowsOf("SELECT DISTINCT posting_id FROM board_fit")).toHaveLength(2);
+  });
+
   it("has scored jobs at the companies of three jobs in Unverified, and of no other one", () => {
     const now = new Date();
     const daysSince = (time: string) =>

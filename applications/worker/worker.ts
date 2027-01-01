@@ -234,6 +234,7 @@ function handlersOf(
     [READ_OWNER_LISTING_TASK_KIND]: createReadOwnerListing({
       client: chooseListingClient(process.env),
       createClaudeClient: chooseClaudeClient(settings.anthropic),
+      companyBoardClient,
       siteGap,
     }),
     // Ahead of the filter, because the owner is waiting on it too.
