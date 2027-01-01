@@ -4,19 +4,12 @@ import { Card } from "@job-finder/design-system/card";
 import { Text } from "@job-finder/design-system/text";
 import styles from "./job-page.module.scss";
 import { PostingInstructions } from "./posting-instructions";
+import { shownSummarySections } from "./summary-sections";
 
 const UNREAD_TEXT =
   "This listing could not be read, so there is no summary, score or description. Open the posting link to read it.";
 const NO_SUMMARY_TEXT = "There is no summary for this job.";
 const NOT_STATED_TEXT = "Not stated";
-
-const SECTIONS: readonly {
-  readonly key: keyof SummarySections;
-  readonly heading: string;
-}[] = [
-  { key: "theJob", heading: "The job" },
-  { key: "payAndBenefits", heading: "Pay and benefits" },
-];
 
 function SectionItems({ items }: { readonly items: readonly string[] }) {
   if (items.length === 0) {
@@ -51,12 +44,12 @@ function SectionItems({ items }: { readonly items: readonly string[] }) {
 function ScoreSections({ sections }: { readonly sections: SummarySections }) {
   return (
     <>
-      {SECTIONS.map(({ key, heading }) => (
-        <div key={key} className={styles.summarySection}>
+      {shownSummarySections(sections).map(({ heading, items }) => (
+        <div key={heading} className={styles.summarySection}>
           <Text as="h2" variant="item-title" className={styles.summaryHeading}>
             {heading}
           </Text>
-          <SectionItems items={sections[key]} />
+          <SectionItems items={items} />
         </div>
       ))}
     </>

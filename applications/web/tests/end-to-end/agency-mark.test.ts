@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
   posting,
+  seedCompanyAgency,
   seedListingIndustry,
   seedProfileVersion,
   seedPostingToFilter,
@@ -8,6 +9,7 @@ import {
   withDatabase,
 } from "./database-state.ts";
 import { detailsCard } from "./job-page-screen.ts";
+import { seedReadJob } from "./read-job-state.ts";
 import { cardOf } from "./score-screen.ts";
 import {
   expectShownList,
@@ -89,5 +91,26 @@ test.describe("the app's agency mark", () => {
     expect(storedChoices()).toEqual([]);
     await page.goto("/settings");
     await expect(agenciesCheckedRow(page)).toHaveText("Agencies checked1");
+  });
+
+  test("shows the score's company label after the mark on an agency's Search card", async ({
+    page,
+  }) => {
+    const { id } = seedReadJob({
+      key: "labeled-agency",
+      title: MARKED_TITLE,
+      company: COMPANY,
+      industry: INDUSTRY,
+      companyLabel: "Telehealth platform",
+    });
+    seedCompanyAgency(id, true);
+    await startSignedIn(page);
+
+    await expect(
+      cardOf(page, MARKED_TITLE).getByText(
+        `${COMPANY} (agency), Telehealth platform, Remote`,
+        { exact: true },
+      ),
+    ).toBeVisible();
   });
 });

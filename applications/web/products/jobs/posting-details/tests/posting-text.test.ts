@@ -5,6 +5,7 @@ import {
   postingLinkText,
   postingTimeRow,
   postingTimeText,
+  shownIndustry,
 } from "../posting-text";
 
 describe("postingLinkName", () => {
@@ -79,6 +80,28 @@ describe("companyLineText without a location", () => {
     expect(companyLineText("Northwind Labs", undefined, "Software")).toBe(
       "Northwind Labs",
     );
+  });
+});
+
+describe("shownIndustry", () => {
+  const LABEL = "Telehealth platform";
+  const INDUSTRY = "Information Services";
+
+  test.each([
+    ["the label, over the page's industry", LABEL, INDUSTRY, false, LABEL],
+    ["the label, when the page gives none", LABEL, null, false, LABEL],
+    ["an agency's label", LABEL, INDUSTRY, true, LABEL],
+    ["the page's industry with no label", null, INDUSTRY, false, INDUSTRY],
+    ["nothing with no label and no industry", null, null, false, undefined],
+    ["nothing for an agency with no label", null, INDUSTRY, true, undefined],
+  ])("gives %s", (_which, label, industry, isAgency, shown) => {
+    expect(shownIndustry(label, industry, isAgency)).toBe(shown);
+  });
+
+  test.each([null, ""])("treats a label of %j as none", (label) => {
+    expect(shownIndustry(label, INDUSTRY, false)).toBe(INDUSTRY);
+    expect(shownIndustry(label, null, false)).toBeUndefined();
+    expect(shownIndustry(label, INDUSTRY, true)).toBeUndefined();
   });
 });
 

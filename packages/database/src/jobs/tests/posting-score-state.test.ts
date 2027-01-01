@@ -172,3 +172,59 @@ describe("listFeedPostings, the industry and summary of each posting", () => {
     });
   });
 });
+
+describe("listFeedPostings, the company label of each posting", () => {
+  test("gives the latest score's label, null when it has none or there is no score, and the listing's industry either way", () => {
+    const first = addProfile();
+    const second = addProfile();
+    const labeled = addPosting(database, "labeled").id;
+    const dropped = addPosting(database, "dropped").id;
+    addPosting(database, "unscored");
+    database.prepare("UPDATE listing SET industry = 'Software'").run();
+    const score = {
+      canDo: 91,
+      wantIt: 86,
+      worthApplying: 88,
+      reasons: { canDo: "a", wantIt: "b", worthApplying: "c" },
+      basis: "full_description" as const,
+      model: "claude-opus-5-5",
+      createdAt: SAVED_AT,
+    };
+    for (const postingId of [labeled, dropped]) {
+      insertScore(database, {
+        ...score,
+        postingId,
+        profileVersionId: first,
+        companyLabel: "Payroll software",
+      });
+    }
+    insertScore(database, {
+      ...score,
+      postingId: labeled,
+      profileVersionId: second,
+      companyLabel: "Hospital network",
+    });
+    insertScore(database, {
+      ...score,
+      postingId: dropped,
+      profileVersionId: second,
+    });
+
+    const rows = listFeedPostings(database, "new", NOW, {
+      limit: LIMIT,
+    }).postings;
+
+    expect(
+      Object.fromEntries(
+        rows.map((row) => [
+          row.canonical_key,
+          [row.company_label, row.industry],
+        ]),
+      ),
+    ).toEqual({
+      labeled: ["Hospital network", "Software"],
+      dropped: [null, "Software"],
+      unscored: [null, "Software"],
+    });
+  });
+});

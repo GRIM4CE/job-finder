@@ -32,7 +32,7 @@ const SCORE = {
   worthApplying: 88,
   reasons: { canDo: "a", wantIt: "b", worthApplying: "c" },
   summary: "Own the editor.",
-  summarySections: { theJob: [], payAndBenefits: [] },
+  summarySections: { theCompany: [], theJob: [], payAndBenefits: [] },
 };
 
 function ask(

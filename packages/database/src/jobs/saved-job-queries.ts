@@ -67,6 +67,7 @@ export type SavedJobWithPosting = SavedJobRow & {
   readonly want_it: number | null;
   readonly worth_applying: number | null;
   readonly summary: string | null;
+  readonly company_label: string | null;
   // Undefined with no read in use.
   readonly posting_read: PostingReadFields | undefined;
   // The newest resume build's state and last_error, null with no build.
@@ -308,7 +309,7 @@ const SAVED_JOB_WITH_POSTING_SELECT = `
          listing.industry, listing.posted_at,
          ${IS_AGENCY_SQL} AS is_agency,
          score.can_do, score.want_it, score.worth_applying,
-         score.summary,
+         score.summary, score.company_label,
          newest_resume.state AS resume_state,
          newest_resume.last_error AS resume_error,
          EXISTS (SELECT 1 FROM resume

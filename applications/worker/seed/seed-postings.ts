@@ -32,7 +32,17 @@ const MATCHES: readonly ReadPostingSpec[] = [
     title: "Senior Frontend Engineer",
     location: REMOTE,
     hoursOld: 3,
-    score: { canDo: 94, wantIt: 88, worthApplying: 92 },
+    score: {
+      canDo: 94,
+      wantIt: 88,
+      worthApplying: 92,
+      companyLabel: "Cash flow software for small businesses",
+      theCompany: [
+        "Cash flow dashboards and invoicing software for small businesses",
+        "Founded in 2015, with about 60 people",
+        "Customers include bakeries, repair shops and design studios",
+      ],
+    },
     // Posted 12 days ago, and on Search because its alert is new.
     companyBoard: {
       url: "https://boards.greenhouse.io/northwindlabs/jobs/4000001",
@@ -44,7 +54,13 @@ const MATCHES: readonly ReadPostingSpec[] = [
     title: "Product Engineer",
     location: REMOTE,
     hoursOld: 7,
-    score: { canDo: 88, wantIt: 82, worthApplying: 85 },
+    score: {
+      canDo: 88,
+      wantIt: 82,
+      worthApplying: 85,
+      companyLabel: "Clinic software",
+      theCompany: ["Scheduling and record sharing software for health clinics"],
+    },
   },
   {
     company: "Meridian Works",
@@ -227,7 +243,12 @@ const AGENCY_POSTINGS: readonly ReadPostingSpec[] = [
     title: "Frontend Engineer",
     location: REMOTE,
     hoursOld: 4,
-    score: { canDo: 82, wantIt: 70, worthApplying: 76 },
+    score: {
+      canDo: 82,
+      wantIt: 70,
+      worthApplying: 76,
+      companyLabel: "Telehealth platform",
+    },
   },
   {
     company: "Cedar Works",

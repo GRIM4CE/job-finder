@@ -109,6 +109,7 @@ export function SavedJobCard({
       company={savedJob.company}
       location={savedJob.location}
       industry={savedJob.industry}
+      companyLabel={savedJob.company_label}
       isAgency={savedJob.is_agency === 1}
       url={savedJob.url}
       linkBoard={savedJob.link_board}

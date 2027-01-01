@@ -89,6 +89,7 @@ type ReadJobOptions = {
   readonly reasons?: ScoreReasons;
   readonly summary?: string | null;
   readonly summarySections?: SummarySections;
+  readonly companyLabel?: string;
   readonly isSaved?: boolean;
 };
 
@@ -143,6 +144,7 @@ function insertReadJobScore(
       "Build the editor and sharing features of a small product.",
     ),
     summarySections: options.summarySections,
+    companyLabel: options.companyLabel,
     basis: "full_description",
     model: "claude-opus-5-5",
     createdAt: new Date().toISOString(),

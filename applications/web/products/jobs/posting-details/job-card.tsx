@@ -16,8 +16,9 @@ type JobFactsCardProps = {
   // Left out on the job's page, where the Details card has them.
   readonly location?: string | null;
   readonly industry?: string | null;
-  // The company is an agency: "(agency)" follows its name, in the industry's
-  // place.
+  readonly companyLabel?: string | null;
+  // The company is an agency: "(agency)" follows its name, and the page's
+  // industry is left out.
   readonly isAgency?: boolean;
   readonly url: string | null;
   // The board whose link url is, when it is a board's.
@@ -171,6 +172,7 @@ export function JobFactsCard(props: JobFactsCardProps) {
         company={props.company}
         location={props.location}
         industry={props.industry}
+        companyLabel={props.companyLabel}
         isAgency={props.isAgency}
         titleHref={props.titleHref}
       />

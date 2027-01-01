@@ -51,6 +51,7 @@ export type JobDetails = Pick<
   // JSON of ScoreReasons, as stored.
   readonly reasons: string | null;
   readonly summary: string | null;
+  readonly company_label: string | null;
   // Undefined when there is no score, or its sections cannot be read.
   readonly summary_sections: SummarySections | undefined;
   // As listFeedPostings reads them, so that the page shows the score as the
@@ -84,7 +85,7 @@ const JOB_DETAILS_SELECT = `
          listing.salary_maximum_cents, listing.salary_period,
          listing.salary_currency,
          score.can_do, score.want_it, score.worth_applying, score.reasons,
-         score.summary, score.summary_sections,
+         score.summary, score.summary_sections, score.company_label,
          ${newestScoreTaskStatusSql("posting.id")} AS score_task_status,
          EXISTS (SELECT 1 FROM profile_version) AS has_profile,
          ${PASSED_FILTER_CONDITIONS} AS has_passed_filter,

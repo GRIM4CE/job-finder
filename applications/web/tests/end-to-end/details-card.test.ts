@@ -16,6 +16,8 @@ import {
   expectNoSidewaysScroll,
   LAPTOP,
   PHONE,
+  saveCard,
+  startSignedIn,
 } from "./screen-actions.ts";
 import { cardOf } from "./score-screen.ts";
 
@@ -95,6 +97,34 @@ test.describe(`the Details card at ${String(LAPTOP.width)} px wide`, () => {
       ),
     ).toBeVisible();
     await expect(cardOf(page, TITLE).getByText(/^Posted /)).toBeVisible();
+  });
+
+  test("shows the score's company label on the Search card, in the Industry row and, once saved, on the Saved card @smoke", async ({
+    page,
+  }) => {
+    const label = "Marine navigation software";
+    const line = `Harbor Lantern, ${label}, Remote, United States`;
+    const { id } = seedFullJob({
+      company: "Harbor Lantern",
+      industry: "Information Services",
+      companyLabel: label,
+      isSaved: false,
+    });
+    await startSignedIn(page);
+
+    await expect(
+      cardOf(page, TITLE).getByText(line, { exact: true }),
+    ).toBeVisible();
+
+    await page.goto(`/jobs/${String(id)}`);
+    await expect(factValue(page, "Industry")).toHaveText(label);
+
+    await page.goto("/");
+    await saveCard(page);
+    await page.goto("/?view=saved");
+    await expect(
+      cardOf(page, TITLE).getByText(line, { exact: true }),
+    ).toBeVisible();
   });
 
   test("reads Not stated for pay and location, and Seen, and has no Industry row, for a job that gives none", async ({
