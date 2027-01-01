@@ -1,6 +1,5 @@
 import type { JobDetails } from "@job-finder/database/job-details-queries";
 import type { OwnerListingRow } from "@job-finder/database/owner-listing-queries";
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { Card } from "@job-finder/design-system/card";
 import { PageArea } from "@job-finder/design-system/page-area";
@@ -23,7 +22,6 @@ type ReplacePageProps = {
   // The list the address names. Undefined for a job opened from no list.
   readonly openedFrom: JobsView | undefined;
   readonly page: number;
-  readonly sort: JobsSort;
   readonly tags: CardTags;
   // What the owner last replaced the posting with, or gave a link to.
   readonly ownerListing: OwnerListingRow | undefined;
@@ -33,7 +31,7 @@ type ReplacePageProps = {
 
 type ReplaceCardProps = Pick<
   ReplacePageProps,
-  "job" | "openedFrom" | "page" | "sort" | "ownerListing"
+  "job" | "openedFrom" | "page" | "ownerListing"
 >;
 
 // The form to type the posting in, once a link failed or after one was typed.
@@ -51,7 +49,7 @@ function TypedForm({ ownerListing, job, ...list }: ReplaceCardProps) {
 }
 
 function ReplaceCard(props: ReplaceCardProps) {
-  const { job, openedFrom, page, sort, ownerListing } = props;
+  const { job, openedFrom, page, ownerListing } = props;
   const status = ownerListing?.read_status;
   return (
     <Card className={styles.card} aria-labelledby="replace-posting">
@@ -67,7 +65,6 @@ function ReplaceCard(props: ReplaceCardProps) {
         postingId={job.id}
         openedFrom={openedFrom}
         page={page}
-        sort={sort}
         url={ownerListing?.url ?? ""}
         isReading={status === "waiting"}
         failedLine={
@@ -88,16 +85,15 @@ export function ReplacePage({
   seenMark,
   ...card
 }: ReplacePageProps) {
-  const { job, openedFrom, page, sort, ownerListing } = card;
+  const { job, openedFrom, page, ownerListing } = card;
   return (
     <PageArea>
-      <BackLink view={view} page={page} sort={sort} />
+      <BackLink view={view} page={page} />
       <JobHeader
         job={job}
         view={view}
         openedFrom={openedFrom}
         page={page}
-        sort={sort}
         tags={tags}
         history={[]}
         current="overview"
@@ -105,7 +101,7 @@ export function ReplacePage({
       <ReplaceCard {...card} />
       <ReadingRefresh
         readStatus={ownerListing?.read_status}
-        jobAddress={jobAddress(job.id, page, "overview", sort, openedFrom)}
+        jobAddress={jobAddress(job.id, page, "overview", openedFrom)}
       />
       {/* Only then: a redraw at another time could lose what is being typed. */}
       {ownerListing?.read_status === "waiting" ? (

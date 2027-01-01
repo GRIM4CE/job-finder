@@ -1,6 +1,5 @@
 "use client";
 
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { SearchSwitches } from "@job-finder/database/search-setting-queries";
 import { Badge } from "@job-finder/design-system/badge";
 import { Button } from "@job-finder/design-system/button";
@@ -26,7 +25,6 @@ const MENU_ID = "search-filters";
 type FilterMenuProps = {
   readonly view: NewList;
   readonly counts: Readonly<Record<NewList, number>>;
-  readonly sort: JobsSort;
   readonly switches: SearchSwitches;
 };
 
@@ -39,11 +37,7 @@ function buttonName(filterCount: number): string {
   return filterCount === 0 ? "Filters" : `Filters, ${String(filterCount)} on`;
 }
 
-function ListLinks({
-  view,
-  counts,
-  sort,
-}: Pick<FilterMenuProps, "view" | "counts" | "sort">) {
+function ListLinks({ view, counts }: Pick<FilterMenuProps, "view" | "counts">) {
   return (
     <nav aria-label="Lists">
       <ul className={styles.lists}>
@@ -54,7 +48,7 @@ function ListLinks({
               variant="menu-item"
               className={styles.listLink}
               isCurrent={list === view}
-              href={viewAddress(list, undefined, sort)}
+              href={viewAddress(list)}
             >
               <span className={styles.checkColumn}>
                 {list === view ? <CheckMark /> : undefined}
@@ -147,7 +141,7 @@ export function FilterMenu(props: FilterMenuProps) {
           }
         }}
       >
-        <ListLinks view={props.view} counts={props.counts} sort={props.sort} />
+        <ListLinks view={props.view} counts={props.counts} />
         <hr className={styles.divider} />
         <HideAgenciesSwitch
           isHiding={props.switches.isHidingAgencies}

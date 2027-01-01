@@ -9,7 +9,6 @@ import {
   headerTagsOf,
 } from "../../../../../products/jobs/posting-asks/compared-with-bank";
 import { ReplacePage } from "../../../../../products/jobs/replace-posting/replace-page";
-import { readJobsSort } from "../../../../../products/jobs/views/jobs-sort";
 import {
   readJobLists,
   viewOfJob,
@@ -29,7 +28,7 @@ export default async function ReplaceRoute({
   searchParams,
 }: ReplaceRouteProps) {
   const { postingId } = await params;
-  const { view: viewParameter, page, sort } = await searchParams;
+  const { view: viewParameter, page } = await searchParams;
   await requireSignedInSession();
   const database = getSharedDatabase(process.env);
   // Read before anything the page shows, so a change made while it is drawn is
@@ -47,7 +46,6 @@ export default async function ReplaceRoute({
         job={job}
         {...readJobLists(viewParameter, view)}
         page={readPageNumber(page)}
-        sort={readJobsSort(sort)}
         tags={headerTagsOf(
           comparedWithBank(database, findPostingRead(database, job.id)),
         )}

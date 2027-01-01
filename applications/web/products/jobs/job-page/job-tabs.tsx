@@ -1,5 +1,4 @@
 import type { JobDetails } from "@job-finder/database/job-details-queries";
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type { JobsView } from "@job-finder/database/saved-job-queries";
 import { Link } from "@job-finder/design-system/link";
 import { ScrollingRow } from "@job-finder/design-system/scrolling-row-links";
@@ -58,7 +57,6 @@ type JobTabsProps = {
   // Those of the view the job was opened from; they stay in each address.
   readonly openedFrom: JobsView | undefined;
   readonly page: number;
-  readonly sort: JobsSort;
   // The resume stands alone, so a phone has no tabs.
   readonly isNavHiddenOnPhone: boolean;
   readonly children: ReactNode;
@@ -72,7 +70,6 @@ export function JobTabs({
   current,
   openedFrom,
   page,
-  sort,
   isNavHiddenOnPhone,
   children,
 }: JobTabsProps) {
@@ -87,7 +84,7 @@ export function JobTabs({
             key={tab}
             as={RouteLink}
             variant="chip"
-            href={jobAddress(postingId, page, tab, sort, openedFrom)}
+            href={jobAddress(postingId, page, tab, openedFrom)}
             isCurrent={tab === current}
             shouldScroll={false}
           >

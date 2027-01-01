@@ -129,16 +129,9 @@ type PostingListProps = {
   readonly postings: readonly NewPostingRow[];
   readonly page: number;
   readonly pageCount: number;
-  readonly sort: JobsSort;
 };
 
-function PostingList({
-  feed,
-  postings,
-  page,
-  pageCount,
-  sort,
-}: PostingListProps) {
+function PostingList({ feed, postings, page, pageCount }: PostingListProps) {
   const now = new Date();
   const timeZone = serverTimeZone();
   const facts = readOwnerFacts(getSharedDatabase(process.env), now);
@@ -156,11 +149,10 @@ function PostingList({
             applicationLine={applicationLineFor(posting.id, now, timeZone)}
             view={feed}
             page={page}
-            sort={sort}
           />
         ))}
       </ul>
-      <PageControls view={feed} page={page} pageCount={pageCount} sort={sort} />
+      <PageControls view={feed} page={page} pageCount={pageCount} />
     </>
   );
 }
@@ -169,15 +161,9 @@ type UnverifiedListProps = {
   readonly postings: readonly UnverifiedPostingRow[];
   readonly page: number;
   readonly pageCount: number;
-  readonly sort: JobsSort;
 };
 
-function UnverifiedList({
-  postings,
-  page,
-  pageCount,
-  sort,
-}: UnverifiedListProps) {
+function UnverifiedList({ postings, page, pageCount }: UnverifiedListProps) {
   const now = new Date();
   const timeZone = serverTimeZone();
   return (
@@ -195,16 +181,10 @@ function UnverifiedList({
             )}
             applicationLine={applicationLineFor(posting.id, now, timeZone)}
             page={page}
-            sort={sort}
           />
         ))}
       </ul>
-      <PageControls
-        view="unverified"
-        page={page}
-        pageCount={pageCount}
-        sort={sort}
-      />
+      <PageControls view="unverified" page={page} pageCount={pageCount} />
     </>
   );
 }
@@ -250,11 +230,10 @@ function SavedJobList({
             dates={savedCardDatesOf(savedJob, now, timeZone)}
             tags={cardTagsOf(savedJob.posting_read, facts)}
             page={page}
-            sort={sort}
           />
         )}
       />
-      <PageControls view={view} page={page} pageCount={pageCount} sort={sort} />
+      <PageControls view={view} page={page} pageCount={pageCount} />
     </PostingsColumn>
   );
 }
@@ -279,12 +258,11 @@ function FeedView({
       postings={postings}
       page={page}
       pageCount={pageCount}
-      sort={sort}
     />
   );
 }
 
-function UnverifiedView({ total, requestedPage, sort }: ViewProps) {
+function UnverifiedView({ total, requestedPage }: ViewProps) {
   const pageCount = countPages(total);
   const page = settlePage(requestedPage, pageCount);
   const postings = listUnverifiedPostings(
@@ -294,12 +272,7 @@ function UnverifiedView({ total, requestedPage, sort }: ViewProps) {
     pageOffset(page),
   );
   return (
-    <UnverifiedList
-      postings={postings}
-      page={page}
-      pageCount={pageCount}
-      sort={sort}
-    />
+    <UnverifiedList postings={postings} page={page} pageCount={pageCount} />
   );
 }
 

@@ -40,6 +40,7 @@ import {
   statusSelect,
 } from "./screen-actions.ts";
 import { smokeAtLaptop } from "./smoke-tier.ts";
+import { expectShownSort, seedListSort } from "./sort-screen.ts";
 
 const PAGE_SIZE = 20;
 const TWO_PAGES = 42;
@@ -176,7 +177,8 @@ for (const viewport of [PHONE, LAPTOP]) {
           worthApplying: HIGHEST_SCORE - number,
         });
       }
-      const address = "/?view=new&page=2&sort=score";
+      seedListSort("new", "score");
+      const address = "/?view=new&page=2";
       await openList(page, address);
       const before = await scrollDown(page);
       await pressCard(page, before[0].title);
@@ -184,7 +186,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(page).toHaveURL(/tab=description$/);
       await saveOnPage(page);
       await expect(page).toHaveURL(
-        /^[^?]*\/jobs\/\d+\?view=new&page=2&sort=score&tab=description$/,
+        /^[^?]*\/jobs\/\d+\?view=new&page=2&tab=description$/,
       );
 
       await backLink(page, "Search").click();
@@ -406,7 +408,6 @@ test.describe(`the list a job was opened from at ${String(PHONE.width)} px wide`
     for (const [address, list] of [
       ["/?view=low", "Low scores"],
       ["/?view=new&page=2", "Search"],
-      ["/?view=new&sort=score", "Search"],
       ["/?view=new", "Search"],
     ]) {
       await page.goto(address);
@@ -422,10 +423,11 @@ test.describe(`the list a job was opened from at ${String(PHONE.width)} px wide`
     await expect(page).toHaveURL("/?view=new&page=2");
     await expectTop(page);
 
-    await page.goto("/?view=new");
+    await page.goto("/?view=new&page=2");
     await sortSelect(page).selectOption({ label: "Sort by score" });
 
-    await expect(page).toHaveURL("/?view=new&sort=score");
+    await expect(page).toHaveURL("/?view=new");
+    await expectShownSort(page, "Sort by score");
     await expectTop(page);
 
     await page.goto("/?view=new");

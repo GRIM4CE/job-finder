@@ -361,12 +361,12 @@ for (const viewport of [PHONE, LAPTOP]) {
   test.describe(`an Unverified card at ${String(viewport.width)} px wide`, () => {
     test.use({ viewport, permissions: ["clipboard-read", "clipboard-write"] });
 
-    test("has no Retry and no Fix it, works its own controls without opening the page, and opens it from anywhere else with the list's page and sort", async ({
+    test("has no Retry and no Fix it, works its own controls without opening the page, and opens it from anywhere else with the list's page", async ({
       page,
     }) => {
       seedUnreadJobs(PAGE_OF_21 + 3);
       await startSignedIn(page);
-      const address = `${UNVERIFIED_VIEW}&page=2&sort=score`;
+      const address = `${UNVERIFIED_VIEW}&page=2`;
       await page.goto(address);
       const card = cardOf(page, "Job 21");
 
@@ -401,9 +401,7 @@ for (const viewport of [PHONE, LAPTOP]) {
       await cardOf(page, "Job 23")
         .getByText("The site refused the page. No more tries.")
         .click({ force: true });
-      await expect(page).toHaveURL(
-        /\/jobs\/\d+\?view=unverified&page=2&sort=score$/,
-      );
+      await expect(page).toHaveURL(/\/jobs\/\d+\?view=unverified&page=2$/);
       await expect(topCard(page, "Job 23")).toBeVisible();
     });
   });
