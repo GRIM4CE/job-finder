@@ -6,10 +6,16 @@ import type { Database } from "@job-finder/database/database-connection";
 import type { PostingRow } from "@job-finder/database/posting-queries";
 import { claimDueTask, completeTask } from "@job-finder/database/task-queries";
 import { FILTER_POSTING_TASK_KIND } from "@job-finder/database/listing-queries";
+import {
+  OVER_BUDGET_SKIP_MESSAGE,
+  siteAnsweredMessage,
+} from "@job-finder/database/listing-errors";
 import { SCORE_POSTING_TASK_KIND } from "@job-finder/database/score-queries";
 import { type ReadPostingSpec, seedReadPosting } from "./seed-read-posting.ts";
 
 const REMOTE = "Remote, United States";
+const HTTP_TOO_MANY = 429;
+const LINKEDIN_JOBS = "https://www.linkedin.com/jobs/view";
 
 const MATCHES: readonly ReadPostingSpec[] = [
   {
@@ -146,6 +152,8 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     location: REMOTE,
     hoursOld: 6,
     isListingMissing: true,
+    address: `${LINKEDIN_JOBS}/9000000201/`,
+    listingError: siteAnsweredMessage(HTTP_TOO_MANY),
   },
   {
     company: "Cascadia Works",
@@ -153,13 +161,15 @@ const UNVERIFIED: readonly ReadPostingSpec[] = [
     location: REMOTE,
     hoursOld: 22,
     isListingMissing: true,
+    listingError: OVER_BUDGET_SKIP_MESSAGE,
   },
   {
     company: "Otterburn Labs",
     title: "Web Engineer",
     location: REMOTE,
     hoursOld: 4,
-    nextTryInHours: 5,
+    nextTryInHours: 1,
+    address: `${LINKEDIN_JOBS}/9000000202/`,
   },
   {
     company: "Quarrystone Apps",

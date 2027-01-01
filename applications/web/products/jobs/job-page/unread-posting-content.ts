@@ -3,6 +3,7 @@ import { isUnread } from "@job-finder/database/unread-listing";
 import { unreadLineOf } from "../posting-details/unread-line-text";
 
 export type UnreadPosting = {
+  readonly heading: string;
   readonly text: string;
   readonly hasRetry: boolean;
   readonly hasReplace: boolean;
@@ -24,7 +25,13 @@ export function unreadPostingOf(
   job: UnreadJob,
   now: Date,
 ): UnreadPosting | undefined {
-  return isUnread(job)
-    ? { ...unreadLineOf(job, now), hasReplace: job.savedJob === undefined }
-    : undefined;
+  if (!isUnread(job)) {
+    return undefined;
+  }
+  return {
+    heading:
+      job.read_task_status === null ? "Could not be read" : "Not read yet",
+    ...unreadLineOf(job, now),
+    hasReplace: job.savedJob === undefined,
+  };
 }

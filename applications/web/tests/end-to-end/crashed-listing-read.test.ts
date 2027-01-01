@@ -1,11 +1,6 @@
 import { expect } from "@playwright/test";
-import {
-  minutesAgo,
-  posting,
-  seedPostingToRead,
-  test,
-  withDatabase,
-} from "./database-state.ts";
+import { posting, seedPostingToRead, test } from "./database-state.ts";
+import { makeReadTaskDue } from "./failed-reads.ts";
 import { retryButton, unreadCard } from "./job-page-screen.ts";
 import { cards, openFirstJob, startSignedIn } from "./screen-actions.ts";
 import { runWorkerOnce } from "./test-server.ts";
@@ -17,21 +12,7 @@ const READ_TRIES = 3;
 const FAILED_RUN_STATUS = 1;
 const OK_RUN_STATUS = 0;
 
-const MINUTES_PER_HOUR = 60;
-
-// A failed try puts the task off by a minute. An hour ago is before any task
-// the worker has scheduled since, so the next run takes this one.
-function makeReadTaskDue(): void {
-  withDatabase((database) => {
-    database
-      .prepare(
-        "UPDATE task SET run_after = ? WHERE kind = 'read_listing' AND status = 'queued'",
-      )
-      .run(minutesAgo(MINUTES_PER_HOUR));
-  });
-}
-
-test("a posting whose read crashes three times shows in Unverified with The page could not be read, and its page has Retry @smoke", async ({
+test("a posting whose read crashes three times shows in Unverified with The page could not be read, and its page says Could not be read with no Retry @smoke", async ({
   page,
 }) => {
   seedPostingToRead(
@@ -61,5 +42,8 @@ test("a posting whose read crashes three times shows in Unverified with The page
     "The page could not be read. No more tries.",
   );
   await openFirstJob(page);
-  await expect(retryButton(unreadCard(page))).toBeVisible();
+  await expect(unreadCard(page).getByRole("heading")).toHaveText(
+    "Could not be read",
+  );
+  await expect(retryButton(unreadCard(page))).toHaveCount(0);
 });

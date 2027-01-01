@@ -9,7 +9,7 @@ import {
   seedPostingToRead,
   test,
 } from "./database-state.ts";
-import { seedFailedRead } from "./failed-reads.ts";
+import { makeReadTaskDue, seedFailedRead } from "./failed-reads.ts";
 import { retryButton, unreadCard } from "./job-page-screen.ts";
 import { cardOf, RED } from "./score-screen.ts";
 import { PAGE_LINKS } from "./page-links.ts";
@@ -28,6 +28,8 @@ const UNVERIFIED_VIEW = "/?view=unverified";
 // The fake listing client refuses this address.
 const REFUSED_ADDRESS = "https://www.linkedin.com/jobs/view/9000000101/";
 const REFUSED_LINE = "LinkedIn refused the page.";
+const ONE_MORE_LINE = `${REFUSED_LINE} One more try in about an hour.`;
+const TWICE_LINE = "LinkedIn refused the page twice. No more tries.";
 const MINUTES_PER_HOUR = 60;
 const LONG_TITLE =
   "Principal Staff Senior Lead Distributed Systems Reliability Engineering Manager For The Platform";
@@ -59,15 +61,13 @@ test.describe("a job whose page the site refuses", () => {
     expect(read.status, read.output).toBe(0);
   });
 
-  test("shows in Unverified after the first try with the reason, the next try and Retry, and not in Search @smoke", async ({
+  test("shows in Unverified after the first try with one more to come and after the second with none, with no Retry, and not in Search @smoke", async ({
     page,
   }) => {
     await page.goto(UNVERIFIED_VIEW);
 
     const card = cardOf(page, "Platform Engineer");
-    await expect(card).toContainText(
-      `${REFUSED_LINE} Next try in about 1 hour.`,
-    );
+    await expect(card).toContainText(ONE_MORE_LINE);
     await expect(retryButton(card)).toHaveCount(0);
     await expectShownList(page, "Unverified 1");
     await expectListOption(page, "Matches 0");
@@ -78,10 +78,21 @@ test.describe("a job whose page the site refuses", () => {
 
     await page.goto(UNVERIFIED_VIEW);
     await openFirstJob(page);
-    await expect(unreadCard(page)).toContainText(
-      `${REFUSED_LINE} Next try in about 1 hour.`,
-    );
-    await expect(retryButton(unreadCard(page))).toBeVisible();
+    const unread = unreadCard(page);
+    await expect(unread.getByRole("heading")).toHaveText("Not read yet");
+    await expect(unread).toContainText(ONE_MORE_LINE);
+    await expect(retryButton(unread)).toHaveCount(0);
+
+    makeReadTaskDue();
+    const secondRead = await runWorkerOnce();
+    expect(secondRead.status, secondRead.output).toBe(0);
+
+    await page.goto(UNVERIFIED_VIEW);
+    await expect(card).toContainText(TWICE_LINE);
+    await openFirstJob(page);
+    await expect(unread.getByRole("heading")).toHaveText("Could not be read");
+    await expect(unread).toContainText(TWICE_LINE);
+    await expect(retryButton(unread)).toHaveCount(0);
   });
 });
 
@@ -164,14 +175,20 @@ test.describe("the Unverified view", () => {
     await page.goto(UNVERIFIED_VIEW);
   });
 
-  test("has a card with a later try, one with no more tries and one over budget, each with its line, no Retry and Dismiss left of Save, and Retry on each one's page", async ({
+  test("has a card with a later try, one with no more tries and one over budget, each with its line, no Retry and Dismiss left of Save, and Retry on the page of the one over budget alone", async ({
     page,
   }) => {
     const lines = [
-      [LONG_TITLE, "The site refused the page. Next try in about 3 hours."],
-      ["No More Tries", "The site refused the page. No more tries."],
+      [LONG_TITLE, "The site refused the page. One more try in about 3 hours."],
+      ["No More Tries", "The site refused the page twice. No more tries."],
       ["Over Budget", OVER_BUDGET_SKIP_MESSAGE],
     ] as const;
+    // The heading of each one's page, and how many Retry buttons it has.
+    const pages = {
+      [LONG_TITLE]: ["Not read yet", 0],
+      "No More Tries": ["Could not be read", 0],
+      "Over Budget": ["Could not be read", 1],
+    } as const;
     await expectShownList(page, "Unverified 3");
     for (const [title, text] of lines) {
       const card = cardOf(page, title);
@@ -208,10 +225,15 @@ test.describe("the Unverified view", () => {
         "font-weight",
         "400",
       );
-      const textBox = await boxOf(unread.getByRole("paragraph"));
-      const retry = await boxOf(retryButton(unread));
-      expect(retry.y, title).toBeGreaterThanOrEqual(textBox.y + textBox.height);
+      const [heading, retries] = pages[title];
+      await expect(unread.getByRole("heading")).toHaveText(heading);
+      await expect(retryButton(unread)).toHaveCount(retries);
     }
+    // The last page opened is the one with Retry.
+    const unread = unreadCard(page);
+    const textBox = await boxOf(unread.getByRole("paragraph"));
+    const retry = await boxOf(retryButton(unread));
+    expect(retry.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
   });
 
   test("has the posting link and time under the top right, level with the company line, and the buttons at the bottom right, flush with each other", async ({

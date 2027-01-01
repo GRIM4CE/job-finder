@@ -10,9 +10,10 @@ import {
   type NewPosting,
   type PostingRow,
 } from "@job-finder/database/posting-queries";
-import { withDatabase } from "./database-state.ts";
+import { minutesAgo, withDatabase } from "./database-state.ts";
 
 const MILLISECONDS_PER_MINUTE = 60_000;
+const MINUTES_PER_HOUR = 60;
 
 // As the worker leaves one after a failed try: missing, or waiting for the next
 // try when one is given.
@@ -54,4 +55,16 @@ export function addSighting(postingId: number, source: string): void {
       )
       .run(postingId, source, new Date().toISOString()),
   );
+}
+
+// A failed try puts the read off. An hour ago is before any task the worker has
+// scheduled since, so the next run takes this one.
+export function makeReadTaskDue(): void {
+  withDatabase((database) => {
+    database
+      .prepare(
+        "UPDATE task SET run_after = ? WHERE kind = 'read_listing' AND status = 'queued'",
+      )
+      .run(minutesAgo(MINUTES_PER_HOUR));
+  });
 }
