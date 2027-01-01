@@ -86,6 +86,29 @@ test.describe(`the summary on the job page at ${String(LAPTOP.width)} px wide`, 
     await expect(card.getByText(SUMMARY, { exact: true })).toHaveCount(0);
   });
 
+  test("shows The company over The job, with its two lines under it @smoke", async ({
+    page,
+  }) => {
+    const lines = ["Tide tables for small ports", "About 40 people"];
+    const { id } = seedFullJob({
+      summarySections: { ...SECTIONS, theCompany: lines },
+    });
+    await openJob(page, id);
+    const card = summaryCard(page);
+
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText([
+      "The company",
+      ...HEADINGS,
+    ]);
+    const company = sectionOf(card, "The company");
+    await expect(company.getByRole("listitem")).toHaveText(lines);
+    const companyBox = await boxOf(company);
+    const job = await boxOf(
+      card.getByRole("heading", { name: "The job", exact: true }),
+    );
+    expect(job.y).toBeGreaterThanOrEqual(companyBox.y + companyBox.height - 1);
+  });
+
   test("shows a section with no items as Not stated, in the muted color", async ({
     page,
   }) => {

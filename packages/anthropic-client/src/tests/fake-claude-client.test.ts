@@ -84,6 +84,7 @@ describe("the fake Claude client", () => {
       summary:
         "Own the editor and sharing features end to end in a small product team.",
       summarySections: {
+        theCompany: [],
         theJob: [expect.any(String)],
         payAndBenefits: [expect.any(String), expect.any(String)],
       },

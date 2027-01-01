@@ -43,6 +43,7 @@ const SCORE = {
   },
   summary: "Own the editor and sharing features in a small team.",
   summarySections: {
+    theCompany: ["Document editing software", "About 40 people"],
     theJob: ["Own the editor and sharing features."],
     payAndBenefits: ["$120,000 to $150,000 a year"],
   },
@@ -335,6 +336,17 @@ describe("the score_posting handler, scoring", () => {
         posting_id: postingId,
       },
     ]);
+  });
+
+  test("stores the answer's two company lines in summary_sections, under theCompany", async () => {
+    addProfile();
+    const postingId = addScorable();
+
+    await run(claudeStub(answer()), { postingId });
+
+    expect(
+      findLatestScore(database, postingId)?.summary_sections?.theCompany,
+    ).toEqual(["Document editing software", "About 40 people"]);
   });
 
   test.each(["Document editing software", null])(

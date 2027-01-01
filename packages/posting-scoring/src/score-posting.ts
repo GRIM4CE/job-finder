@@ -31,6 +31,7 @@ const MAX_TOKENS = 16_000;
 const HIGHEST_SCORE = 100;
 const LONGEST_COMPANY_LABEL = 40;
 const MOST_ITEMS: Readonly<Record<keyof SummarySections, number>> = {
+  theCompany: 3,
   theJob: 5,
   payAndBenefits: 5,
 };
@@ -63,13 +64,14 @@ Also describe the job itself.
 - summary: one plain sentence, about 20 words at most, saying what the work of the job is.
 - companyLabel: two to four words, 40 characters at most, naming what the company makes, sells or does, such as "Payroll software", "Technology consulting" or "Hospital network". Go by what the company sells, or by what this team builds when the posting says so. It is not the job, not a slogan and not the company's name. When a recruiter or agency lists the job for another company, label that company. When the posting does not say what the company does, give null.
 
-Then summarize the job in two lists, so that the owner can compare jobs quickly. Each item is one short plain phrase, about 15 words at most.
+Then summarize the job in three lists, so that the owner can compare jobs quickly. Each item is one short plain phrase, about 15 words at most.
 
+- theCompany: at most three items. What the company makes or sells and for whom, then facts the posting states about it, such as its age, its size, its products or the customers it names. When a recruiter or agency lists the job for another company, describe that company. When the posting says nothing about the company, give an empty list.
 - theJob: two to four items. What the person would work on and be responsible for, the team or product when it is named, and where the work is done.
 - payAndBenefits: at most five items. The pay range first, with its currency and period, then equity or bonus, then the benefits that differ most between employers.
 
 In these lists:
-- Describe the job only. Never say how well the owner fits it, and use nothing from the profile.
+- Describe the job and the company only. Never say how well the owner fits it, and use nothing from the profile.
 - When the posting says nothing for a list, give an empty list.
 - Keep numbers, names and technologies exactly as the posting gives them.
 - Leave out slogans, praise of the company, legal notices, how to apply and how applications are handled.
@@ -130,6 +132,12 @@ const SCORE_SCHEMA = {
     summarySections: {
       type: "object",
       properties: {
+        theCompany: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "What the company makes or sells, then facts the posting states about it. At most three short items, or none.",
+        },
         theJob: {
           type: "array",
           items: { type: "string" },
@@ -143,7 +151,7 @@ const SCORE_SCHEMA = {
             "The pay range first, then equity or bonus, then benefits. At most five short items.",
         },
       },
-      required: ["theJob", "payAndBenefits"],
+      required: ["theCompany", "theJob", "payAndBenefits"],
       additionalProperties: false,
     },
   },
@@ -297,6 +305,7 @@ function summarySectionsOf(value: unknown): SummarySections {
     throw new UnusableAnswerError("Claude gave no summary sections.");
   }
   return {
+    theCompany: sectionItemsOf(value.theCompany, "theCompany"),
     theJob: sectionItemsOf(value.theJob, "theJob"),
     payAndBenefits: sectionItemsOf(value.payAndBenefits, "payAndBenefits"),
   };

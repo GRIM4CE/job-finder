@@ -150,7 +150,7 @@ describe("scorePosting, the summary sections", () => {
     return (await scorePosting(client, INPUT)).summarySections;
   }
 
-  test("returns the two lists as the answer gave them, and no other", async () => {
+  test("returns the three lists as the answer gave them, and no other", async () => {
     expect(
       await sectionsOf({
         ...ANSWER.summarySections,
@@ -162,11 +162,13 @@ describe("scorePosting, the summary sections", () => {
 
   test("cuts lists over their limits to 5 and 5 items, in order, and never fails", async () => {
     const sections = await sectionsOf({
+      theCompany: [],
       theJob: MANY,
       payAndBenefits: MANY,
     });
 
     expect(sections).toEqual({
+      theCompany: [],
       theJob: ["a", "b", "c", "d", "e"],
       payAndBenefits: ["a", "b", "c", "d", "e"],
     });
@@ -174,6 +176,7 @@ describe("scorePosting, the summary sections", () => {
 
   test("keeps a list exactly at its limit whole", async () => {
     const sections = await sectionsOf({
+      theCompany: [],
       theJob: MANY.slice(0, 5),
       payAndBenefits: MANY.slice(0, 5),
     });
@@ -184,14 +187,34 @@ describe("scorePosting, the summary sections", () => {
 
   test("trims items and drops blank ones before it cuts, and keeps an empty list", async () => {
     const sections = await sectionsOf({
+      theCompany: [],
       theJob: ["", "", "  a\n", "b", "c", "   ", "d", "e", "f"],
       payAndBenefits: ["  "],
     });
 
     expect(sections).toEqual({
+      theCompany: [],
       theJob: ["a", "b", "c", "d", "e"],
       payAndBenefits: [],
     });
+  });
+
+  test("trims the company lines and drops blank ones before it cuts them to three", async () => {
+    const sections = await sectionsOf({
+      ...ANSWER.summarySections,
+      theCompany: ["", "  a\n", "   ", "b", "c", "d"],
+    });
+
+    expect(sections.theCompany).toEqual(["a", "b", "c"]);
+  });
+
+  test("keeps an empty company list as an empty list", async () => {
+    const sections = await sectionsOf({
+      ...ANSWER.summarySections,
+      theCompany: [],
+    });
+
+    expect(sections.theCompany).toEqual([]);
   });
 
   test("keeps markup in an item as the text it is", async () => {
@@ -221,6 +244,22 @@ describe("scorePosting, the summary sections", () => {
     ],
     ["a list with a number", { ...ANSWER.summarySections, theJob: ["a", 7] }],
     ["a list with null", { ...ANSWER.summarySections, payAndBenefits: [null] }],
+    [
+      "without the company list",
+      { ...ANSWER.summarySections, theCompany: undefined },
+    ],
+    [
+      "with a company list that is null",
+      { ...ANSWER.summarySections, theCompany: null },
+    ],
+    [
+      "with a company list that is text",
+      { ...ANSWER.summarySections, theCompany: "None" },
+    ],
+    [
+      "with a number in the company list",
+      { ...ANSWER.summarySections, theCompany: ["a", 7] },
+    ],
   ])(
     "throws UnusableAnswerError for summary sections that are %s",
     async (_name, summarySections) => {

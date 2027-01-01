@@ -51,12 +51,14 @@ export type ScoreRow = {
 };
 
 export type SummarySections = {
+  // A score stored before this list has none, and is never rewritten.
+  readonly theCompany?: readonly string[];
   readonly theJob: readonly string[];
   readonly payAndBenefits: readonly string[];
 };
 
-// summary_sections is undefined when the column is null or does not hold both
-// lists.
+// summary_sections is undefined when the column is null or does not hold
+// theJob and payAndBenefits.
 export type LatestScore = Omit<ScoreRow, "tech_tags" | "summary_sections"> & {
   readonly summary_sections: SummarySections | undefined;
 };
@@ -101,8 +103,8 @@ export function parseScoreReasons(
   }
 }
 
-// Undefined when the column is null or does not hold both lists of text. An
-// old row holds two more, which are left out.
+// Undefined when the column is null or does not hold theJob and payAndBenefits
+// as lists of text. An old row holds two other lists, which are left out.
 export function parseSummarySections(
   text: string | null,
 ): SummarySections | undefined {
@@ -114,10 +116,16 @@ export function parseSummarySections(
     if (typeof parsed !== "object" || parsed === null) {
       return undefined;
     }
-    const { theJob, payAndBenefits } = parsed as Record<string, unknown>;
-    return isTextList(theJob) && isTextList(payAndBenefits)
-      ? { theJob, payAndBenefits }
-      : undefined;
+    const { theCompany, theJob, payAndBenefits } = parsed as Record<
+      string,
+      unknown
+    >;
+    if (!isTextList(theJob) || !isTextList(payAndBenefits)) {
+      return undefined;
+    }
+    return isTextList(theCompany)
+      ? { theCompany, theJob, payAndBenefits }
+      : { theJob, payAndBenefits };
   } catch {
     return undefined;
   }

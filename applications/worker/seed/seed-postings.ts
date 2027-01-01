@@ -28,6 +28,11 @@ const MATCHES: readonly ReadPostingSpec[] = [
       wantIt: 88,
       worthApplying: 92,
       companyLabel: "Cash flow software for small businesses",
+      theCompany: [
+        "Cash flow dashboards and invoicing software for small businesses",
+        "Founded in 2015, with about 60 people",
+        "Customers include bakeries, repair shops and design studios",
+      ],
     },
     // Posted 12 days ago, and on Search because its alert is new.
     companyBoard: {
@@ -45,6 +50,7 @@ const MATCHES: readonly ReadPostingSpec[] = [
       wantIt: 82,
       worthApplying: 85,
       companyLabel: "Clinic software",
+      theCompany: ["Scheduling and record sharing software for health clinics"],
     },
   },
   {

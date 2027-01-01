@@ -21,6 +21,7 @@ export const SCORE = {
   },
   summary: "Own the editor and sharing features in a small team.",
   summarySections: {
+    theCompany: ["Document editing software for design teams"],
     theJob: ["Own the editor and sharing features."],
     payAndBenefits: ["$120,000 to $150,000 a year"],
   },
