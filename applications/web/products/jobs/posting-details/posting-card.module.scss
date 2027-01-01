@@ -258,15 +258,6 @@
   }
 }
 
-// On a phone, Add link's touch area in the red line can reach the posting
-// link. Both are at one level, and the later one in the card takes the press.
-.details a {
-  @include phone {
-    position: relative;
-    z-index: 1;
-  }
-}
-
 .time {
   @include laptop {
     order: -1;
