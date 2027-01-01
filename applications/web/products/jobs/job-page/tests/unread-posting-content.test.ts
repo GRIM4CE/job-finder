@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   NO_ADDRESS_MESSAGE,
+  OVER_BUDGET_SKIP_MESSAGE,
   siteAnsweredMessage,
 } from "@job-finder/database/listing-errors";
 import { unreadPostingOf } from "../unread-posting-content";
@@ -38,11 +39,19 @@ function unreadOf(fields: Partial<Job>) {
 }
 
 describe("unreadPostingOf", () => {
-  test("gives the card's line with Retry and Replace for a job with a later try", () => {
+  test("heads a job with a later try Not read yet, with Replace and no Retry", () => {
     expect(unreadOf({})).toEqual({
-      text: `${REFUSED_LINE} Next try in about 3 hours.`,
-      hasRetry: true,
+      heading: "Not read yet",
+      text: `${REFUSED_LINE} One more try in about 3 hours.`,
+      hasRetry: false,
       hasReplace: true,
+    });
+  });
+
+  test("heads a job with a read running Not read yet, with no Retry", () => {
+    expect(unreadOf({ read_task_status: "running" })).toMatchObject({
+      heading: "Not read yet",
+      hasRetry: false,
     });
   });
 
@@ -56,6 +65,7 @@ describe("unreadPostingOf", () => {
         read_task_run_after: null,
       }),
     ).toEqual({
+      heading: "Could not be read",
       text: "The alert gave no link to the page.",
       hasRetry: false,
       hasReplace: true,
@@ -64,13 +74,14 @@ describe("unreadPostingOf", () => {
 
   test("gives Replace and no Retry for a job whose try is due", () => {
     expect(unreadOf({ read_task_run_after: NOW.toISOString() })).toEqual({
+      heading: "Not read yet",
       text: `${REFUSED_LINE} Trying again soon.`,
       hasRetry: false,
       hasReplace: true,
     });
   });
 
-  test("gives Retry and no Replace for a saved job", () => {
+  test("gives neither Retry nor Replace for a saved job with no more tries", () => {
     expect(
       unreadOf({
         read_status: "missing",
@@ -79,10 +90,43 @@ describe("unreadPostingOf", () => {
         savedJob: SAVED_JOB,
       }),
     ).toEqual({
-      text: `${REFUSED_LINE} No more tries.`,
-      hasRetry: true,
+      heading: "Could not be read",
+      text: "The site refused the page twice. No more tries.",
+      hasRetry: false,
       hasReplace: false,
     });
+  });
+
+  test.each([
+    ["that is not saved", undefined, true],
+    ["that is saved", SAVED_JOB, false],
+  ])(
+    "gives Retry for a job %s whose read was skipped for the budget",
+    (_name, savedJob, hasReplace) => {
+      expect(
+        unreadOf({
+          read_status: "missing",
+          last_error: OVER_BUDGET_SKIP_MESSAGE,
+          read_task_status: null,
+          read_task_run_after: null,
+          savedJob,
+        }),
+      ).toEqual({
+        heading: "Could not be read",
+        text: "Skipped: over the model budget.",
+        hasRetry: true,
+        hasReplace,
+      });
+    },
+  );
+
+  test("heads a job skipped for the budget with a read open Not read yet, with no Retry", () => {
+    expect(
+      unreadOf({
+        last_error: OVER_BUDGET_SKIP_MESSAGE,
+        read_task_run_after: NOW.toISOString(),
+      }),
+    ).toMatchObject({ heading: "Not read yet", hasRetry: false });
   });
 
   test.each([

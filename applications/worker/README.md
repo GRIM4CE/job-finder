@@ -27,13 +27,13 @@ flowchart TD
 
   poll -- "a new posting: a waiting listing" --> read["read_listing"]
   read -- "read, missing or gone" --> filter["filter_posting"]
-  read -- "site refused: try again later" --> read
+  read -- "site refused: one more try, an hour on" --> read
   filter -- "every rule passed" --> deepRead["deep_read_posting"]
   deepRead -- "the read ended, however it ended" --> score["score_posting"]
   filter -- "filtered out" --> stop(["Not scored"])
-  postedTime -- "site refused: try again later" --> postedTime
+  postedTime -- "site refused: one more try, an hour on" --> postedTime
 
-  web(["Web app"]) -- "Retry on an unread job's page" --> read
+  web(["Web app"]) -- "Retry on the page of a job skipped for the budget" --> read
   web -- "a newer bank copy pulled, or Retry on Improve your resume" --> rate
   web -- "a newer bank copy pulled, a new profile version, or Retry on About you" --> roles["suggest_roles"]
   web -- "a new profile version, a job saved, dismissed or brought back, or Retry" --> sort
@@ -142,7 +142,7 @@ The order is the order in which due tasks are taken, set in [`worker.ts`](worker
 | `suggest_skill_names`       | [`suggest-skill-names-handler.ts`](suggest-skill-names-handler.ts)                                                                                                                 | `posting-reading`, `anthropic-client`                                                                 | [`tick.ts`](tick.ts), once a week                                                                                             |
 | `check_company_boards`      | [`check-company-boards-handler.ts`](check-company-boards-handler.ts)                                                                                                               | `company-board-client`, `portfolio-client`                                                            | [`tick.ts`](tick.ts), once a day                                                                                              |
 
-A task that throws is tried again later, and after its last try it fails. Eight then run a failure step, so a crash never hides a job or leaves the replace page reading for good: a failed `read_owner_listing` marks the link missing, unless the task of a later link is still open, a failed `read_listing` marks the listing missing, which puts the posting in Unverified with Retry, a failed `filter_posting` passes each rule it had no answer for, and a failed `deep_read_posting` stores a failed read, so the job page says that the job could not be read, and queues the score. It stores none when the posting has a done first read: then only the second check of what could rule the owner out was lost, the warnings of the read still show, and the score is queued all the same. A failed `read_saved_posting` stores a failed save read, unless a done one is there, and ends the build that waits for it; with a done one the build goes on. A failed `build_resume` leaves its resume failed, and a failed `review_resume` leaves its review failed and the resume built. A failed `sort_board_job` adds its job unsorted, unless the app has it by then; one with no text is failed instead.
+A task that throws is tried again later, and after its last try it fails. Eight then run a failure step, so a crash never hides a job or leaves the replace page reading for good: a failed `read_owner_listing` marks the link missing, unless the task of a later link is still open, a failed `read_listing` marks the listing missing, which puts the posting in Unverified with no more tries, a failed `filter_posting` passes each rule it had no answer for, and a failed `deep_read_posting` stores a failed read, so the job page says that the job could not be read, and queues the score. It stores none when the posting has a done first read: then only the second check of what could rule the owner out was lost, the warnings of the read still show, and the score is queued all the same. A failed `read_saved_posting` stores a failed save read, unless a done one is there, and ends the build that waits for it; with a done one the build goes on. A failed `build_resume` leaves its resume failed, and a failed `review_resume` leaves its review failed and the resume built. A failed `sort_board_job` adds its job unsorted, unless the app has it by then; one with no text is failed instead.
 
 ## Other files
 

@@ -285,49 +285,36 @@ describe("an answer that cannot be used", () => {
 });
 
 describe("any other error from the Claude call", () => {
-  test("on the 1st, 2nd and 3rd try keeps the listing waiting, counts the try, keeps the message and queues the next try 1, 4 and 19 hours on", async () => {
-    const hours = [1, 4, 19];
-    let now = NOW;
-    for (const [index, wait] of hours.entries()) {
-      await run(
-        claudeStub(new Error(`The API answered 529 (${String(index)}).`)),
-        { postingId },
-        now,
-      );
+  test("on the 1st try keeps the listing waiting, counts the try, keeps the message and queues one more try an hour on", async () => {
+    await run(claudeStub(new Error("The API answered 529.")));
 
-      expect(listingOf(database, postingId)).toMatchObject({
-        read_status: "waiting",
-        attempts: index + 1,
-        last_error: `The API answered 529 (${String(index)}).`,
-      });
-      expect(tasksOf(database).at(-1)?.run_after).toBe(
-        hoursAfter(now, wait).toISOString(),
-      );
-      now = hoursAfter(now, wait);
-    }
-    expect(tasksOf(database)).toHaveLength(4);
+    expect(listingOf(database, postingId)).toMatchObject({
+      read_status: "waiting",
+      attempts: 1,
+      last_error: "The API answered 529.",
+    });
+    expect(tasksOf(database).at(-1)?.run_after).toBe(
+      hoursAfter(NOW, 1).toISOString(),
+    );
+    expect(tasksOf(database)).toHaveLength(2);
     expect(modelCalls(database)).toEqual([]);
   });
 
-  test("on the 4th try makes the listing missing, with attempts 4 and the error, and queues nothing", async () => {
-    let now = NOW;
-    for (const wait of [1, 4, 19]) {
-      await run(claudeStub(new Error("The API is down.")), { postingId }, now);
-      now = hoursAfter(now, wait);
-    }
+  test("on the 2nd try makes the listing missing, with attempts 2 and the error, and queues nothing", async () => {
+    await run(claudeStub(new Error("The API is down.")));
 
     await run(
       claudeStub(new Error("The API is still down.")),
       { postingId },
-      now,
+      hoursAfter(NOW, 1),
     );
 
     expect(listingOf(database, postingId)).toMatchObject({
       read_status: "missing",
-      attempts: 4,
+      attempts: 2,
       last_error: "The API is still down.",
     });
-    expect(tasksOf(database)).toHaveLength(4);
+    expect(tasksOf(database)).toHaveLength(2);
   });
 
   test("cuts the message to 500 characters", async () => {
@@ -339,16 +326,21 @@ describe("any other error from the Claude call", () => {
   });
 
   test("queues the next try with the same ignoreBudget as the task that failed", async () => {
+    const otherId = addWaitingPosting(database, NO_READER_ADDRESS);
+
     await run(claudeStub(new Error("The API is down.")), {
       postingId,
       ignoreBudget: true,
     });
-    await run(claudeStub(new Error("The API is down.")), { postingId });
+    await run(claudeStub(new Error("The API is down.")), {
+      postingId: otherId,
+    });
 
     expect(payloadsOf(database)).toEqual([
       { postingId },
+      { postingId: otherId },
       { postingId, ignoreBudget: true },
-      { postingId },
+      { postingId: otherId },
     ]);
   });
 

@@ -77,6 +77,10 @@ export type ReadPostingSpec = {
   readonly filteredRule?: SeedFilteredRule;
   readonly score?: SeedScore;
   readonly isListingMissing?: boolean;
+  // The page's address, where it is not on the seed's own site.
+  readonly address?: string;
+  // What the last try of a missing listing ended with.
+  readonly listingError?: string;
   // A try failed, and the next is this many hours ahead.
   readonly nextTryInHours?: number;
   // The alert gave no link, so the page could not be asked for.
@@ -339,7 +343,7 @@ function seedUnreadListing(
     postingId,
     spec.hasNoLink === true
       ? NO_ADDRESS_MESSAGE
-      : "No reader could read the page.",
+      : (spec.listingError ?? "No reader could read the page."),
   );
   return true;
 }
@@ -357,7 +361,8 @@ export function seedReadPosting(
     title: spec.title,
     company: spec.company,
     location: spec.location,
-    url: spec.hasNoLink === true ? undefined : addressFor(key),
+    url:
+      spec.hasNoLink === true ? undefined : (spec.address ?? addressFor(key)),
     firstSeenAt: hoursAgo(spec.hoursOld + 1),
     lastSeenAt: hoursAgo(0),
   });

@@ -10,7 +10,7 @@ import {
 } from "./database-state.ts";
 import { seedScore, seedScoreTask } from "./read-job-state.ts";
 import { countJobs } from "./job-counts.ts";
-import { retryButton, unreadCard } from "./job-page-screen.ts";
+import { unreadCard } from "./job-page-screen.ts";
 import { cardOf } from "./score-screen.ts";
 import {
   boxOf,
@@ -163,7 +163,7 @@ for (const [name, viewport] of [
   test.describe(`the cards in Search, at the ${name} width`, () => {
     test.use({ viewport });
 
-    test("on an unverified card with no more tries, the line has no button and the card only Dismiss and Save, and Retry is under the line on the job's page", async ({
+    test("on an unverified card with no more tries, the line has no button and the card only Dismiss and Save, and the job's page has no Retry and Replace under the line", async ({
       page,
     }) => {
       seedPostings(
@@ -190,16 +190,18 @@ for (const [name, viewport] of [
 
       await openFirstJob(page);
       const unread = unreadCard(page);
-      await expect(unread.getByRole("button")).toHaveText(["Retry"]);
+      await expect(unread.getByRole("button")).toHaveCount(0);
       const unreadBox = await boxOf(unread);
       const textBox = await boxOf(unread.getByRole("paragraph"));
-      const retry = await boxOf(retryButton(unread));
-      expect(retry.x).toBeGreaterThanOrEqual(unreadBox.x);
-      expect(retry.x + retry.width).toBeLessThanOrEqual(
+      const replace = await boxOf(
+        unread.getByRole("link", { name: "Replace", exact: true }),
+      );
+      expect(replace.x).toBeGreaterThanOrEqual(unreadBox.x);
+      expect(replace.x + replace.width).toBeLessThanOrEqual(
         unreadBox.x + unreadBox.width,
       );
-      expect(retry.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
-      expect(retry.y + retry.height).toBeLessThanOrEqual(
+      expect(replace.y).toBeGreaterThanOrEqual(textBox.y + textBox.height);
+      expect(replace.y + replace.height).toBeLessThanOrEqual(
         unreadBox.y + unreadBox.height,
       );
     });

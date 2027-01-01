@@ -1,5 +1,9 @@
 import type { Database } from "@job-finder/database/database-connection";
 import {
+  OVER_BUDGET_SKIP_MESSAGE,
+  siteAnsweredMessage,
+} from "@job-finder/database/listing-errors";
+import {
   listClearedSkills,
   listUnprovenAsks,
 } from "@job-finder/database/growth-queries";
@@ -189,6 +193,49 @@ describe("the seeded database", () => {
     expect(
       companiesWhere("posting.id IN (SELECT posting_id FROM saved_job)"),
     ).toEqual(["Sorrelfield Software"]);
+  });
+
+  it("has a job LinkedIn refused with a try in about an hour, one refused with no more tries and one skipped for the budget", () => {
+    const unreadOf = (company: string) =>
+      rowsOf(
+        `SELECT posting.url, listing.read_status, listing.last_error,
+                (SELECT (julianday(task.run_after) - julianday('now')) * 24
+                   FROM task
+                  WHERE task.kind = 'read_listing'
+                    AND task.status IN ('queued', 'running')
+                    AND json_extract(task.payload, '$.postingId') = posting.id)
+                  AS hours_to_try
+           FROM posting
+           JOIN listing ON listing.posting_id = posting.id
+          WHERE posting.company = '${company}'`,
+      ).map((row) => ({ ...row }));
+    const linkedIn: unknown = expect.stringMatching(
+      /^https:\/\/www\.linkedin\.com\//,
+    );
+
+    const [withTry] = unreadOf("Otterburn Labs");
+    expect(withTry).toMatchObject({
+      url: linkedIn,
+      read_status: "waiting",
+      last_error: siteAnsweredMessage(429),
+    });
+    expect(withTry?.hours_to_try).toBeGreaterThan(0.5);
+    expect(withTry?.hours_to_try).toBeLessThanOrEqual(1);
+    expect(unreadOf("Thistledown Apps")).toEqual([
+      {
+        url: linkedIn,
+        read_status: "missing",
+        last_error: siteAnsweredMessage(429),
+        hours_to_try: null,
+      },
+    ]);
+    expect(unreadOf("Cascadia Works")).toMatchObject([
+      {
+        read_status: "missing",
+        last_error: OVER_BUDGET_SKIP_MESSAGE,
+        hours_to_try: null,
+      },
+    ]);
   });
 
   it("has one replaced job, filtered, read and scored from the typed text", () => {

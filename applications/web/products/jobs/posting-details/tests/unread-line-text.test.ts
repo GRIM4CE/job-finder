@@ -39,11 +39,11 @@ function line(fields: {
 
 describe("unreadLineOf, the reason", () => {
   test.each([
-    [LINKEDIN, "LinkedIn refused the page."],
-    [BUILT_IN, "Built In refused the page."],
-    [OTHER, "The site refused the page."],
-    [null, "The site refused the page."],
-    ["not an address", "The site refused the page."],
+    [LINKEDIN, "LinkedIn refused the page twice."],
+    [BUILT_IN, "Built In refused the page twice."],
+    [OTHER, "The site refused the page twice."],
+    [null, "The site refused the page twice."],
+    ["not an address", "The site refused the page twice."],
   ])(
     "names the site of %s when it answered, not with the page",
     (url, text) => {
@@ -52,6 +52,14 @@ describe("unreadLineOf, the reason", () => {
       );
     },
   );
+
+  test.each([
+    [LINKEDIN, "LinkedIn refused the page."],
+    [BUILT_IN, "Built In refused the page."],
+    [OTHER, "The site refused the page."],
+  ])("says once for a listing of %s that still waits", (url, text) => {
+    expect(line({ url }).text).toBe(text);
+  });
 
   test.each([
     [OVER_BUDGET_SKIP_MESSAGE, "Skipped: over the model budget."],
@@ -79,7 +87,7 @@ describe("unreadLineOf, the reason", () => {
       }),
     ).toEqual({
       text: "The page could not be read. No more tries.",
-      hasRetry: true,
+      hasRetry: false,
     });
   });
 
@@ -96,21 +104,26 @@ describe("unreadLineOf, the reason", () => {
 
 describe("unreadLineOf, what happens next", () => {
   test.each([
-    [20, "Next try in less than an hour."],
-    [29, "Next try in less than an hour."],
-    [30, "Next try in about 1 hour."],
-    [50, "Next try in about 1 hour."],
-    [180, "Next try in about 3 hours."],
-    [19 * 60, "Next try in about 19 hours."],
+    [20, "One more try in less than an hour."],
+    [29, "One more try in less than an hour."],
+    [30, "One more try in about an hour."],
+    [50, "One more try in about an hour."],
+    [89, "One more try in about an hour."],
+    [90, "One more try in about 2 hours."],
+    [180, "One more try in about 3 hours."],
+    [19 * 60, "One more try in about 19 hours."],
   ])(
-    "with a read queued %i minutes ahead says %s and offers Retry",
+    "with a read queued %i minutes ahead says %s and offers no Retry",
     (minutes, text) => {
       expect(
         line({
           read_task_status: "queued",
           read_task_run_after: laterBy(minutes),
         }),
-      ).toEqual({ text: `LinkedIn refused the page. ${text}`, hasRetry: true });
+      ).toEqual({
+        text: `LinkedIn refused the page. ${text}`,
+        hasRetry: false,
+      });
     },
   );
 
@@ -131,10 +144,10 @@ describe("unreadLineOf, what happens next", () => {
     ).toEqual(soon);
   });
 
-  test("with a missing listing says there are no more tries and offers Retry", () => {
+  test("with a missing listing says there are no more tries and offers no Retry", () => {
     expect(line({ read_status: "missing" })).toEqual({
-      text: "LinkedIn refused the page. No more tries.",
-      hasRetry: true,
+      text: "LinkedIn refused the page twice. No more tries.",
+      hasRetry: false,
     });
   });
 
@@ -144,10 +157,23 @@ describe("unreadLineOf, what happens next", () => {
     ).toEqual({ text: "Skipped: over the model budget.", hasRetry: true });
   });
 
-  test("with a waiting listing and no open task says nothing more and offers Retry", () => {
+  test("after a budget skip with a read open says it tries again soon and offers no Retry", () => {
+    expect(
+      line({
+        last_error: OVER_BUDGET_SKIP_MESSAGE,
+        read_task_status: "queued",
+        read_task_run_after: laterBy(0),
+      }),
+    ).toEqual({
+      text: "Skipped: over the model budget. Trying again soon.",
+      hasRetry: false,
+    });
+  });
+
+  test("with a waiting listing and no open task says nothing more and offers no Retry", () => {
     expect(line({})).toEqual({
       text: "LinkedIn refused the page.",
-      hasRetry: true,
+      hasRetry: false,
     });
   });
 });

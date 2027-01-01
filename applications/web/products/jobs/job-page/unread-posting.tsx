@@ -27,26 +27,28 @@ export function UnreadPostingCard({
         id="unread-posting"
         className={styles.cardHeading}
       >
-        Could not read the posting
+        {unread.heading}
       </Text>
       <Text as="p" variant="body-bad" className={styles.cardText}>
         {unread.text}
       </Text>
-      <div className={styles.unreadActions}>
-        {unread.hasRetry ? (
-          <form action={retryListingRead} className={cardStyles.formless}>
-            <input type="hidden" name="postingId" value={postingId} />
-            <Button variant="secondary" type="submit">
-              Retry
-            </Button>
-          </form>
-        ) : null}
-        {unread.hasReplace ? (
-          <Link as={RouteLink} variant="secondary-button" href={replaceHref}>
-            Replace
-          </Link>
-        ) : null}
-      </div>
+      {unread.hasRetry || unread.hasReplace ? (
+        <div className={styles.unreadActions}>
+          {unread.hasRetry ? (
+            <form action={retryListingRead} className={cardStyles.formless}>
+              <input type="hidden" name="postingId" value={postingId} />
+              <Button variant="secondary" type="submit">
+                Retry
+              </Button>
+            </form>
+          ) : null}
+          {unread.hasReplace ? (
+            <Link as={RouteLink} variant="secondary-button" href={replaceHref}>
+              Replace
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </Card>
   );
 }
