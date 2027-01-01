@@ -45,6 +45,7 @@ The rules for code that need judgment, because no check catches a break. `pnpm l
 - Styles are SCSS modules that read CSS token variables.
 - Screens style only layout. A new look is a new variant of a component in `packages/design-system/components/`. The blocked page (`applications/web/blocked-page.ts`) is the one known exception: a raw HTML string with its own copy of the colors.
 - A signed-in page draws its main area with `PageArea`. A page that needs another layout gets it from the design system, with its reason in `documentation/screens.md`.
+- A component that takes a `className` sets its own layout defaults in `:where()`, so that the screen's class wins.
 
 ## Tests
 
