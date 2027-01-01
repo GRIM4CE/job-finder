@@ -1,6 +1,5 @@
 import type { CompanyApplication } from "@job-finder/database/company-application-queries";
 import type { JobDetails } from "@job-finder/database/job-details-queries";
-import type { JobsSort } from "@job-finder/database/posting-queries";
 import type {
   JobsView,
   SavedJobRow,
@@ -51,9 +50,8 @@ type JobPageProps = {
   readonly view: JobsView;
   // The list the address names. Undefined for a job opened from no list.
   readonly openedFrom: JobsView | undefined;
-  // The page and the order of the view the job was opened from.
+  // The page of the view the job was opened from.
   readonly page: number;
-  readonly sort: JobsSort;
   // The `tab` of the address, as it came.
   readonly tab: string | string[] | undefined;
   // Newest first. A job that is not saved has none.
@@ -88,7 +86,6 @@ function StatusControl({
   view,
   openedFrom,
   page,
-  sort,
   current,
 }: Omit<JobHeaderProps, "history" | "tags"> & {
   readonly savedJob: SavedJobRow;
@@ -106,7 +103,6 @@ function StatusControl({
         view={view}
         openedFrom={openedFrom}
         page={page}
-        sort={sort}
         tab={current}
       />
     </StatusSelect>
@@ -189,7 +185,7 @@ type JobBodyProps = Pick<
 
 type MainCardProps = Pick<
   JobPageProps,
-  "job" | "instructions" | "resume" | "openedFrom" | "page" | "sort"
+  "job" | "instructions" | "resume" | "openedFrom" | "page"
 > & { readonly current: JobTab };
 
 function ResumeCard({
@@ -197,7 +193,6 @@ function ResumeCard({
   resume,
   openedFrom,
   page,
-  sort,
 }: Omit<MainCardProps, "current" | "instructions" | "resume"> & {
   readonly resume: ResumeOfPage;
 }) {
@@ -211,8 +206,8 @@ function ResumeCard({
         payText: payTextOf(job),
         description: job.description ?? "",
       }}
-      openHref={openResumeAddress(job.id, page, sort, openedFrom)}
-      tabHref={jobAddress(job.id, page, "resume", sort, openedFrom)}
+      openHref={openResumeAddress(job.id, page, openedFrom)}
+      tabHref={jobAddress(job.id, page, "resume", openedFrom)}
     />
   );
 }
@@ -291,7 +286,7 @@ function replaceRowOf(
 type JobCardsProps = Omit<JobBodyProps, "replaceRow" | "main"> &
   Pick<
     JobPageProps,
-    "instructions" | "foundOn" | "openedFrom" | "page" | "sort" | "resume"
+    "instructions" | "foundOn" | "openedFrom" | "page" | "resume"
   >;
 
 function JobCards({
@@ -299,13 +294,12 @@ function JobCards({
   foundOn,
   openedFrom,
   page,
-  sort,
   resume,
   ...body
 }: JobCardsProps) {
   const { job, current } = body;
   const unread = unreadPostingOf(job, new Date());
-  const replaceHref = replaceAddress(job.id, page, sort, openedFrom);
+  const replaceHref = replaceAddress(job.id, page, openedFrom);
   return (
     <JobBody
       {...body}
@@ -319,7 +313,6 @@ function JobCards({
             resume={resume}
             openedFrom={openedFrom}
             page={page}
-            sort={sort}
           />
         ) : (
           <UnreadPostingCard
@@ -350,7 +343,6 @@ function TabbedCards({
       current={cards.current}
       openedFrom={cards.openedFrom}
       page={cards.page}
-      sort={cards.sort}
       isNavHiddenOnPhone={isNavHiddenOnPhone}
     >
       {body}
@@ -364,12 +356,12 @@ function AboveTheTabs({
   isHiddenOnPhone,
   ...header
 }: JobHeaderProps & { readonly isHiddenOnPhone: boolean }) {
-  const { view, page, sort } = header;
+  const { view, page } = header;
   return (
     <div
       className={isHiddenOnPhone ? styles.hiddenAboveTabs : styles.unwrapped}
     >
-      <BackLink view={view} page={page} sort={sort} />
+      <BackLink view={view} page={page} />
       <JobHeader {...header} />
     </div>
   );

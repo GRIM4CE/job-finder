@@ -22,6 +22,7 @@ import {
   startSignedIn,
   statusSelect,
 } from "./screen-actions.ts";
+import { expectShownSort, seedListSort } from "./sort-screen.ts";
 import { OUTSIDE_REQUESTS } from "./test-server.ts";
 
 const MINUTES_PER_DAY = 1440;
@@ -254,7 +255,6 @@ test(`every outlined dropdown has one width, whatever it holds, at ${String(LAPT
   const widths = new Set<number>();
   for (const address of [
     "/",
-    "/?sort=score",
     "/?view=unverified",
     "/?view=saved",
     "/?view=interviewing",
@@ -283,8 +283,9 @@ test.describe("the sort of a section", () => {
     seedMovedJob("Lower", [["applied", 1]], 70);
     seedMovedJob("Middle", [["applied", 2]], 80);
     seedMovedJob("Higher", [["applied", 3]], 95);
+    seedListSort("applied", "score");
     await startSignedIn(page);
-    await page.goto("/?view=applied&sort=score");
+    await page.goto("/?view=applied");
 
     await statusSelect(cardOf(page, "Middle")).selectOption("offer");
     await expectTitles(page, ["Higher", "Lower"]);
@@ -293,10 +294,8 @@ test.describe("the sort of a section", () => {
     await cardOf(page, "Higher").getByText("Higher", { exact: true }).click();
     await page.getByRole("link", { name: "Back to Applied" }).click();
 
-    await expect(page).toHaveURL("/?view=applied&sort=score");
-    await expect(sortSelect(page).locator("option:checked")).toHaveText(
-      "Sort by score",
-    );
+    await expect(page).toHaveURL("/?view=applied");
+    await expectShownSort(page, "Sort by score");
     await expectTitles(page, ["Higher", "Lower"]);
   });
 
@@ -318,7 +317,8 @@ test.describe("the sort of a section", () => {
     await expectTitles(page, ["Older", "Newer"]);
     await pickList(page, "Low scores 1");
 
-    await expect(page).toHaveURL("/?view=low&sort=score");
+    await expect(page).toHaveURL("/?view=low");
+    await expectShownSort(page, "Sort by score");
     await expectTitles(page, ["Low"]);
   });
 });

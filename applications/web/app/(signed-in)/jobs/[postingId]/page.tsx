@@ -61,7 +61,6 @@ import {
   readJobLists,
   viewOfJob,
 } from "../../../../products/jobs/views/jobs-views";
-import { readJobsSort } from "../../../../products/jobs/views/jobs-sort";
 import {
   readPageNumber,
   resumePdfAddress,
@@ -275,7 +274,7 @@ export default async function JobRoute({
 }: JobRouteProps) {
   const { postingId } = await params;
   const asked = await searchParams;
-  const { page, tab, sort, open, notes, size } = asked;
+  const { page, tab, open, notes, size } = asked;
   await requireSignedInSession();
   const database = getSharedDatabase(process.env);
   // Read before anything the page shows, so a change made while it is drawn is
@@ -297,7 +296,6 @@ export default async function JobRoute({
         job={job}
         {...readJobLists(asked.view, view)}
         page={readPageNumber(page)}
-        sort={readJobsSort(sort)}
         tab={tab}
         history={historyOf(database, job)}
         resume={resumeOf(database, job, { open, notes, size, rules })}

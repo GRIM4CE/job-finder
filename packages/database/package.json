@@ -24,6 +24,7 @@
     "./listing-errors": "./src/jobs/listing-errors.ts",
     "./job-details-queries": "./src/jobs/job-details-queries.ts",
     "./knockout-check-queries": "./src/jobs/knockout-check-queries.ts",
+    "./list-sort-queries": "./src/jobs/list-sort-queries.ts",
     "./listing-queries": "./src/jobs/listing-queries.ts",
     "./owner-listing-queries": "./src/jobs/owner-listing-queries.ts",
     "./owner-text-rules": "./src/jobs/owner-text-rules.ts",

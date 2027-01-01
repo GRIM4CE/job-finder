@@ -96,21 +96,6 @@ describe("viewAddress", () => {
   });
 });
 
-describe("the sort in an address", () => {
-  test("is left out for the sort by date and kept for the sort by score", () => {
-    expect(viewAddress("applied", 1, "date")).toBe("/?view=applied");
-    expect(viewAddress("applied", 1, "score")).toBe(
-      "/?view=applied&sort=score",
-    );
-    expect(viewAddress("applied", 2, "score")).toBe(
-      "/?view=applied&page=2&sort=score",
-    );
-    expect(jobAddress(7, 2, "description", "score")).toBe(
-      "/jobs/7?page=2&sort=score&tab=description",
-    );
-  });
-});
-
 describe("jobAddress", () => {
   test("leaves page out for the first page and has it for a later one", () => {
     expect(jobAddress(7)).toBe("/jobs/7");
@@ -127,15 +112,13 @@ describe("jobAddress", () => {
 });
 
 describe("replaceAddress", () => {
-  test("is the job's replace page, with nothing for the first page by date", () => {
+  test("is the job's replace page, with nothing for the first page", () => {
     expect(replaceAddress(7)).toBe("/jobs/7/replace");
-    expect(replaceAddress(7, 1, "date")).toBe("/jobs/7/replace");
+    expect(replaceAddress(7, 1)).toBe("/jobs/7/replace");
   });
 
-  test("keeps the list's page and sort", () => {
-    expect(replaceAddress(7, 3, "score")).toBe(
-      "/jobs/7/replace?page=3&sort=score",
-    );
+  test("keeps the list's page", () => {
+    expect(replaceAddress(7, 3)).toBe("/jobs/7/replace?page=3");
   });
 });
 
@@ -157,23 +140,21 @@ describe("withFullSize", () => {
 });
 
 describe("the list a job was opened from", () => {
-  test("is named in each of the job's addresses, before the page and the sort", () => {
-    expect(jobAddress(7, 1, "overview", "date", "new")).toBe(
-      "/jobs/7?view=new",
+  test("is named in each of the job's addresses, before the page", () => {
+    expect(jobAddress(7, 1, "overview", "new")).toBe("/jobs/7?view=new");
+    expect(jobAddress(7, 2, "description", "low")).toBe(
+      "/jobs/7?view=low&page=2&tab=description",
     );
-    expect(jobAddress(7, 2, "description", "score", "low")).toBe(
-      "/jobs/7?view=low&page=2&sort=score&tab=description",
+    expect(replaceAddress(7, 2, "unverified")).toBe(
+      "/jobs/7/replace?view=unverified&page=2",
     );
-    expect(replaceAddress(7, 2, "score", "unverified")).toBe(
-      "/jobs/7/replace?view=unverified&page=2&sort=score",
-    );
-    expect(openResumeAddress(7, 1, "date", "applied")).toBe(
+    expect(openResumeAddress(7, 1, "applied")).toBe(
       "/jobs/7?view=applied&tab=resume&open=resume",
     );
   });
 
   test("stays with the resume's notes on and at full size", () => {
-    const address = jobAddress(7, 1, "resume", "date", "saved");
+    const address = jobAddress(7, 1, "resume", "saved");
 
     expect(withFullSize(withNotes(address))).toBe(
       "/jobs/7?view=saved&tab=resume&notes=on&size=full",
@@ -190,16 +171,11 @@ function formOf(fields: Readonly<Record<string, string>>): FormData {
 }
 
 describe("jobAddressFromForm", () => {
-  test("keeps the list the address named, its page, its sort and the tab", () => {
-    const formData = formOf({
-      view: "new",
-      openedFrom: "new",
-      page: "2",
-      sort: "score",
-    });
+  test("keeps the list the address named, its page and the tab", () => {
+    const formData = formOf({ view: "new", openedFrom: "new", page: "2" });
 
     expect(jobAddressFromForm(7, formData, "description")).toBe(
-      "/jobs/7?view=new&page=2&sort=score&tab=description",
+      "/jobs/7?view=new&page=2&tab=description",
     );
   });
 
@@ -211,11 +187,9 @@ describe("jobAddressFromForm", () => {
 });
 
 describe("listAddressFromForm", () => {
-  test("is the list the link back names, with its page and sort", () => {
-    const formData = formOf({ view: "applied", page: "2", sort: "score" });
+  test("is the list the link back names, with its page", () => {
+    const formData = formOf({ view: "applied", page: "2" });
 
-    expect(listAddressFromForm(formData)).toBe(
-      "/?view=applied&page=2&sort=score",
-    );
+    expect(listAddressFromForm(formData)).toBe("/?view=applied&page=2");
   });
 });

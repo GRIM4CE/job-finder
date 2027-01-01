@@ -53,7 +53,6 @@ export function SearchRow(props: SearchRowProps) {
           unverified: props.counts.unverified,
           low: props.counts.low,
         }}
-        sort={props.sort}
         switches={props.switches}
       />
     </div>

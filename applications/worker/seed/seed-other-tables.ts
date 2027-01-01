@@ -9,6 +9,7 @@ import {
   insertProfileVersion,
   type ProfileVersionRow,
 } from "@job-finder/database/profile-version-queries";
+import { setListSort } from "@job-finder/database/list-sort-queries";
 import { setHidingAgencies } from "@job-finder/database/search-setting-queries";
 import { dismissRole } from "@job-finder/database/suggested-role-queries";
 import {
@@ -236,6 +237,7 @@ export function seedOtherTables(database: Database): void {
   seedPostingReader(database);
   seedModelSpend(database);
   setHidingAgencies(database, false);
+  setListSort(database, "saved", "score");
   saveWeeklyGoal(database, WEEKLY_GOAL);
   saveOwnerPhone(database, PHONE_NUMBER, new Date(daysAgo(PROFILE_AGE_DAYS)));
   seedSignIn(database);
