@@ -1,4 +1,5 @@
-// The pieces of each line the PDF broke a text into. No database.
+// A text's pieces cut at its words: by the lines the PDF broke it into, and
+// before its last word. No database.
 import type { Piece } from "./named-skills.ts";
 
 const WORD = /\S+/g;
@@ -16,6 +17,15 @@ function piecesWithin(
     const part = text.slice(Math.max(start - from, 0), Math.max(end - from, 0));
     return part === "" ? [] : [{ text: part, tone }];
   });
+}
+
+export function splitAtLastWord(pieces: readonly Piece[]): [Piece[], Piece[]] {
+  const text = pieces.map((piece) => piece.text).join("");
+  const start = [...text.matchAll(WORD)].at(-1)?.index ?? 0;
+  return [
+    piecesWithin(pieces, 0, start),
+    piecesWithin(pieces, start, text.length),
+  ];
 }
 
 // Undefined where the lines do not spell the words of the pieces, so that such a

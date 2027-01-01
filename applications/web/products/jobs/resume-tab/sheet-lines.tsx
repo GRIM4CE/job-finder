@@ -1,8 +1,33 @@
 import { ResumeTextLine } from "@job-finder/design-system/resume-text";
 import { Fragment, type ReactNode } from "react";
-import { linedPieces } from "./lined-pieces";
+import { linedPieces, splitAtLastWord } from "./lined-pieces";
 import { NamedPieces } from "./named-pieces";
 import type { Piece } from "./named-skills";
+import styles from "./resume-tab.module.scss";
+
+// What follows the pieces shares a span with their last word, so that the two
+// never part.
+function FollowedPieces({
+  pieces,
+  after,
+}: {
+  readonly pieces: readonly Piece[];
+  readonly after: ReactNode;
+}) {
+  if (after === undefined) {
+    return <NamedPieces pieces={pieces} />;
+  }
+  const [before, lastWord] = splitAtLastWord(pieces);
+  return (
+    <>
+      <NamedPieces pieces={before} />
+      <span className={styles.ending}>
+        <NamedPieces pieces={lastWord} />
+        {after}
+      </span>
+    </>
+  );
+}
 
 // One text of the sheet, each line the PDF broke it into an element of its own,
 // with a space between them. With no kept lines it is drawn whole.
@@ -18,12 +43,7 @@ export function SheetLines({
 }) {
   const parts = lines === undefined ? undefined : linedPieces(pieces, lines);
   if (parts === undefined) {
-    return (
-      <>
-        <NamedPieces pieces={pieces} />
-        {after}
-      </>
-    );
+    return <FollowedPieces pieces={pieces} after={after} />;
   }
   return parts.map((part, index) => {
     const isLast = index === parts.length - 1;
@@ -33,8 +53,7 @@ export function SheetLines({
       <Fragment key={key}>
         {index === 0 ? null : " "}
         <ResumeTextLine>
-          <NamedPieces pieces={part} />
-          {isLast ? after : null}
+          <FollowedPieces pieces={part} after={isLast ? after : undefined} />
         </ResumeTextLine>
       </Fragment>
     );
