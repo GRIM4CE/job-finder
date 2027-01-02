@@ -101,10 +101,11 @@ describe("drawn runs", () => {
     };
 
     expect(await linesWith([])).toMatchObject([{ paragraphs: [[text]] }]);
-    const lastWord = text.slice(text.lastIndexOf(" ") + 1);
+    // The last word alone does not fit, and takes the one before it along.
+    const cut = text.lastIndexOf(" ", text.lastIndexOf(" ") - 1);
     expect(await linesWith([{ start: 0, end: text.length }])).toMatchObject([
       {
-        paragraphs: [[text.slice(0, text.lastIndexOf(" ")), lastWord]],
+        paragraphs: [[text.slice(0, cut), text.slice(cut + 1)]],
       },
     ]);
   });
