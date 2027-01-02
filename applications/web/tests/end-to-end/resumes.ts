@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { Database } from "@job-finder/database/database-connection";
 import { getNewestBankVersion } from "@job-finder/database/bank-version-queries";
 import { findJobDetails } from "@job-finder/database/job-details-queries";
@@ -67,6 +67,13 @@ export async function downloadedFile(page: Page): Promise<Buffer> {
   await resumeCard(page).getByRole("link", { name: "Download PDF" }).click();
   const download = await downloading;
   return readFile(await download.path());
+}
+
+// A section of a built resume's sheet, by its heading.
+export function sheetSectionOf(page: Page, name: string): Locator {
+  return resumeCard(page)
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) });
 }
 
 // A PDF wraps a line over several, so words are compared without their spaces.

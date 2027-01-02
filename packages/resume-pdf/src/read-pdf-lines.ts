@@ -19,14 +19,21 @@ export type PdfLines = {
 
 type ReadDocument = Awaited<ReturnType<typeof getDocumentProxy>>;
 
-type Run = PdfLine & { readonly font: string };
+// `end` is where the run's last text that is not blank ends. The reader gives a
+// gap between two texts as a space of its own, which must not count as text.
+type Run = PdfLine & { readonly font: string; readonly end: number };
 
+// How far from the end of a run, in points, another may start and touch it.
+const TOUCHING = 0.5;
+
+// Runs of one font on one baseline, and those of two fonts that touch, such as
+// a bold word and the comma after it.
 function isSameLine(run: Run, next: Run): boolean {
   return (
     run.page === next.page &&
     run.baseline === next.baseline &&
     run.size === next.size &&
-    run.font === next.font
+    (run.font === next.font || Math.abs(next.left - run.end) <= TOUCHING)
   );
 }
 
@@ -52,10 +59,16 @@ async function runsOfPage(
       baseline: height - fromBottom,
       size,
       font: item.fontName,
+      end: left + item.width,
     };
     const last = runs.at(-1);
     if (last !== undefined && isSameLine(last, next)) {
-      runs[runs.length - 1] = { ...last, text: last.text + next.text };
+      runs[runs.length - 1] = {
+        ...last,
+        text: last.text + next.text,
+        font: next.font,
+        end: next.text.trim() === "" ? last.end : next.end,
+      };
     } else {
       runs.push(next);
     }

@@ -120,8 +120,11 @@ test.describe(`a saved job's resume at ${String(LAPTOP.width)} px wide`, () => {
       "Earlier experience",
       "Education",
     ]);
+    // The summary's bold title holds the same words as the header's.
+    const notBold = card.locator(":not(b)");
     for (const words of OTHER_PARTS) {
-      await expect(card.getByText(words, { exact: true })).toBeVisible();
+      const part = card.getByText(words, { exact: true }).and(notBold);
+      await expect(part).toBeVisible();
     }
     await expect(card.getByRole("heading", { level: 4 })).toHaveText([
       LUMEN,

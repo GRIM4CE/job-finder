@@ -297,12 +297,17 @@ test("has the paragraph and the pieces it was made of, and no opening", () => {
         id: "intro",
         text: "Senior Frontend Engineer who works in React.",
         askIds: [1],
+        bold: [
+          { start: 0, end: 24 },
+          { start: 38, end: 43 },
+        ],
       },
       fits: [
         {
           id: "fit-mentoring",
           text: "mentors the engineers on a small team",
           askIds: [2],
+          bold: [{ start: 0, end: 7 }],
         },
       ],
       results: [],

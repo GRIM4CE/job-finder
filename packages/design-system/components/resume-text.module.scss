@@ -161,3 +161,7 @@ $wrapped-line: 15.81;
   @include sheet-type($plex-sans, 400, 0.875rem, 1.6, var(--color-body-text));
   @include page-wrapped($body-size);
 }
+
+.bold {
+  font-weight: 600;
+}

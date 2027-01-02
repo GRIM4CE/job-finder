@@ -22,8 +22,8 @@ import { pickedEndOf } from "../build-resume-handler.ts";
 import { fittedEndOf } from "../resume-pdf-step.ts";
 
 const STORED = {
-  version: 9,
-  sha256: "b77007f8f61e1673f8936f116e611eaf44217f202eaedea30c786dd1feaa0ce8",
+  version: 10,
+  sha256: "bd6a517e4cf936d1fad8032d49404e99e072ae20bce88eb12b3a300be7278412",
 };
 const CHANGED =
   "A build's result changed. Raise PICKING_RULES_VERSION and store the new value here.";
@@ -121,6 +121,12 @@ const BANK_FILE = {
     },
   ],
   "x-summaries": [
+    {
+      id: "intro",
+      kind: "intro",
+      groups: ["frontend"],
+      text: "{title} who builds with {technologies}.",
+    },
     {
       id: "opening",
       kind: "opening",

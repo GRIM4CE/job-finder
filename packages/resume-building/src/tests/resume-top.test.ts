@@ -1,18 +1,21 @@
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import { describe, expect, test } from "vitest";
-import { paragraphOf, topOf } from "../resume-top.ts";
+import { paragraphOf } from "../resume-top.ts";
 import { askOf, readOf } from "./small-bank.ts";
-import { type Given, pieceOf, rowOf, TITLE, topInputOf } from "./top-inputs.ts";
+import {
+  fitOf,
+  type Given,
+  INTRO,
+  onPageOf,
+  pieceOf,
+  proofOf,
+  rowOf,
+  SKILLS,
+  startOf,
+  topFor,
+} from "./top-inputs.ts";
 
-const INTRO = pieceOf("intro", "intro", {
-  text: "{title} with 12 years of shipping web products, lately in {technologies}.",
-});
-const SKILLS = ["Vue.js", "GraphQL", "TypeScript", "React", "Figma"];
-const startOf = (technologies: string) =>
-  `${TITLE} with 12 years of shipping web products, lately in ${technologies}.`;
-
-const topFor = (given: Given) => topOf(topInputOf(given));
-const paragraphFor = (given: Given) => paragraphOf(topFor(given));
+const paragraphFor = (given: Given) => paragraphOf(topFor(given)).text;
 
 // The first sentence of a posting with these asks.
 function sentenceFor(asks: readonly AskRow[], given: Partial<Given> = {}) {
@@ -38,6 +41,12 @@ describe("the first sentence", () => {
       id: "intro",
       text: startOf("React, TypeScript and Vue.js"),
       askIds: [4, 3, 1],
+      bold: [
+        { start: 0, end: 24 },
+        { start: 75, end: 80 },
+        { start: 82, end: 92 },
+        { start: 97, end: 103 },
+      ],
     });
   });
 
@@ -62,6 +71,10 @@ describe("the first sentence", () => {
       id: "intro",
       text: startOf("React"),
       askIds: [1],
+      bold: [
+        { start: 0, end: 24 },
+        { start: 75, end: 80 },
+      ],
     });
   });
 
@@ -92,7 +105,7 @@ describe("the first sentence", () => {
     });
 
     expect(top).not.toHaveProperty("sentence");
-    expect(paragraphOf(top)).toBe("");
+    expect(paragraphOf(top).text).toBe("");
   });
 
   test("is not there without an intro entry", () => {
@@ -115,12 +128,6 @@ const FIT_TEXTS = {
   mentors: "mentors the engineers on a small team",
   keeps: "keeps page weight low as a product grows",
 };
-
-const fitOf = (
-  id: string,
-  asks: readonly string[],
-  facts: Parameters<typeof pieceOf>[2] = {},
-) => pieceOf("fit", id, { asks, ...facts });
 
 // The ids of the fit phrases chosen, in order.
 const fitsFor = (given: Given) => topFor(given).fits.map(({ id }) => id);
@@ -283,7 +290,7 @@ describe("the fit sentence", () => {
       text: FIT_TEXTS.owns,
       askIds: [1],
     });
-    expect(paragraphOf(top).startsWith("Owns features")).toBe(true);
+    expect(paragraphOf(top).text.startsWith("Owns features")).toBe(true);
   });
 
   const react = askOf(9, "React", "required");
@@ -344,7 +351,7 @@ describe("the words of the top", () => {
     expect(top.fits[0].text).toBe(
       "builds ReactJS screens and React Native lists",
     );
-    expect(paragraphOf(top)).not.toContain("**");
+    expect(paragraphOf(top).text).not.toContain("**");
   });
 
   test("are the bank's with no swap", () => {
@@ -353,19 +360,6 @@ describe("the words of the top", () => {
     );
   });
 });
-
-const proofOf = (
-  id: string,
-  bulletIds: readonly string[],
-  facts: Parameters<typeof pieceOf>[2] = {},
-) => pieceOf("proof", id, { bulletIds, ...facts });
-
-// A row of the page for the bullet of that name.
-const onPageOf = (
-  bulletKey: string,
-  askId: number,
-  facts: Parameters<typeof rowOf>[1] = {},
-) => rowOf(askId, { bulletKey, ...facts });
 
 // The ids of the result lines chosen, in order.
 const resultsFor = (given: Given) =>
@@ -574,5 +568,5 @@ test("a result line is no part of the paragraph", () => {
   });
 
   expect(top.results).toHaveLength(1);
-  expect(paragraphOf(top)).toBe("");
+  expect(paragraphOf(top).text).toBe("");
 });

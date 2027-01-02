@@ -75,6 +75,11 @@ export function ResumeText<Element extends TextElement>({
   );
 }
 
+// A keyword inside a ResumeText, in bold.
+export function ResumeTextBold({ children }: { readonly children: ReactNode }) {
+  return <b className={styles.bold}>{children}</b>;
+}
+
 // One line of a wrapped text as the PDF broke it. It is inline, so that the
 // text wraps, but for a paged text on a laptop, where it never does.
 export function ResumeTextLine({ children }: { readonly children: ReactNode }) {
