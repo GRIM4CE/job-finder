@@ -24,12 +24,21 @@ export type SectionLayout =
   // line stands after the row's label.
   | { readonly kind: "rows"; readonly rows: readonly (readonly string[])[] };
 
+// The must-have asks the top third of the first page holds, and those the page
+// proves below it, each a list of ask ids, the heaviest first.
+export type TopThird = {
+  readonly held: readonly number[];
+  readonly lower: readonly number[];
+};
+
 export type ResumeLayout = {
   readonly name?: number;
   readonly title?: number;
   readonly contact?: number;
   // One for each section of the sheet, in the sheet's order.
   readonly sections: readonly SectionLayout[];
+  // Absent from a layout stored before it was measured.
+  readonly topThird?: TopThird;
 };
 
 type ResumeLayoutRow = {

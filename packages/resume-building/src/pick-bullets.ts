@@ -96,7 +96,8 @@ const MUST_HAVE_LABELS: ReadonlySet<AskLabel> = new Set([
 const YEARS_ASK = "professional experience";
 const DEGREE_ASK = "degree or education";
 
-export const isMustHave = ({ label }: AskRow) => MUST_HAVE_LABELS.has(label);
+export const isMustHave = ({ label }: Pick<AskRow, "label">) =>
+  MUST_HAVE_LABELS.has(label);
 
 function contextOf(input: PickInput): LineContext {
   return {

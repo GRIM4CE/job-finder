@@ -5,7 +5,7 @@ import type { TechnologyRules } from "@job-finder/posting-reading/technology-mat
 
 // Raise it by one in a pull request that changes what a build gives for the same
 // input: in the picker, the wording, the content or the PDF's layout.
-export const PICKING_RULES_VERSION = 11;
+export const PICKING_RULES_VERSION = 12;
 
 // Each row as its JSON, in one order whatever order the rows were added in.
 function sortedRows(
