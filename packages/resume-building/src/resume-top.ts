@@ -23,6 +23,7 @@ import {
 } from "@job-finder/utilities/sentence-words";
 import { isFilled } from "@job-finder/utilities/text-checks";
 import { markedWordsOf } from "./bold-spans.ts";
+import { levelOf, type LineMatch } from "./bullet-line.ts";
 import {
   askedTechnologiesOf,
   LABEL_RANKS,
@@ -45,6 +46,7 @@ export type TopInput = {
   // The resume's title.
   readonly title: string;
   readonly picked: ContentInput["picked"];
+  readonly matches: ContentInput["matches"];
 };
 
 type Respell = (words: string) => string;
@@ -71,8 +73,10 @@ const TECHNOLOGY_STEP = 2;
 const FIT_STEP = 3;
 const RESULT_STEP = 4;
 const PREFERRED_STEP = 5;
-// After every label, for a result line whose bullets fully prove no ask.
-const NO_ASK_RANK = Object.keys(LABEL_RANKS).length;
+const LABEL_COUNT = Object.keys(LABEL_RANKS).length;
+// After every full and every soft match, for a result line whose bullets match
+// no ask.
+const NO_MATCH_RANK = 2 * LABEL_COUNT;
 
 function spotOf(span: BoldSpan, ask: AskRow, step: number): Spot {
   return { ...span, step, rank: LABEL_RANKS[ask.label] };
@@ -172,16 +176,11 @@ function sentenceOf(input: TopInput, respell: Respell): Draft | undefined {
   return { id: intro.id, text, askIds: technologies.askIds, spots };
 }
 
-// The asks that the bullets on the page, or those of them named, fully prove,
-// the heaviest first.
-function provenOnPageOf(
-  { read, picked }: TopInput,
-  bulletIds?: readonly string[],
-) {
+// The asks that the bullets on the page fully prove, the heaviest first.
+function provenOnPageOf({ read, picked }: TopInput) {
   const proven = new Set(
     picked
       .filter((row) => row.placement === "page" && row.match === "full")
-      .filter((row) => bulletIds?.includes(row.bulletKey) ?? true)
       .map((row) => row.askId),
   );
   return weighedAsksOf(read.asks).filter(({ id }) => proven.has(id));
@@ -216,23 +215,26 @@ function fitsOf(input: TopInput, respell: Respell): Draft[] {
     });
 }
 
-// The result lines that may be used, as their rules and the page allow, the
-// heaviest first; the sort keeps the file's order inside one weight.
+// The place a match gives its result line: every full one before every soft
+// one, and the heavier label first among each.
+function matchRankOf(match: LineMatch): number {
+  return levelOf(match) * LABEL_COUNT + LABEL_RANKS[match.ask.label];
+}
+
+// The result lines that may be used, the one with the best match first, its
+// bullets on the page or off it; the sort keeps the file's order among equals.
 function usableResultsOf(input: TopInput) {
-  const onPage = new Set(
-    input.picked
-      .filter((row) => row.placement === "page")
-      .map((row) => row.bulletKey),
-  );
+  const held = new Set(bulletsOf(input.bank).map(({ id }) => id));
   return linesOfKind(input, "proof")
     .flatMap((piece) => {
       const { bulletIds = [] } = piece;
-      if (bulletIds.length === 0 || !bulletIds.every((id) => onPage.has(id))) {
+      if (bulletIds.length === 0 || !bulletIds.every((id) => held.has(id))) {
         return [];
       }
-      const heaviest = provenOnPageOf(input, bulletIds).at(0);
-      const rank = heaviest ? LABEL_RANKS[heaviest.label] : NO_ASK_RANK;
-      return [{ piece, bulletIds, rank }];
+      const ranks = bulletIds
+        .flatMap((id) => input.matches.get(id) ?? [])
+        .map(matchRankOf);
+      return [{ piece, bulletIds, rank: Math.min(NO_MATCH_RANK, ...ranks) }];
     })
     .toSorted((first, second) => first.rank - second.rank);
 }

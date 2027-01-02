@@ -1,7 +1,7 @@
 import type { AskRow } from "@job-finder/database/deep-read-queries";
 import { describe, expect, test } from "vitest";
 import { paragraphOf } from "../resume-top.ts";
-import { askOf, readOf } from "./small-bank.ts";
+import { askOf, bulletOf, readOf } from "./small-bank.ts";
 import {
   fitOf,
   type Given,
@@ -374,27 +374,28 @@ describe("which result lines may be used", () => {
       "one only touches its ask",
       [onPageOf("a", 1), onPageOf("b", 2, { match: "touches" })],
     ],
-  ])("is chosen when %s", (_case, rows) => {
-    expect(resultsFor({ pieces, rows })).toEqual(["both"]);
-  });
-
-  test.each([
     ["one of its bullets is not on the page", [onPageOf("a", 1)]],
     [
       "one of its bullets was missed",
       [onPageOf("a", 1), onPageOf("b", 2, { placement: "missed" })],
     ],
-  ])("is not chosen when %s", (_case, rows) => {
-    expect(resultsFor({ pieces, rows })).toEqual([]);
+    ["none of its bullets is on the page", []],
+  ])("is chosen when %s", (_case, rows) => {
+    expect(resultsFor({ pieces, rows })).toEqual(["both"]);
   });
 
   test.each([
     ["no list of bullets", pieceOf("proof", "none")],
     ["an empty list of bullets", proofOf("empty", [])],
+    ["a bullet the bank does not hold", proofOf("unknown", ["a", "gone"])],
   ])("never uses an entry with %s", (_case, piece) => {
-    expect(resultsFor({ pieces: [piece], rows: [onPageOf("a", 1)] })).toEqual(
-      [],
-    );
+    const given = {
+      pieces: [piece],
+      bullets: [bulletOf("a", "Built it.")],
+      rows: [onPageOf("a", 1)],
+    };
+
+    expect(resultsFor(given)).toEqual([]);
   });
 
   const needy = [proofOf("needy", ["a"], { requires: ["Vue", "GraphQL"] })];
@@ -451,6 +452,7 @@ describe("the order of the result lines", () => {
     onPageOf("critical", 3),
     onPageOf("mentioned", 4),
     onPageOf("soft", 3, { match: "soft" }),
+    onPageOf("soft-required", 2, { match: "soft" }),
     onPageOf("second-required", 2),
   ];
   const orderOf = (...keys: readonly string[]) =>
@@ -475,7 +477,7 @@ describe("the order of the result lines", () => {
     ],
     [
       ["mentioned", "soft"],
-      ["mentioned", "soft"],
+      ["soft", "mentioned"],
     ],
     [
       ["required", "second-required"],
@@ -487,6 +489,59 @@ describe("the order of the result lines", () => {
     ],
   ])("takes %o as %o, the heaviest first", (inFile, taken) => {
     expect(orderOf(...inFile)).toEqual(taken);
+  });
+
+  test("puts one that only comes close after every full proof and before one that does neither", () => {
+    expect(orderOf("mentioned", "soft", "preferred")).toEqual([
+      "preferred",
+      "soft",
+    ]);
+    expect(orderOf("mentioned", "soft-required", "soft")).toEqual([
+      "soft",
+      "soft-required",
+    ]);
+  });
+
+  test("counts an ask that a bullet off the page proves", () => {
+    const pieces = [
+      proofOf("required", ["required"]),
+      proofOf("critical", ["critical"]),
+    ];
+    const offPage = rowOf(3, { bulletKey: "critical", placement: "missed" });
+    const given = { pieces, read, rows: [onPageOf("required", 2), offPage] };
+
+    expect(resultsFor(given)).toEqual(["critical", "required"]);
+  });
+
+  test("keeps the file's order inside one label, however many asks a line proves", () => {
+    const asks = [
+      askOf(1, "mentoring", "required", "people"),
+      askOf(2, "hiring", "required", "people"),
+      askOf(3, "testing", "preferred", "duty"),
+    ];
+    const proven = [
+      onPageOf("one", 2),
+      onPageOf("many", 1),
+      onPageOf("many", 2),
+      onPageOf("many", 3),
+    ];
+    const pieces = [proofOf("one", ["one"]), proofOf("many", ["many"])];
+
+    expect(resultsFor({ pieces, rows: proven, read: readOf(asks) })).toEqual([
+      "one",
+      "many",
+    ]);
+  });
+
+  test("fills the second place with the first other line in the file that may be used", () => {
+    const pieces = [
+      proofOf("needy", ["mentioned"], { requires: ["Vue"] }),
+      proofOf("plain", ["bare"]),
+      proofOf("later", ["mentioned"]),
+      proofOf("proving", ["critical"]),
+    ];
+
+    expect(resultsFor({ pieces, rows, read })).toEqual(["proving", "plain"]);
   });
 
   test("keeps at most two", () => {

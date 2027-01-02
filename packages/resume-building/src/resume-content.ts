@@ -18,7 +18,7 @@ import {
 } from "./bank-entries.ts";
 import { tagsOf } from "./bullet-line.ts";
 import { wordsOf } from "./bullet-wording.ts";
-import type { PickedBullet } from "./pick-bullets.ts";
+import type { PickedBullet, Picking } from "./pick-bullets.ts";
 import { skillNamesOf } from "./skill-names.ts";
 import { paragraphOf, type TopInput, topOf } from "./resume-top.ts";
 import { descriptionOf, type SummaryInput } from "./summary-lines.ts";
@@ -31,6 +31,7 @@ export type ContentInput = {
   readonly picked: readonly (PickedBullet & {
     readonly bankBulletId: number;
   })[];
+  readonly matches: Picking["matches"];
   // The save read's row and asks, and the rules its matches were made with.
   readonly read: PostingRead;
   readonly rules: TechnologyRules;
@@ -134,6 +135,7 @@ function summaryWithTop(input: TopInput): ResumeContent["summary"] {
 export function resumeContentOf({
   bank,
   picked,
+  matches,
   read,
   rules,
 }: ContentInput): ResumeContent {
@@ -147,7 +149,7 @@ export function resumeContentOf({
   return {
     header: headerOf(bank),
     title,
-    summary: summaryWithTop({ ...input, picked }),
+    summary: summaryWithTop({ ...input, picked, matches }),
     jobs: jobs.map(({ entry }) => entry),
     projects: written.filter(({ isJob }) => !isJob).map(({ entry }) => entry),
     earlierRoles: earlierRolesOf(

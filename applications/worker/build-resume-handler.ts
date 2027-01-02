@@ -161,7 +161,7 @@ export function pickedEndOf(
   if (page.length === 0) {
     return { state: "failed", lastError: RESUME_FAILURE_REASONS.noBullets };
   }
-  const made = { bank, read, rules };
+  const made = { bank, read, rules, matches: picking.matches };
   const asks = withSkillCoverage(
     picking.asks,
     skillNamesOf(bank, read.asks, rules).askIds,
