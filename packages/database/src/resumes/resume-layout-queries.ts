@@ -16,6 +16,8 @@ export type SectionLayout =
       readonly kind: "paragraphs";
       // The lines of each paragraph.
       readonly paragraphs: readonly (readonly string[])[];
+      // The lines of each result line. Absent with none.
+      readonly bullets?: readonly (readonly string[])[];
     }
   | { readonly kind: "entries"; readonly entries: readonly EntryLayout[] }
   // A skills or a roles section: the lines of each row's names. The first

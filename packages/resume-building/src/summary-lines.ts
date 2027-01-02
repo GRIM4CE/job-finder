@@ -89,7 +89,7 @@ function isUsable(line: SummaryLine, { read, rules }: SummaryInput): boolean {
   );
 }
 
-function linesOfKind(input: SummaryInput, kind: string): SummaryLine[] {
+export function linesOfKind(input: SummaryInput, kind: string): SummaryLine[] {
   return input.bank.summaries.filter(
     (line) => line.kind === kind && isUsable(line, input),
   );

@@ -74,6 +74,18 @@ test("a build that ends built keeps its layout in one row", () => {
   expect(findResumeLayout(database, resumeId)).toEqual(LAYOUT);
 });
 
+test("a layout stored before the result lines reads as before", () => {
+  const stored =
+    '{"sections":[{"kind":"paragraphs","paragraphs":[["Builds screens."]]}]}';
+  database
+    .prepare("INSERT INTO resume_layout (resume_id, layout) VALUES (?, ?)")
+    .run(resumeId, stored);
+
+  expect(findResumeLayout(database, resumeId)).toStrictEqual({
+    sections: [{ kind: "paragraphs", paragraphs: [["Builds screens."]] }],
+  });
+});
+
 test("a build that fails keeps no layout", () => {
   const end = { state: "failed", lastError: "The AI did not answer." } as const;
 

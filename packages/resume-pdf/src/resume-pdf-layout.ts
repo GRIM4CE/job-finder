@@ -22,6 +22,7 @@ import {
   GAPS,
   NO_SHAPING,
   PAGE,
+  RESULT_BULLET,
   RULES,
   STYLES,
   TEXT_WIDTH,
@@ -267,11 +268,25 @@ function drawEntryTop(
   return share;
 }
 
-function drawDot({ document, baseline }: Drawing): void {
+function drawDot({ document, baseline }: Drawing, left: number): void {
   const radius = BULLET.dotWidth / 2;
   document
-    .circle(PAGE.left + radius, baseline - BULLET.dotAboveBaseline, radius)
+    .circle(left + radius, baseline - BULLET.dotAboveBaseline, radius)
     .fill(BULLET.dotColor);
+}
+
+// A dot and its text. Returns the lines it broke the text into.
+function writeBullet(
+  drawing: Drawing,
+  text: string,
+  {
+    textLeft,
+    dotLeft,
+  }: { readonly textLeft: number; readonly dotLeft: number },
+): string[] {
+  fit(drawing);
+  drawDot(drawing, dotLeft);
+  return writeWrapped(drawing, text, STYLES.body, textLeft);
 }
 
 function drawBullets(drawing: Drawing, entry: Entry): string[][] {
@@ -281,9 +296,7 @@ function drawBullets(drawing: Drawing, entry: Entry): string[][] {
       : GAPS.descriptionToBullet;
   return entry.lines.map((line, index) => {
     drawing.baseline += index === 0 ? firstGap : GAPS.bullet;
-    fit(drawing);
-    drawDot(drawing);
-    return writeWrapped(drawing, line.text, STYLES.body, BULLET.textLeft);
+    return writeBullet(drawing, line.text, BULLET);
   });
 }
 
@@ -345,13 +358,29 @@ function drawParagraph(drawing: Drawing, paragraph: string): string[] {
   return writeWrapped(drawing, paragraph, STYLES.body);
 }
 
+// With no paragraph, the first result line stands where one would.
+function drawParagraphs(
+  drawing: Drawing,
+  { paragraphs, bullets }: Extract<SheetSection, { kind: "paragraphs" }>,
+): SectionLayout {
+  const drawn = {
+    kind: "paragraphs" as const,
+    paragraphs: drawEach(drawing, paragraphs, GAPS.paragraph, drawParagraph),
+  };
+  if (bullets === undefined) {
+    return drawn;
+  }
+  const lines = bullets.map((text, index) => {
+    drawing.baseline +=
+      index === 0 && paragraphs.length === 0 ? 0 : GAPS.bullet;
+    return writeBullet(drawing, text, RESULT_BULLET);
+  });
+  return { ...drawn, bullets: lines };
+}
+
 function drawBody(drawing: Drawing, section: SheetSection): SectionLayout {
   if (section.kind === "paragraphs") {
-    const { paragraphs } = section;
-    return {
-      kind: "paragraphs",
-      paragraphs: drawEach(drawing, paragraphs, GAPS.paragraph, drawParagraph),
-    };
+    return drawParagraphs(drawing, section);
   }
   if (section.kind === "entries") {
     const entries = drawEach(drawing, section.entries, GAPS.entry, drawEntry);

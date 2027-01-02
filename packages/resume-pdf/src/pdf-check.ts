@@ -30,10 +30,15 @@ function entryParts(entry: Entry, of: string): Part[] {
 
 function bodyParts(section: SheetSection, ofSection: string): Part[] {
   if (section.kind === "paragraphs") {
-    return section.paragraphs.map((text, index) => ({
+    const paragraphs = section.paragraphs.map((text, index) => ({
       place: `paragraph ${String(index + 1)} ${ofSection}`,
       text,
     }));
+    const bullets = (section.bullets ?? []).map((text, index) => ({
+      place: `result line ${String(index + 1)} ${ofSection}`,
+      text,
+    }));
+    return [...paragraphs, ...bullets];
   }
   if (section.kind === "entries") {
     return section.entries.flatMap((entry, index) =>

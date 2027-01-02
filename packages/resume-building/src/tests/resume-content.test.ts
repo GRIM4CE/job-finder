@@ -305,6 +305,7 @@ test("has the paragraph and the pieces it was made of, and no opening", () => {
           askIds: [2],
         },
       ],
+      results: [],
     },
   });
 });
@@ -314,7 +315,10 @@ test("has no Summary section when nothing is chosen", () => {
     { id: "opening", kind: "opening", groups: [], text: "A {title}." },
   ]);
 
-  expect(content.summary).toStrictEqual({ text: "", top: { fits: [] } });
+  expect(content.summary).toStrictEqual({
+    text: "",
+    top: { fits: [], results: [] },
+  });
   expect(
     sheetOf(content, undefined).sections.map(({ heading }) => heading),
   ).not.toContain("Summary");
