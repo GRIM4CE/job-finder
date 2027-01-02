@@ -13,6 +13,9 @@ export const PAGE = {
 
 export const TEXT_WIDTH = PAGE.right - PAGE.left;
 
+// The lowest baseline of the first page's top third: a third of PAGE.height.
+export const TOP_THIRD_BASELINE = 264;
+
 // Each is a file of the design system's fonts, without its ".ttf".
 export const FONTS = [
   "outfit-extra-bold",

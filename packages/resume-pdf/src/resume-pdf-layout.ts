@@ -36,6 +36,7 @@ import {
   STYLES,
   TEXT_WIDTH,
   type TextStyle,
+  TOP_THIRD_BASELINE,
 } from "./layout-measures.ts";
 import type {
   PdfInput,
@@ -66,6 +67,8 @@ type Drawing = {
   // That of the line drawn last, or of the one about to be drawn.
   baseline: number;
   pageCount: number;
+  // How many of the layout's lines lie in the first page's top third.
+  topThirdLines: number;
   readonly shouldKeepHeadings: boolean;
   // Whether a heading was drawn with no room under it for its first entry.
   hasLoneHeading: boolean;
@@ -171,7 +174,32 @@ type Wrapping = {
   readonly spans?: readonly BoldSpan[];
 };
 
-// Word by word, as many on each line as its room takes.
+type Place = { start: number; end: number };
+
+// A last line of one word takes the last word of the line before, where that
+// line keeps a word and the two fit. No line is added or removed.
+function joinLastWords(
+  text: string,
+  places: readonly Place[],
+  isInRoom: (start: number, end: number) => boolean,
+): void {
+  const [last, before] = places.toReversed();
+  if (before === undefined || /\s/.test(text.slice(last.start, last.end))) {
+    return;
+  }
+  const words = [...text.slice(before.start, before.end).matchAll(/\S+/g)];
+  const [moved, kept] = words.toReversed();
+  if (kept === undefined) {
+    return;
+  }
+  const start = before.start + moved.index;
+  if (isInRoom(start, last.end)) {
+    before.end = before.start + kept.index + kept[0].length;
+    last.start = start;
+  }
+}
+
+// Word by word, as many on each line as its room takes, but for a lone last word.
 function wrap(
   drawing: Drawing,
   text: string,
@@ -181,20 +209,21 @@ function wrap(
   const runsOfLine = (start: number, end: number) =>
     runsOf(text, spans, start, end);
   const pen = penOf(drawing);
-  const places: { readonly start: number; end: number }[] = [];
+  const isWithin = (start: number, end: number, of: number) =>
+    widthOfRuns(runsOfLine(start, end), STYLES.body, pen) <= of;
+  const places: Place[] = [];
   for (const { 0: word, index } of text.matchAll(/\S+/g)) {
     const end = index + word.length;
     const line = places.at(-1);
     const lineRoom = places.length === 1 ? firstRoom : room;
-    if (
-      line !== undefined &&
-      widthOfRuns(runsOfLine(line.start, end), STYLES.body, pen) <= lineRoom
-    ) {
+    if (line !== undefined && isWithin(line.start, end, lineRoom)) {
       line.end = end;
     } else {
       places.push({ start: index, end });
     }
   }
+  // The last of two lines or more has the room of the later ones.
+  joinLastWords(text, places, (start, end) => isWithin(start, end, room));
   return places.map(({ start, end }) => runsOfLine(start, end));
 }
 
@@ -211,6 +240,9 @@ function writeLines(
       drawing.baseline += GAPS.wrappedLine;
     }
     fit(drawing);
+    if (drawing.pageCount === 1 && drawing.baseline <= TOP_THIRD_BASELINE) {
+      drawing.topThirdLines += 1;
+    }
     drawRuns(runs, style, index === 0 ? x : laterX, penOf(drawing));
   }
 }
@@ -503,6 +535,7 @@ function drawOnce(input: PdfInput, shouldKeepHeadings: boolean) {
     document,
     baseline: PAGE.firstBaseline,
     pageCount: 1,
+    topThirdLines: 0,
     shouldKeepHeadings,
     hasLoneHeading: false,
   };
@@ -533,5 +566,6 @@ export async function drawResumePdf(input: PdfInput): Promise<PdfResult> {
   }
   const { drawing, pdf, layout } = chosen;
   drawing.document.end();
-  return { kind: "made", pdf: await pdf, pageCount: drawing.pageCount, layout };
+  const { pageCount, topThirdLines } = drawing;
+  return { kind: "made", pdf: await pdf, pageCount, layout, topThirdLines };
 }

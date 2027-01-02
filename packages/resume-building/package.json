@@ -17,7 +17,8 @@
     "./review-kinds": "./src/review-kinds.ts",
     "./review-resume": "./src/review-resume.ts",
     "./skill-names": "./src/skill-names.ts",
-    "./skill-ratings": "./src/skill-ratings.ts"
+    "./skill-ratings": "./src/skill-ratings.ts",
+    "./top-third": "./src/top-third.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -22,8 +22,8 @@ import { pickedEndOf } from "../build-resume-handler.ts";
 import { fittedEndOf } from "../resume-pdf-step.ts";
 
 const STORED = {
-  version: 11,
-  sha256: "b82e34dfc962e903bdee6248a9cf489bcaa66f1a75f2dc8e95c70c245e39a2c5",
+  version: 13,
+  sha256: "8a74d88ddaaa92614645807f017332f297992a917b9281c4ba758e2fd3c910ed",
 };
 const CHANGED =
   "A build's result changed. Raise PICKING_RULES_VERSION and store the new value here.";
@@ -99,7 +99,10 @@ const RESULT_LINES = [
   resultLineOf("close", ["mentoring"]),
   resultLineOf("unknown", ["tool-2", "no-such-bullet"]),
   resultLineOf("required", ["tool-13", "tool-6"]),
-  resultLineOf("critical", ["tool-3", "tool-13"]),
+  {
+    ...resultLineOf("critical", ["tool-3", "tool-13"]),
+    asks: ["design systems"],
+  },
 ];
 
 const BANK_FILE = {

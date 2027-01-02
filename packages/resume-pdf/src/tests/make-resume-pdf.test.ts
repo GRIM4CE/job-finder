@@ -78,6 +78,17 @@ describe("makeResumePdf", () => {
     });
   });
 
+  test("gives how many of its lines lie in the top third", async () => {
+    // The paragraphs' baselines are about 213, 233, 253 and 272 points down.
+    const paragraphs = ["One.", "Two.", "Three.", "Four."];
+    const section = { kind: "paragraphs", heading: "Summary" } as const;
+    const sheet = { ...INPUT.sheet, sections: [{ ...section, paragraphs }] };
+
+    expect(await makeResumePdf({ ...INPUT, sheet })).toMatchObject({
+      topThirdLines: 3,
+    });
+  });
+
   const LONG =
     "Builds the screens that people read without any help, and keeps each of them fast as the product grows over many years of work.";
   const summaryWith = (

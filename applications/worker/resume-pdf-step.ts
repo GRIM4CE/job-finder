@@ -18,6 +18,7 @@ import {
 } from "@job-finder/resume-building/fit-pages";
 import type { PickInput } from "@job-finder/resume-building/pick-bullets";
 import { sheetOf } from "@job-finder/resume-building/resume-sheet";
+import { topThirdOf } from "@job-finder/resume-building/top-third";
 
 export type MakeResumePdf = typeof makeResumePdf;
 
@@ -25,11 +26,10 @@ export type MakeResumePdf = typeof makeResumePdf;
 const PAGE_LIMIT = 2;
 const MUST_HAVE_PAGE_LIMIT = 3;
 
+type BuiltEnd = Extract<ResumeEnd, { state: "built" }>;
+
 // A built end before its PDF is made.
-type PickedEnd = Omit<
-  Extract<ResumeEnd, { state: "built" }>,
-  "pdf" | "pageCount" | "layout" | "phone"
->;
+type PickedEnd = Omit<BuiltEnd, "pdf" | "pageCount" | "layout" | "phone">;
 
 // What a build has come to before its PDF is made.
 export type PickedBuild = PickedEnd | Exclude<ResumeEnd, { state: "built" }>;
@@ -66,6 +66,11 @@ export function withMismatchLog(
   };
 }
 
+// What one pass ends as: a made PDF also has its count of lines in the top third.
+type PassEnd =
+  | (BuiltEnd & { readonly topThirdLines: number })
+  | Exclude<ResumeEnd, { state: "built" }>;
+
 // A stop ends the build as failed. A PDF step that throws is left to the task,
 // which tries again.
 async function madeEndOf(
@@ -73,19 +78,20 @@ async function madeEndOf(
   make: MakeResumePdf,
   { created_at: createdAt }: Pick<ResumeRow, "created_at">,
   picked: PickedEnd,
-): Promise<ResumeEnd> {
+): Promise<PassEnd> {
   const phone = findOwnerPhone(database);
   const sheet = sheetOf(picked.content, phone);
   const result = await make({ sheet, createdAt });
   if (result.kind === "stopped") {
     return { state: "failed", lastError: reasonOf(result.stop) };
   }
-  const { pdf, pageCount, layout } = result;
-  return { ...picked, pdf, pageCount, layout, phone: phone ?? null };
+  const { pdf, pageCount, layout, topThirdLines } = result;
+  const made = { pdf, pageCount, layout, topThirdLines };
+  return { ...picked, ...made, phone: phone ?? null };
 }
 
 // The build's end for one pick, with its PDF.
-type EndOf = (input: PickInput) => Promise<ResumeEnd>;
+type EndOf = (input: PickInput) => Promise<PassEnd>;
 
 // Adds one bullet at a time, and keeps each that leaves the PDF at two pages or
 // fewer. One whose pair is on the page is not tried. A build that
@@ -93,8 +99,8 @@ type EndOf = (input: PickInput) => Promise<ResumeEnd>;
 async function filledEndOf(
   endOf: EndOf,
   input: PickInput,
-  picked: ResumeEnd,
-): Promise<ResumeEnd> {
+  picked: PassEnd,
+): Promise<PassEnd> {
   const addedKeys = new Set<string>();
   let filled = picked;
   for (const key of fillOrderOf(input)) {
@@ -117,12 +123,12 @@ async function filledEndOf(
 // A PDF of two pages or fewer with nothing cut is filled. A longer one is cut
 // one bullet at a time until it has two pages or fewer. With none left to cut,
 // the first pass of three pages is kept, or the build stops.
-export async function fittedEndOf(
+async function keptEndOf(
   database: Database,
   make: MakeResumePdf,
   resume: Pick<ResumeRow, "created_at">,
   { input, pickedEndOf }: Fitting,
-): Promise<ResumeEnd> {
+): Promise<PassEnd> {
   const endOf: EndOf = async (pick) => {
     const picked = pickedEndOf(pick);
     return picked.state === "built"
@@ -130,7 +136,7 @@ export async function fittedEndOf(
       : picked;
   };
   const cutKeys = new Set<string>();
-  let withinThree: ResumeEnd | undefined;
+  let withinThree: PassEnd | undefined;
   for (;;) {
     const cut = { ...input, cutKeys: new Set(cutKeys) };
     const end = await endOf(cut);
@@ -154,4 +160,25 @@ export async function fittedEndOf(
     }
     cutKeys.add(next);
   }
+}
+
+// The kept PDF's layout is stored with which must-haves its top third holds.
+export async function fittedEndOf(
+  database: Database,
+  make: MakeResumePdf,
+  resume: Pick<ResumeRow, "created_at">,
+  fitting: Fitting,
+): Promise<ResumeEnd> {
+  const end = await keptEndOf(database, make, resume, fitting);
+  if (end.state !== "built") {
+    return end;
+  }
+  const { topThirdLines, ...built } = end;
+  const { content, layout, bullets: picked } = built;
+  const { asks, rules } = fitting.input;
+  const topThird = topThirdOf({
+    ...{ content, layout, topThirdLines },
+    ...{ picked, asks, rules },
+  });
+  return { ...built, layout: { ...layout, topThird } };
 }
