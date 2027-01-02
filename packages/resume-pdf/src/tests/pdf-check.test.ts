@@ -158,6 +158,35 @@ describe("checkPdfText", () => {
   });
 });
 
+describe("checkPdfText with result lines", () => {
+  const FEED = "Doubled conversion on a song page.";
+  const PORTAL = "Replaced the agent portal in six weeks.";
+  const withResults = (bullets: readonly string[]): ResumeSheet => ({
+    ...sheetWith(),
+    sections: sheetWith().sections.map((section) =>
+      section.kind === "paragraphs" ? { ...section, bullets } : section,
+    ),
+  });
+  let lines: readonly PdfLine[];
+
+  beforeAll(async () => {
+    lines = await linesOf(withResults([FEED, PORTAL]));
+  });
+
+  test("gives undefined for a PDF that matches", () => {
+    expect(checkPdfText(withResults([FEED, PORTAL]), lines)).toBeUndefined();
+  });
+
+  test.each([
+    ["lacks a word", [FEED, PORTAL.replace("six", "all six")], 2],
+    ["has its lines out of order", [PORTAL, FEED], 1],
+  ])("stops a PDF whose result line %s", (_, bullets, at) => {
+    expect(checkPdfText(withResults(bullets), lines)).toBe(
+      `result line ${String(at)} of section 1`,
+    );
+  });
+});
+
 describe("the command", () => {
   const input: PdfInput = { sheet: sheetWith(), createdAt: CREATED_AT };
   const PLACE = "bullet 1 of entry 1 of section 2";

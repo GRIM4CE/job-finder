@@ -18,6 +18,7 @@ import {
   type ResumeSheet,
   sheetOf,
   type SheetSection,
+  SUMMARY_HEADING,
 } from "./resume-sheet.ts";
 import {
   REVIEW_KINDS,
@@ -69,7 +70,8 @@ type SentBullet = {
 // What the answer is checked against.
 type Sent = {
   readonly description: string;
-  readonly summary: string | undefined;
+  // The paragraph, then each result line.
+  readonly summary: readonly string[];
   readonly bullets: readonly SentBullet[];
   readonly skillLines: readonly string[];
   // Each thing the sheet prints but the name and the contact line.
@@ -78,7 +80,7 @@ type Sent = {
 
 function textsOf(section: SheetSection): readonly string[] {
   if (section.kind === "paragraphs") {
-    return section.paragraphs;
+    return [...section.paragraphs, ...(section.bullets ?? [])];
   }
   if (section.kind === "skills" || section.kind === "roles") {
     return section.lines.map(({ label, names }) =>
@@ -108,7 +110,9 @@ function sentOf({ description, content }: ReviewInput): Sent {
   );
   return {
     description,
-    summary: content.summary?.text,
+    summary: sheet.sections
+      .filter(({ heading }) => heading === SUMMARY_HEADING)
+      .flatMap(textsOf),
     bullets,
     skillLines: skillLinesOf(sheet),
     printed: [sheet.title ?? "", ...sheet.sections.flatMap(textsOf)],
@@ -133,7 +137,7 @@ function userTextOf({
   });
   return [
     `<posting>\n${neutralizeTags(description, ["posting"])}\n</posting>`,
-    partOf("SUMMARY", isFilled(summary) ? [summary] : []),
+    partOf("SUMMARY", summary),
     partOf("BULLETS", numbered),
     partOf("SKILLS", skillLines),
   ]
@@ -194,7 +198,7 @@ function subjectOf(comment: AnswerComment, sent: Sent): Subject | undefined {
     return keywordSubjectOf(comment.keyword ?? "", sent);
   }
   if (comment.about === "summary") {
-    return isFilled(sent.summary)
+    return sent.summary.length > 0
       ? { bankBulletId: null, keyword: null }
       : undefined;
   }

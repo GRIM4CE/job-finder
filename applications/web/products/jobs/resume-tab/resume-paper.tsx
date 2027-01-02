@@ -12,6 +12,7 @@ import { ResumePage, ResumeText } from "@job-finder/design-system/resume-text";
 import { NotedBullet, NotedLines, NotedSummary } from "./noted-bullet";
 import { RemoveNote } from "./owner-notes";
 import type { Piece } from "./named-skills";
+import { ResultLines } from "./result-lines";
 import type { ResumeNotes } from "./resume-notes";
 import { SheetHeader } from "./sheet-header";
 import { PlainLines, SheetLines } from "./sheet-lines";
@@ -165,6 +166,7 @@ function Entry({
 }
 
 type ParagraphsSection = Extract<SheetSection, { kind: "paragraphs" }>;
+type ParagraphsLayout = Extract<SectionLayout, { kind: "paragraphs" }>;
 
 // What the app says of a section while the notes are on, where it has something
 // to say.
@@ -196,7 +198,7 @@ function ParagraphWords({
 }
 
 // With notes on, the summary opens a card too, its skills are marked and it has
-// the app's note and its misses.
+// the app's note and its misses, under its result lines.
 function Paragraphs({
   section,
   layout,
@@ -205,8 +207,8 @@ function Paragraphs({
 }: Noted &
   Missed & {
     readonly section: ParagraphsSection;
-    // The lines of each paragraph in the PDF.
-    readonly layout: readonly (readonly string[])[] | undefined;
+    // The lines of each paragraph and result line in the PDF.
+    readonly layout: ParagraphsLayout | undefined;
   }) {
   const isSummary = section.heading === SUMMARY_HEADING;
   return (
@@ -221,11 +223,14 @@ function Paragraphs({
         >
           <ParagraphWords
             text={paragraph}
-            lines={layout?.[index]}
+            lines={layout?.paragraphs[index]}
             pieces={isSummary ? notes?.summary.pieces : undefined}
           />
         </ResumeText>
       ))}
+      {section.bullets === undefined ? null : (
+        <ResultLines lines={section.bullets} kept={layout?.bullets} />
+      )}
       {isSummary ? (
         <>
           <ApplicationNote words={notes?.summary.line} />
@@ -320,7 +325,7 @@ function SectionBody({
   return (
     <Paragraphs
       section={section}
-      layout={layout?.kind === "paragraphs" ? layout.paragraphs : undefined}
+      layout={layout?.kind === "paragraphs" ? layout : undefined}
       notes={notes}
       misses={misses}
     />

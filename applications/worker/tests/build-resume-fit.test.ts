@@ -96,7 +96,7 @@ const BANK = {
       "x-bullets": [bulletOf("graphql", GRAPHQL_LINE, "GraphQL")],
     },
   ],
-  "x-summaries": [],
+  "x-summaries": [] as object[],
   skills: [] as object[],
   education: [],
 };
@@ -471,6 +471,43 @@ test("a PDF that stops while the resume is being filled ends the build with its 
     last_error: "A font for the PDF is missing.",
     page_count: null,
   });
+});
+
+// A result line on the first bullet to be cut, and one on a bullet that stays.
+const RESULT_BANK = {
+  ...BANK,
+  "x-summaries": ["menus", "react"].map((id) => ({
+    id: `proof-${id}`,
+    kind: "proof",
+    groups: [],
+    text: `The ${id} result.`,
+    bulletIds: [id],
+  })),
+};
+
+function resultLinesOn({ sections }: ResumeSheet): readonly string[] {
+  return sections.flatMap((section) =>
+    section.kind === "paragraphs" ? (section.bullets ?? []) : [],
+  );
+}
+
+test("a result line goes with the bullet the fit cuts, and the other stays", async () => {
+  const make = countingPages((count) => (count > 2 ? 3 : 2));
+
+  const built = await builtBy(make, RESULT_BANK);
+
+  const [[{ sheet: uncut }]] = make.mock.calls;
+  expect(resultLinesOn(uncut)).toEqual([
+    "The react result.",
+    "The menus result.",
+  ]);
+  expect(built.lines).toEqual([REACT_LINE, TYPESCRIPT_LINE]);
+  expect(built.content.summary?.top?.results).toEqual([
+    { id: "proof-react", text: "The react result." },
+  ]);
+  expect(resultLinesOn(sheetOf(built.content, undefined))).toEqual([
+    "The react result.",
+  ]);
 });
 
 // The bank with the first bullet naming the second as one it may not share a

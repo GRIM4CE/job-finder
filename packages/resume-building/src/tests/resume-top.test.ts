@@ -353,3 +353,226 @@ describe("the words of the top", () => {
     );
   });
 });
+
+const proofOf = (
+  id: string,
+  bulletIds: readonly string[],
+  facts: Parameters<typeof pieceOf>[2] = {},
+) => pieceOf("proof", id, { bulletIds, ...facts });
+
+// A row of the page for the bullet of that name.
+const onPageOf = (
+  bulletKey: string,
+  askId: number,
+  facts: Parameters<typeof rowOf>[1] = {},
+) => rowOf(askId, { bulletKey, ...facts });
+
+// The ids of the result lines chosen, in order.
+const resultsFor = (given: Given) =>
+  (topFor(given).results ?? []).map(({ id }) => id);
+
+describe("which result lines may be used", () => {
+  const pieces = [proofOf("both", ["a", "b"])];
+
+  test.each([
+    ["every bullet is on the page", [onPageOf("a", 1), onPageOf("b", 2)]],
+    [
+      "one only touches its ask",
+      [onPageOf("a", 1), onPageOf("b", 2, { match: "touches" })],
+    ],
+  ])("is chosen when %s", (_case, rows) => {
+    expect(resultsFor({ pieces, rows })).toEqual(["both"]);
+  });
+
+  test.each([
+    ["one of its bullets is not on the page", [onPageOf("a", 1)]],
+    [
+      "one of its bullets was missed",
+      [onPageOf("a", 1), onPageOf("b", 2, { placement: "missed" })],
+    ],
+  ])("is not chosen when %s", (_case, rows) => {
+    expect(resultsFor({ pieces, rows })).toEqual([]);
+  });
+
+  test.each([
+    ["no list of bullets", pieceOf("proof", "none")],
+    ["an empty list of bullets", proofOf("empty", [])],
+  ])("never uses an entry with %s", (_case, piece) => {
+    expect(resultsFor({ pieces: [piece], rows: [onPageOf("a", 1)] })).toEqual(
+      [],
+    );
+  });
+
+  const needy = [proofOf("needy", ["a"], { requires: ["Vue", "GraphQL"] })];
+  const needyFor = (asks: readonly AskRow[], given: Partial<Given> = {}) =>
+    resultsFor({
+      pieces: needy,
+      rows: [onPageOf("a", 1)],
+      read: readOf(asks),
+      ...given,
+    });
+
+  test("only when every technology it requires is asked for", () => {
+    const vue = askOf(1, "Vue", "preferred");
+
+    expect(needyFor([vue, askOf(2, "GraphQL", "required")])).toEqual(["needy"]);
+    expect(needyFor([vue])).toEqual([]);
+    expect(needyFor([vue, askOf(2, "GraphQL", "mentioned")])).toEqual([]);
+  });
+
+  test("with a technology asked for under a name the swaps give it", () => {
+    const asks = [askOf(1, "Vue", "required"), askOf(2, "GQL", "required")];
+    const rules = { pairs: [], swaps: [{ term: "GraphQL", equalTerm: "GQL" }] };
+
+    expect(needyFor(asks)).toEqual([]);
+    expect(needyFor(asks, { rules })).toEqual(["needy"]);
+  });
+
+  test.each([
+    ["the id", proofOf("proof-ai-search", ["a"])],
+    ["a group", proofOf("proof-search", ["a"], { groups: ["AI tools"] })],
+  ])("with ai in %s only for a posting about AI", (_case, piece) => {
+    const usedFor = (isAiFocused: 0 | 1) =>
+      resultsFor({
+        pieces: [piece],
+        rows: [onPageOf("a", 1)],
+        read: readOf([], { is_ai_focused: isAiFocused }),
+      });
+
+    expect(usedFor(0)).toEqual([]);
+    expect(usedFor(1)).toEqual([piece.id]);
+  });
+});
+
+describe("the order of the result lines", () => {
+  const read = readOf([
+    askOf(1, "testing", "preferred", "duty"),
+    askOf(2, "mentoring", "required", "people"),
+    askOf(3, "performance", "critical", "duty"),
+    askOf(4, "Docker", "mentioned"),
+  ]);
+  const rows = [
+    onPageOf("preferred", 1),
+    onPageOf("required", 2),
+    onPageOf("critical", 3),
+    onPageOf("mentioned", 4),
+    onPageOf("soft", 3, { match: "soft" }),
+    onPageOf("second-required", 2),
+  ];
+  const orderOf = (...keys: readonly string[]) =>
+    resultsFor({ pieces: keys.map((key) => proofOf(key, [key])), rows, read });
+
+  test.each([
+    [
+      ["required", "critical"],
+      ["critical", "required"],
+    ],
+    [
+      ["preferred", "required"],
+      ["required", "preferred"],
+    ],
+    [
+      ["soft", "preferred"],
+      ["preferred", "soft"],
+    ],
+    [
+      ["soft", "mentioned"],
+      ["soft", "mentioned"],
+    ],
+    [
+      ["mentioned", "soft"],
+      ["mentioned", "soft"],
+    ],
+    [
+      ["required", "second-required"],
+      ["required", "second-required"],
+    ],
+    [
+      ["second-required", "required"],
+      ["second-required", "required"],
+    ],
+  ])("takes %o as %o, the heaviest first", (inFile, taken) => {
+    expect(orderOf(...inFile)).toEqual(taken);
+  });
+
+  test("keeps at most two", () => {
+    expect(orderOf("preferred", "soft", "required", "critical")).toEqual([
+      "critical",
+      "required",
+    ]);
+  });
+
+  test("weighs an entry by the heaviest ask one of its bullets proves", () => {
+    const pieces = [
+      proofOf("required", ["required"]),
+      proofOf("one-of-two", ["soft", "critical"]),
+    ];
+
+    expect(resultsFor({ pieces, rows, read })).toEqual([
+      "one-of-two",
+      "required",
+    ]);
+  });
+
+  test("passes over one that shares a bullet with one taken first", () => {
+    const pieces = [
+      proofOf("later-but-lighter", ["critical", "preferred"]),
+      proofOf("first", ["critical"]),
+      proofOf("third", ["preferred"]),
+      proofOf("fourth", ["required"]),
+    ];
+    const chosen = resultsFor({ pieces, rows, read });
+
+    expect(chosen).toEqual(["later-but-lighter", "fourth"]);
+    expect(resultsFor({ pieces: pieces.slice(1), rows, read })).toEqual([
+      "first",
+      "fourth",
+    ]);
+  });
+});
+
+describe("the words of a result line", () => {
+  const lineOf = (text: string, given: Partial<Given> = {}) =>
+    topFor({
+      pieces: [proofOf("line", ["a"], { text })],
+      rows: [onPageOf("a", 1)],
+      ...given,
+    }).results;
+
+  test.each([
+    ["Cut **page weight** by 40%"],
+    ["Cut **page weight** by 40%."],
+    ["Cut page weight by **40%**."],
+    ["Cut page weight by **40%.**"],
+  ])("have no marks and end in one period: %s", (text) => {
+    expect(lineOf(text)).toEqual([
+      { id: "line", text: "Cut page weight by 40%." },
+    ]);
+  });
+
+  test("take the posting's spelling, as the paragraph does", () => {
+    const react = {
+      ...askOf(1, "React", "required"),
+      quotes: JSON.stringify(["Deep ReactJS experience"]),
+    };
+    const given = {
+      skills: ["React"],
+      read: readOf([react]),
+      rules: { pairs: [], swaps: [{ term: "React", equalTerm: "ReactJS" }] },
+    };
+
+    expect(lineOf("Rebuilt it in **React**", given)).toEqual([
+      { id: "line", text: "Rebuilt it in ReactJS." },
+    ]);
+  });
+});
+
+test("a result line is no part of the paragraph", () => {
+  const top = topFor({
+    pieces: [proofOf("line", ["a"])],
+    rows: [onPageOf("a", 1)],
+  });
+
+  expect(top.results).toHaveLength(1);
+  expect(paragraphOf(top)).toBe("");
+});

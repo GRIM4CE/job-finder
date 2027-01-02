@@ -132,6 +132,8 @@ export type ResumeTop = {
   readonly sentence?: TopPiece;
   // In the order drawn.
   readonly fits: readonly TopPiece[];
+  // The result lines, in the order drawn. Absent from a resume built before them.
+  readonly results?: readonly TopPiece[];
 };
 
 export type ResumeSummary = {

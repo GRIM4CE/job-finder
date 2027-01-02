@@ -77,10 +77,14 @@ export const DATES_MARGIN = 12;
 
 export const BULLET = {
   textLeft: 82.5,
+  dotLeft: PAGE.left,
   dotWidth: 3.17,
   dotAboveBaseline: 3.165,
   dotColor: BODY,
 } as const;
+
+// A result line under the summary, 15 points further in than a job's bullet.
+export const RESULT_BULLET = { textLeft: 97.5, dotLeft: 87 } as const;
 
 export const RULES = {
   thickness: 0.5,

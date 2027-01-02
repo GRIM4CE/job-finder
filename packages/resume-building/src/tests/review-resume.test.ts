@@ -255,6 +255,56 @@ describe("what reviewResume sends", () => {
   });
 });
 
+const RESULT_LINES = [
+  { id: "proof-feed", text: "Doubled conversion with a Kotlin video feed." },
+  { id: "proof-portal", text: "Replaced the agent portal in six weeks." },
+];
+
+function withResults(text: string): ResumeContent {
+  return {
+    ...CONTENT,
+    summary: { text, top: { fits: [], results: RESULT_LINES } },
+  };
+}
+
+describe("the result lines of a resume", () => {
+  test("are sent in the SUMMARY part, each on a line of its own", async () => {
+    await review([], withResults("Builds web apps in JavaScript."));
+
+    expect(sentText()).toContain(
+      [
+        "SUMMARY",
+        "Builds web apps in JavaScript.",
+        "Doubled conversion with a Kotlin video feed.",
+        "Replaced the agent portal in six weeks.",
+        "",
+        "BULLETS",
+      ].join("\n"),
+    );
+  });
+
+  test("count as printed, so a keyword one of them holds is not missing", async () => {
+    const found = await reviewResume(
+      clientAnswering({ comments: [missing("Kotlin"), missing("Swift")] }),
+      {
+        description: "We want Kotlin and Swift.",
+        content: withResults("Builds web apps."),
+      },
+    );
+
+    expect(found).toMatchObject([{ keyword: "Swift" }]);
+  });
+
+  test("keep a comment about the summary of a resume with no paragraph", async () => {
+    const found = await review(
+      [comment("weak_fit", "summary")],
+      withResults(""),
+    );
+
+    expect(found).toMatchObject([{ about: "summary" }]);
+  });
+});
+
 describe("what reviewResume keeps", () => {
   test("stores a bullet's comment with its bank bullet, and a keyword as the posting writes it", async () => {
     const found = await review([
