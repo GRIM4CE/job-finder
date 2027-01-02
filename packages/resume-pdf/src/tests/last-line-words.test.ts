@@ -1,11 +1,8 @@
 // No wrapped text ends with one word on its last line, where the rule allows.
-import type {
-  ResumeSheet,
-  SheetSection,
-} from "@job-finder/resume-building/resume-sheet";
+import type { SheetSection } from "@job-finder/resume-building/resume-sheet";
 import { describe, expect, test } from "vitest";
-import { drawResumePdf } from "../resume-pdf-layout.ts";
 import { fontsOfPdf } from "./pdf-fonts.ts";
+import { madeOf, sheetWith } from "./sheet-inputs.ts";
 
 // An invented word about `length` times as wide as an "m", each about 8 points
 // of a line that holds 468.
@@ -22,20 +19,11 @@ const JOINED = [text(0, 4), text(4, 7), text(7, 9)];
 // A label that leaves a skill row's first line about 320 points.
 const LONG_LABEL = "Languages, frameworks and tools:";
 
-async function madeOf(...sections: SheetSection[]) {
-  const sheet: ResumeSheet = {
-    name: undefined,
-    title: undefined,
-    contacts: [],
-    sections,
-  };
-  const createdAt = "2026-01-15T12:00:00.000Z";
-  const result = await drawResumePdf({ sheet, createdAt });
-  if (result.kind !== "made") {
-    throw new Error(`The PDF was stopped: ${result.stop.reason}.`);
-  }
-  return result;
-}
+// With no header, so that a section's heading is the first text drawn.
+const madeWith = (...sections: SheetSection[]) =>
+  madeOf(
+    sheetWith({ name: undefined, title: undefined, contacts: [], sections }),
+  );
 
 const skills = (label: string, names: string): SheetSection => ({
   kind: "skills",
@@ -44,7 +32,7 @@ const skills = (label: string, names: string): SheetSection => ({
 });
 
 async function paragraphLines(paragraph: string) {
-  const { layout } = await madeOf({
+  const { layout } = await madeWith({
     kind: "paragraphs",
     heading: "Summary",
     paragraphs: [paragraph],
@@ -54,14 +42,14 @@ async function paragraphLines(paragraph: string) {
 }
 
 async function rowLines(label: string, names: string) {
-  const { layout } = await madeOf(skills(label, names));
+  const { layout } = await madeWith(skills(label, names));
   const [section] = layout.sections;
   return section?.kind === "rows" ? section.rows[0] : undefined;
 }
 
 describe("a last line that would hold one word", () => {
   test("takes the word before it, in every kind of text that wraps", async () => {
-    const { layout } = await madeOf(
+    const { layout } = await madeWith(
       {
         kind: "paragraphs",
         heading: "Summary",
@@ -128,7 +116,7 @@ test("keeps a bold phrase bold on both lines where the new break cuts it", async
   const phrase = text(6, 8);
   const start = NINE.indexOf(phrase);
 
-  const { pdf } = await madeOf({
+  const { pdf } = await madeWith({
     kind: "paragraphs",
     heading: "Summary",
     paragraphs: [NINE],

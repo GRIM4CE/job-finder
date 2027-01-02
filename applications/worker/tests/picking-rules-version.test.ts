@@ -22,7 +22,7 @@ import { pickedEndOf } from "../build-resume-handler.ts";
 import { fittedEndOf } from "../resume-pdf-step.ts";
 
 const STORED = {
-  version: 12,
+  version: 13,
   sha256: "8a74d88ddaaa92614645807f017332f297992a917b9281c4ba758e2fd3c910ed",
 };
 const CHANGED =
