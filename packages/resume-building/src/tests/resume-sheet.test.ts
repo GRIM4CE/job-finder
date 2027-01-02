@@ -62,6 +62,83 @@ describe("sheetOf", () => {
     });
   });
 
+  test("gives the paragraph of a resume stored before the top's pieces", () => {
+    const stored = `{
+      "summary": {
+        "text": "UI engineer who turns rough ideas into shipped screens.",
+        "opening": {
+          "jobGroup": "senior_frontend",
+          "frameworkLead": "react",
+          "frameworks": ["React"]
+        }
+      },
+      "jobs": [],
+      "projects": []
+    }`;
+
+    const content = JSON.parse(stored) as Parameters<typeof sheetOf>[0];
+
+    expect(sheetOf(content, undefined).sections).toEqual([
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: ["UI engineer who turns rough ideas into shipped screens."],
+      },
+    ]);
+  });
+
+  const RESULTS = [
+    { id: "proof-feed", text: "Doubled conversion on a song page." },
+    { id: "proof-portal", text: "Replaced the agent portal in six weeks." },
+  ];
+  const withTop = (text: string, results = RESULTS) => ({
+    summary: { text, top: { fits: [], results } },
+    jobs: [],
+    projects: [],
+  });
+  const LINES = RESULTS.map(({ text }) => text);
+
+  test("carries the result lines under the summary's paragraph, in their order", () => {
+    expect(sheetOf(withTop("UI engineer."), undefined).sections).toStrictEqual([
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: ["UI engineer."],
+        bullets: LINES,
+      },
+    ]);
+  });
+
+  test("has a Summary section with a result line and no paragraph", () => {
+    expect(sheetOf(withTop(""), undefined).sections).toStrictEqual([
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: [],
+        bullets: LINES,
+      },
+    ]);
+  });
+
+  test.each([
+    ["stored before the result lines", { text: "UI engineer." }],
+    ["with no result line", withTop("UI engineer.", []).summary],
+    [
+      "stored with a top and no results",
+      { text: "UI engineer.", top: { fits: [] } },
+    ],
+  ])("gives a resume %s a Summary section with no bullets", (_, summary) => {
+    const content = { summary, jobs: [], projects: [] };
+
+    expect(sheetOf(content, undefined).sections).toStrictEqual([
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: ["UI engineer."],
+      },
+    ]);
+  });
+
   test("puts the place before the links, as text", () => {
     const sheet = sheetOf(
       {

@@ -23,6 +23,8 @@ export type SheetSection =
       readonly kind: "paragraphs";
       readonly heading: string;
       readonly paragraphs: readonly string[];
+      // The result lines under them. Only the Summary has any.
+      readonly bullets?: readonly string[];
     }
   | {
       readonly kind: "entries";
@@ -58,13 +60,15 @@ function filled(words: string | undefined): string[] {
 function paragraphs(
   heading: string,
   lines: readonly string[] = [],
+  bullets: readonly string[] = [],
 ): SheetSection {
-  return { kind: "paragraphs", heading, paragraphs: lines };
+  const section = { kind: "paragraphs", heading, paragraphs: lines } as const;
+  return bullets.length === 0 ? section : { ...section, bullets };
 }
 
 function isFilledSection(section: SheetSection): boolean {
   if (section.kind === "paragraphs") {
-    return section.paragraphs.length > 0;
+    return section.paragraphs.length > 0 || section.bullets !== undefined;
   }
   const items = section.kind === "entries" ? section.entries : section.lines;
   return items.length > 0;
@@ -115,7 +119,11 @@ function closingSectionsOf({
 
 function sectionsOf(content: ResumeContent): SheetSection[] {
   const sections: SheetSection[] = [
-    paragraphs(SUMMARY_HEADING, filled(content.summary?.text)),
+    paragraphs(
+      SUMMARY_HEADING,
+      filled(content.summary?.text),
+      content.summary?.top?.results?.map(({ text }) => text),
+    ),
     {
       kind: "entries",
       heading: "Professional experience",

@@ -169,10 +169,6 @@ $sheet-width: 816px;
   visibility: hidden;
 }
 
-.noteLine {
-  margin: 0.25rem 0 0;
-}
-
 // A bullet's last word and its dots wrap together.
 .ending {
   white-space: nowrap;
@@ -329,6 +325,17 @@ $sheet-width: 816px;
   li + li {
     margin-top: 0.3125rem;
   }
+}
+
+// Under the summary, 1.4rem further in than a job's bullets. With no paragraph
+// over them, the heading's margin is all that stands above.
+.resultLines {
+  margin-top: 0;
+  padding-left: 2.4rem;
+}
+
+.paragraph + .resultLines {
+  margin-top: 0.3125rem;
 }
 
 // A span in a list item takes the item's taller line step unless it is a block.
@@ -562,6 +569,16 @@ $sheet-width: 816px;
       li + li {
         margin-top: points(4);
       }
+    }
+
+    // The text 25.5 points in, where the PDF draws it.
+    .resultLines {
+      margin-top: 0;
+      padding-left: points(25.5);
+    }
+
+    .paragraph + .resultLines {
+      margin-top: points(4);
     }
 
     // A row's first line stands after its label.

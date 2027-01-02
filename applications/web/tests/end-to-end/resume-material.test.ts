@@ -88,7 +88,7 @@ test.describe(`Resume material at ${LAPTOP.width} px wide`, () => {
     expect(list.x + list.width).toBeLessThanOrEqual(first.x);
     const divider = await boxOf(parts(page).getByRole("separator"));
     const projects = await boxOf(part(page, "Projects 1"));
-    const summaries = await boxOf(part(page, "Summaries 6"));
+    const summaries = await boxOf(part(page, "Summaries 16"));
     await expect(parts(page).getByRole("separator")).toHaveCount(1);
     expect(divider.y).toBeGreaterThan(projects.y + projects.height);
     expect(divider.y).toBeLessThan(summaries.y);
@@ -112,7 +112,7 @@ test.describe(`Resume material at ${LAPTOP.width} px wide`, () => {
       ["2024", "React", "Vue", "Design systems", "Can lead"],
     );
 
-    await pickPart(page, "Summaries 6");
+    await pickPart(page, "Summaries 16");
     await expect(sentences(card(page, "Role"))).toHaveText([
       "I build the components other teams start from.",
       "I lead small teams through large replacements.",

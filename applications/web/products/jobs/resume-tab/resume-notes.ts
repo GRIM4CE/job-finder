@@ -9,7 +9,7 @@ import { listedSkillsOf } from "@job-finder/resume-building/skill-names";
 import { type BulletNotes, bulletNotesOf } from "./bullet-notes.ts";
 import { namedSkillsOf, type Piece } from "./named-skills.ts";
 import { tagsByBulletOf } from "./resume-gaps.ts";
-import { openingLineOf, skillsLineOf } from "./section-notes.ts";
+import { skillsLineOf } from "./section-notes.ts";
 
 export type NotedLine = BulletNotes & { readonly pieces: readonly Piece[] };
 
@@ -20,7 +20,7 @@ export type ResumeNotes = {
   readonly lines: Readonly<Record<number, NotedLine>>;
   readonly summary: {
     readonly pieces: readonly Piece[];
-    // The muted line under it.
+    // The words of the app's note under it.
     readonly line: string | undefined;
   };
   readonly skillsLine: string | undefined;
@@ -90,7 +90,7 @@ export function resumeNotesOf(input: NotesInput): ResumeNotes {
         bankNames: listedSkillsOf(bank),
         rules,
       }),
-      line: openingLineOf(summary?.opening),
+      line: undefined,
     },
     skillsLine: skillsLineOf(built.asks),
   };

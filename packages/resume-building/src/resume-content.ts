@@ -18,15 +18,10 @@ import {
 } from "./bank-entries.ts";
 import { tagsOf } from "./bullet-line.ts";
 import { wordsOf } from "./bullet-wording.ts";
-import type { PickGrade } from "./grade-bullets.ts";
 import type { PickedBullet } from "./pick-bullets.ts";
 import { skillNamesOf } from "./skill-names.ts";
-import {
-  descriptionOf,
-  openingFactsOf,
-  type SummaryInput,
-  summaryOf,
-} from "./summary-lines.ts";
+import { paragraphOf, type TopInput, topOf } from "./resume-top.ts";
+import { descriptionOf, type SummaryInput } from "./summary-lines.ts";
 
 export type ResumeContent = StoredResumeContent;
 
@@ -36,11 +31,9 @@ export type ContentInput = {
   readonly picked: readonly (PickedBullet & {
     readonly bankBulletId: number;
   })[];
-  // The save read's row and asks, and the rules and grades its matches were
-  // made with.
+  // The save read's row and asks, and the rules its matches were made with.
   readonly read: PostingRead;
   readonly rules: TechnologyRules;
-  readonly grades: readonly PickGrade[];
 };
 
 type Job = ResumeBank["work"][number];
@@ -133,8 +126,9 @@ function entriesOf(
   return entries.filter(({ entry }) => entry.lines.length > 0);
 }
 
-function summaryWithOpening(input: SummaryInput): ResumeContent["summary"] {
-  return { text: summaryOf(input), opening: openingFactsOf(input) };
+function summaryWithTop(input: TopInput): ResumeContent["summary"] {
+  const top = topOf(input);
+  return { text: paragraphOf(top), top };
 }
 
 export function resumeContentOf({
@@ -142,19 +136,18 @@ export function resumeContentOf({
   picked,
   read,
   rules,
-  grades,
 }: ContentInput): ResumeContent {
   const page = picked.filter(({ placement }) => placement === "page");
   const spellings = swappedSpellingsOf(rules.swaps);
   const title = titleOf(bank, read);
   const pageIds = new Set(page.map(({ bulletKey }) => bulletKey));
-  const input = { bank, read, rules, grades, pageIds, title };
+  const input = { bank, read, rules, title };
   const written = entriesOf(input, page, spellings);
   const jobs = written.filter(({ isJob }) => isJob);
   return {
     header: headerOf(bank),
     title,
-    summary: summaryWithOpening(input),
+    summary: summaryWithTop({ ...input, picked }),
     jobs: jobs.map(({ entry }) => entry),
     projects: written.filter(({ isJob }) => !isJob).map(({ entry }) => entry),
     earlierRoles: earlierRolesOf(

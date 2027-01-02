@@ -7,6 +7,11 @@
   background: var(--color-chip);
 }
 
+// The app's own note.
+.app {
+  background: var(--color-technology-tag);
+}
+
 .top {
   display: flex;
   flex-wrap: wrap;

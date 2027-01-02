@@ -2,9 +2,7 @@ import { isFilled } from "@job-finder/utilities/text-checks";
 import { type Database, runInTransaction } from "../database-connection.ts";
 import {
   type AskRow,
-  type FrameworkLead,
   findDoneDeepRead,
-  type JobGroup,
   postingTextHash,
 } from "../jobs/deep-read-queries.ts";
 import { READ_SAVED_POSTING_TASK_KIND } from "../jobs/posting-read-columns.ts";
@@ -120,19 +118,28 @@ export type ResumeHeader = {
   readonly links: readonly string[];
 };
 
-// What the opening of a summary was picked and worded by.
-export type ResumeOpening = {
-  // Null when no opening of the bank is for the job's group.
-  readonly jobGroup: JobGroup | null;
-  readonly frameworkLead: FrameworkLead | null;
-  // Which of the two the opening's words name.
-  readonly frameworks: readonly ("React" | "Vue")[];
+// A piece of the bank chosen for the top of a resume.
+export type TopPiece = {
+  // Its entry's id in the file.
+  readonly id: string;
+  // Its words as drawn. A fit phrase has no capital here, also the first one.
+  readonly text: string;
+  // The posting's asks it answers.
+  readonly askIds?: readonly number[];
+};
+
+export type ResumeTop = {
+  readonly sentence?: TopPiece;
+  // In the order drawn.
+  readonly fits: readonly TopPiece[];
+  // The result lines, in the order drawn. Absent from a resume built before them.
+  readonly results?: readonly TopPiece[];
 };
 
 export type ResumeSummary = {
   readonly text: string;
-  // Absent when there is no opening, and from a summary built before this.
-  readonly opening?: ResumeOpening;
+  // Absent from a summary built before the pieces were kept.
+  readonly top?: ResumeTop;
 };
 
 // The names of one group of the bank's skill list that the posting asks for.

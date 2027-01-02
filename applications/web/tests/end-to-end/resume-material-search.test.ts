@@ -130,10 +130,10 @@ test.describe(`Resume material's search at ${LAPTOP.width} px wide`, () => {
     const main = page.getByRole("main");
     await searchBox(page).fill("il");
 
-    await pickPart(page, "Summaries 6");
-    await expect(matchCount(page)).toHaveText("1 of 6 summaries");
-    await expect(headings(page)).toHaveText(["Role"]);
-    await expect(marks(main)).toHaveText(["il"]);
+    await pickPart(page, "Summaries 16");
+    await expect(matchCount(page)).toHaveText("5 of 16 summaries");
+    await expect(headings(page)).toHaveText(["Role", "Fit", "Proof"]);
+    await expect(marks(main)).toHaveText(["il", "il", "il", "il", "il", "il"]);
 
     await pickPart(page, "Education 1");
     await expect(matchCount(page)).toHaveText("1 of 1 education entries");

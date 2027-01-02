@@ -6,8 +6,17 @@ import {
 } from "@job-finder/portfolio-client/resume-bank";
 import { technologyRulesOf } from "@job-finder/posting-reading/technology-match";
 import { expect, test } from "vitest";
-import { resumeContentOf } from "../resume-content.ts";
-import { askOf, bankOf, bulletOf, jobOf, pick, readOf } from "./small-bank.ts";
+import { type ResumeContent, resumeContentOf } from "../resume-content.ts";
+import { sheetOf } from "../resume-sheet.ts";
+import {
+  askOf,
+  bankOf,
+  bulletOf,
+  gradeOf,
+  jobOf,
+  pick,
+  readOf,
+} from "./small-bank.ts";
 
 test("lists the jobs latest first, then the projects, each line once", () => {
   // Each bullet has a technology of its own to be the best for.
@@ -56,7 +65,6 @@ test("lists the jobs latest first, then the projects, each line once", () => {
     picked,
     read: readOf(),
     rules: technologyRulesOf([]),
-    grades: [],
   });
 
   expect(content.jobs).toEqual([
@@ -98,7 +106,6 @@ const contentOf = (
     picked,
     read,
     rules: technologyRulesOf([]),
-    grades: [],
   });
 
 function fixtureBank(name: string): ResumeBank {
@@ -207,13 +214,18 @@ test("lists the jobs with no line on the page, the latest first, undated last", 
   expect(content).not.toHaveProperty("earlierJobs");
 });
 
+const INTRO = {
+  id: "intro",
+  kind: "intro",
+  groups: [],
+  text: "{title} who works in {technologies}.",
+};
+
 test("has a line for each school, the skills asked for and the summary", () => {
   const bank = {
     ...bankOf([]),
     skills: [{ name: "Tools", keywords: ["Figma", "React"] }],
-    summaries: [
-      { id: "opening", kind: "opening", groups: [], text: "A {title}." },
-    ],
+    summaries: [INTRO],
     education: [
       {
         studyType: "Bachelor of Fine Arts",
@@ -232,13 +244,84 @@ test("has a line for each school, the skills asked for and the summary", () => {
 
   const content = contentOf(bank, readOf([askOf(1, "React", "required")]));
 
-  expect(content.summary?.text).toBe("A Senior Frontend Engineer.");
+  expect(content.summary?.text).toBe(
+    "Senior Frontend Engineer who works in React.",
+  );
   expect(content.skillGroups).toEqual([{ name: "Tools", skills: ["React"] }]);
   expect(content).not.toHaveProperty("skills");
   expect(content.education).toEqual([
     "Bachelor of Fine Arts, Graphic design, Northfield State University, Springfield, IL",
     "Printing, Harbor College",
   ]);
+});
+
+// A job with one bullet for React and one that is graded full for mentoring.
+const TOP_BANK = {
+  ...bankOf([
+    jobOf("a", [
+      bulletOf("w", "Built React forms.", { technology: ["React"] }),
+      bulletOf("m", "Mentored two engineers."),
+    ]),
+  ]),
+  skills: [{ name: "Tools", keywords: ["React"] }],
+};
+
+function topContentOf(summaries: ResumeBank["summaries"]): ResumeContent {
+  const bank = { ...TOP_BANK, summaries };
+  const asks = [
+    askOf(1, "React", "required"),
+    askOf(2, "mentoring", "required", "people"),
+  ];
+  const picked = pick(bank, asks, [gradeOf(2, "m", "full")]).bullets.map(
+    (row, at) => ({ ...row, bankBulletId: at + 1 }),
+  );
+  return contentOf(bank, readOf(asks), picked);
+}
+
+test("has the paragraph and the pieces it was made of, and no opening", () => {
+  const content = topContentOf([
+    INTRO,
+    {
+      id: "fit-mentoring",
+      kind: "fit",
+      groups: [],
+      text: "**mentors** the engineers on a small team",
+      asks: ["mentoring"],
+    },
+  ]);
+
+  expect(content.summary).toStrictEqual({
+    text: "Senior Frontend Engineer who works in React. Mentors the engineers on a small team.",
+    top: {
+      sentence: {
+        id: "intro",
+        text: "Senior Frontend Engineer who works in React.",
+        askIds: [1],
+      },
+      fits: [
+        {
+          id: "fit-mentoring",
+          text: "mentors the engineers on a small team",
+          askIds: [2],
+        },
+      ],
+      results: [],
+    },
+  });
+});
+
+test("has no Summary section when nothing is chosen", () => {
+  const content = topContentOf([
+    { id: "opening", kind: "opening", groups: [], text: "A {title}." },
+  ]);
+
+  expect(content.summary).toStrictEqual({
+    text: "",
+    top: { fits: [], results: [] },
+  });
+  expect(
+    sheetOf(content, undefined).sections.map(({ heading }) => heading),
+  ).not.toContain("Summary");
 });
 
 test("stores the spellings the swaps held, and nothing with no swap", () => {
@@ -249,7 +332,6 @@ test("stores the spellings the swaps held, and nothing with no swap", () => {
       picked: [],
       read: readOf(),
       rules: technologyRulesOf([], swaps),
-      grades: [],
     });
   const swap = {
     id: 1,

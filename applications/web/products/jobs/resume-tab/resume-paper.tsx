@@ -9,10 +9,10 @@ import type {
 } from "@job-finder/database/resume-queries";
 import { MissNote } from "@job-finder/design-system/miss-note";
 import { ResumePage, ResumeText } from "@job-finder/design-system/resume-text";
-import { Text } from "@job-finder/design-system/text";
 import { NotedBullet, NotedLines, NotedSummary } from "./noted-bullet";
 import { RemoveNote } from "./owner-notes";
 import type { Piece } from "./named-skills";
+import { ResultLines } from "./result-lines";
 import type { ResumeNotes } from "./resume-notes";
 import { SheetHeader } from "./sheet-header";
 import { PlainLines, SheetLines } from "./sheet-lines";
@@ -166,13 +166,15 @@ function Entry({
 }
 
 type ParagraphsSection = Extract<SheetSection, { kind: "paragraphs" }>;
+type ParagraphsLayout = Extract<SectionLayout, { kind: "paragraphs" }>;
 
-// The muted line that notes put under a section, where they have one.
-function NoteLine({ words }: { readonly words: string | undefined }) {
+// What the app says of a section while the notes are on, where it has something
+// to say.
+function ApplicationNote({ words }: { readonly words: string | undefined }) {
   return words === undefined ? null : (
-    <Text as="p" variant="hint" className={styles.noteLine}>
+    <MissNote variant="app" label="App note">
       {words}
-    </Text>
+    </MissNote>
   );
 }
 
@@ -196,7 +198,7 @@ function ParagraphWords({
 }
 
 // With notes on, the summary opens a card too, its skills are marked and it has
-// its misses and line.
+// the app's note and its misses, under its result lines.
 function Paragraphs({
   section,
   layout,
@@ -205,8 +207,8 @@ function Paragraphs({
 }: Noted &
   Missed & {
     readonly section: ParagraphsSection;
-    // The lines of each paragraph in the PDF.
-    readonly layout: readonly (readonly string[])[] | undefined;
+    // The lines of each paragraph and result line in the PDF.
+    readonly layout: ParagraphsLayout | undefined;
   }) {
   const isSummary = section.heading === SUMMARY_HEADING;
   return (
@@ -221,15 +223,18 @@ function Paragraphs({
         >
           <ParagraphWords
             text={paragraph}
-            lines={layout?.[index]}
+            lines={layout?.paragraphs[index]}
             pieces={isSummary ? notes?.summary.pieces : undefined}
           />
         </ResumeText>
       ))}
+      {section.bullets === undefined ? null : (
+        <ResultLines lines={section.bullets} kept={layout?.bullets} />
+      )}
       {isSummary ? (
         <>
+          <ApplicationNote words={notes?.summary.line} />
           <Misses misses={misses?.summary} />
-          <NoteLine words={notes?.summary.line} />
         </>
       ) : null}
     </>
@@ -268,7 +273,7 @@ function LabeledLines({
   ));
 }
 
-// The skills or the earlier roles. Only the skills have a line of the notes.
+// The skills or the earlier roles. Only the skills have a note of the app.
 function Rows({
   section,
   layout,
@@ -286,7 +291,7 @@ function Rows({
         layout={layout?.kind === "rows" ? layout.rows : undefined}
         className={`${styles.paragraph} ${styles.row}${skillRow}`}
       />
-      {isSkills ? <NoteLine words={notes?.skillsLine} /> : null}
+      {isSkills ? <ApplicationNote words={notes?.skillsLine} /> : null}
     </>
   );
 }
@@ -320,7 +325,7 @@ function SectionBody({
   return (
     <Paragraphs
       section={section}
-      layout={layout?.kind === "paragraphs" ? layout.paragraphs : undefined}
+      layout={layout?.kind === "paragraphs" ? layout : undefined}
       notes={notes}
       misses={misses}
     />

@@ -151,7 +151,7 @@ export function pickedEndOf(
   ids: ReadonlyMap<string, number>,
   input: PickInput,
 ): PickedBuild {
-  const { bank, grades, rules } = input;
+  const { bank, rules } = input;
   const picking = pickBullets(input);
   const picked = picking.bullets.map((row) => ({
     ...row,
@@ -168,7 +168,7 @@ export function pickedEndOf(
   );
   return {
     state: "built",
-    content: resumeContentOf({ ...made, picked: page, grades }),
+    content: resumeContentOf({ ...made, picked: page }),
     grade: gradeOf(read.asks, asks),
     bullets: picked,
     asks,

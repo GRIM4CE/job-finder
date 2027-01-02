@@ -160,6 +160,79 @@ describe("the seeded database", () => {
     ]);
   });
 
+  it("opens its resumes with a first sentence and fit phrases, and one with neither", () => {
+    const tops = rowsOf(
+      `SELECT posting.company,
+              json_extract(resume.content, '$.summary.top.sentence.text')
+                AS sentence,
+              (SELECT json_group_array(json_extract(value, '$.id'))
+                 FROM json_each(resume.content, '$.summary.top.fits')) AS fits,
+              json_extract(resume.content, '$.summary.text') = '' AS is_empty
+         FROM resume
+         JOIN saved_job ON saved_job.id = resume.saved_job_id
+         JOIN posting ON posting.id = saved_job.posting_id
+        WHERE resume.state = 'built'
+        ORDER BY posting.company`,
+    ).map(({ company, sentence, fits, is_empty }) => [
+      company,
+      typeof sentence === "string" ? sentence.split("lately in ")[1] : null,
+      (JSON.parse(String(fits)) as string[]).join(" "),
+      is_empty,
+    ]);
+    const three = "fit-design-systems fit-mentoring fit-performance";
+    const both = "React and TypeScript.";
+
+    expect(tops).toEqual([
+      ["Fairhaven Games", both, three, 0],
+      ["Gladewater Systems", both, three, 0],
+      ["Orchard Labs", "React.js.", "fit-design-systems fit-mentoring", 0],
+      ["Pennyroyal Software", null, "", 1],
+      ["Quillon Tools", both, "fit-design-systems", 0],
+      ["Stonebridge Data", both, "fit-design-systems", 0],
+      ["Tidewell Energy", both, three, 0],
+    ]);
+  });
+
+  it("puts result lines under its summaries, but one with none to use", () => {
+    const results = rowsOf(
+      `SELECT posting.company,
+              (SELECT json_group_array(json_extract(value, '$.id'))
+                 FROM json_each(resume.content, '$.summary.top.results')) AS ids
+         FROM resume
+         JOIN saved_job ON saved_job.id = resume.saved_job_id
+         JOIN posting ON posting.id = saved_job.posting_id
+        WHERE resume.state = 'built'
+        ORDER BY posting.company`,
+    ).map(({ company, ids }) => [company, JSON.parse(String(ids)) as string[]]);
+    const two = ["proof-design-system", "proof-agent-portal"];
+    const one = ["proof-agent-portal"];
+
+    expect(results).toEqual([
+      ["Fairhaven Games", two],
+      ["Gladewater Systems", two],
+      ["Orchard Labs", one],
+      ["Pennyroyal Software", []],
+      ["Quillon Tools", one],
+      ["Stonebridge Data", one],
+      ["Tidewell Energy", two],
+    ]);
+  });
+
+  it("ends a result line with a period that its entry lacks", () => {
+    const [row] = rowsOf(
+      `SELECT json_extract(resume.content, '$.summary.top.results[0].text')
+                AS text
+         FROM resume
+         JOIN saved_job ON saved_job.id = resume.saved_job_id
+         JOIN posting ON posting.id = saved_job.posting_id
+        WHERE resume.state = 'built' AND posting.company = 'Gladewater Systems'`,
+    );
+
+    expect(row?.text).toBe(
+      "Created the design system four product teams build on and cut page weight by 40%.",
+    );
+  });
+
   it("has one resume whose summary, role, description and two bullets the PDF broke or shrank", () => {
     const resumeId = builtResumeIdOf(database, "Gladewater Systems");
     const [summary, experience] =

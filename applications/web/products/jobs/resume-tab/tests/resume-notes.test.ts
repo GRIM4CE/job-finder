@@ -64,14 +64,18 @@ function notesWith(
 }
 
 describe("a resume's notes", () => {
-  const opening = {
-    jobGroup: "full_stack",
-    frameworkLead: "react",
-    frameworks: ["React"],
-  } as const;
+  const top = {
+    sentence: { id: "intro", text: "Builds in React and Sass.", askIds: [1] },
+    fits: [],
+  };
+  // As a resume stored before the top's pieces holds it.
+  const withOpening = (jobGroup: string | null) => ({
+    text: "Builds in React and Sass.",
+    opening: { jobGroup, frameworkLead: "react", frameworks: ["React"] },
+  });
 
-  test("mark the bullet's tags and the summary's skill list, and add both lines", () => {
-    const notes = notesWith({ text: "Builds in React and Sass.", opening });
+  test("mark the bullet's tags and the summary's skill list, and add the skills' line", () => {
+    const notes = notesWith({ text: "Builds in React and Sass.", top });
 
     expect(
       notes.lines[1].pieces.flatMap(({ text, tone }) =>
@@ -88,9 +92,7 @@ describe("a resume's notes", () => {
       "technology",
       undefined,
     ]);
-    expect(notes.summary.line).toBe(
-      "The opening for full-stack jobs, with React because the posting leads with it.",
-    );
+    expect(notes.summary.line).toBeUndefined();
     expect(notes.skillsLine).toBe(
       "Sass is only here. No bullet on the page proves it.",
     );
@@ -105,16 +107,12 @@ describe("a resume's notes", () => {
     expect(notes.skillsLine).toBeDefined();
   });
 
-  test("say under the summary that no group fitted", () => {
-    const summary = {
-      text: "Builds.",
-      opening: { ...opening, jobGroup: null },
-    };
-
-    expect(notesWith(summary).summary.line).toBe(
-      "The first opening in the bank, because none is for this kind of job.",
-    );
-  });
+  test.each(["full_stack", null])(
+    "say nothing of the opening a stored resume holds for %s",
+    (jobGroup) => {
+      expect(notesWith(withOpening(jobGroup)).summary.line).toBeUndefined();
+    },
+  );
 });
 
 describe("the highlights and the owner's pairs", () => {

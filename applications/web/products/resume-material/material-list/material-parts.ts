@@ -5,6 +5,8 @@ import {
   type ResumeBank,
   type ResumeBullet,
 } from "@job-finder/portfolio-client/resume-bank";
+import { markedWordsOf } from "@job-finder/resume-building/bold-spans";
+import { capitalizeFirstLetter } from "@job-finder/utilities/sentence-words";
 
 export type MaterialPartId =
   | "all"
@@ -121,9 +123,8 @@ function bulletContent(
     : { kind: "bullets", groups };
 }
 
-function capitalizeFirstLetter(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-}
+// The kinds whose words may mark a keyword.
+const MARKED_KINDS: ReadonlySet<string> = new Set(["fit", "proof"]);
 
 // One group for each kind, in the order the file first uses each.
 function summaryContent({ summaries }: ResumeBank): MaterialContent {
@@ -134,7 +135,10 @@ function summaryContent({ summaries }: ResumeBank): MaterialContent {
   const groups = [...byKind].map(([kind, lines]) => ({
     id: kind,
     heading: capitalizeFirstLetter(kind),
-    lines: lines.map(({ id, text }) => ({ id, text })),
+    lines: lines.map(({ id, text }) => ({
+      id,
+      text: MARKED_KINDS.has(kind) ? markedWordsOf(text).words : text,
+    })),
   }));
   return { kind: "summaries", groups };
 }

@@ -4,7 +4,7 @@ import type {
   Tweak,
 } from "@job-finder/database/resume-queries";
 import { describe, expect, test } from "vitest";
-import { bulletNotesOf, listedNames } from "../bullet-notes";
+import { bulletNotesOf } from "../bullet-notes";
 import { askOf, builtOf, rowOf } from "./built-resume";
 
 const LINE_ID = 1;
@@ -119,17 +119,6 @@ describe("the dots of a bullet", () => {
     const notes = notesOf({ asks: tools, rows });
 
     expect(notes.asks.map(({ name }) => name)).toEqual(["Tool 2", "Tool 1"]);
-  });
-
-  test.each([
-    [["React"], "React"],
-    [["React", "Testing"], "React and Testing"],
-    [
-      ["React", "Design systems", "Testing"],
-      "React, Design systems and Testing",
-    ],
-  ])("join %o as %s", (names, written) => {
-    expect(listedNames(names)).toBe(written);
   });
 });
 

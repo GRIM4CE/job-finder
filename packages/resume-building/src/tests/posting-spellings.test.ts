@@ -9,8 +9,9 @@ import { describe, expect, test } from "vitest";
 import { wordsOf } from "../bullet-wording.ts";
 import { postingSpellingsOf } from "../posting-spellings.ts";
 import { resumeContentOf } from "../resume-content.ts";
+import { paragraphOf, topOf } from "../resume-top.ts";
 import { skillNamesOf } from "../skill-names.ts";
-import { openingFactsOf, summaryOf } from "../summary-lines.ts";
+import { descriptionOf } from "../summary-lines.ts";
 import {
   askOf,
   bankOf,
@@ -22,7 +23,8 @@ import {
   readOf,
   rowsOf,
 } from "./small-bank.ts";
-import { inputOf, lineOf, openingOf, TITLE } from "./summary-inputs.ts";
+import { inputOf, lineOf } from "./summary-inputs.ts";
+import { pieceOf, rowOf, TITLE, topInputOf } from "./top-inputs.ts";
 
 type Spellings = readonly (readonly [string, string])[];
 
@@ -370,7 +372,7 @@ test("gives a missed row the posting's spelling and its Tweak, and the page's wo
   expect(wordsOf(text, missed.tweaks, technology, spellingsIn(rules))).toBe(
     "Tuned in ReactJS React Native lists.",
   );
-  const content = resumeContentOf({ bank, picked, read, rules, grades: [] });
+  const content = resumeContentOf({ bank, picked, read, rules });
   expect(content.jobs[0].lines.map((line) => line.text)).toEqual([
     "Built 4 ReactJS screens.",
     "Wrote ReactJS hooks.",
@@ -400,34 +402,41 @@ describe("the skills section and the summary", () => {
     ]);
   });
 
-  const lines = [
-    openingOf("opening", {
-      text: "A {title} who ships [React | Vue] with React Native.",
+  const pieces = [
+    pieceOf("intro", "intro", {
+      text: "A {title} who ships {technologies} with React Native.",
     }),
-    lineOf("result", "one", { text: "Rebuilt {framework} for {title}s." }),
+    pieceOf("fit", "fit", {
+      text: "rebuilds React for React Native teams",
+      asks: ["React"],
+    }),
   ];
-  const given = {
-    lines,
+  const input = topInputOf({
+    pieces,
     skills: ["React", "React Native"],
     read: readOf(asks, { clean_title: "React Engineer" }),
-  };
-  const input = {
-    ...inputOf(given),
+    rows: [rowOf(1)],
     title: "React Engineer",
     rules: rulesOf(REACT_JS),
-  };
+  });
 
   test("says it in the summary, but for the title and a longer listed name", () => {
-    expect(summaryOf(input)).toBe(
-      "A React Engineer who ships ReactJS with React Native. Rebuilt ReactJS for React Engineers.",
+    expect(paragraphOf(topOf(input))).toBe(
+      "A React Engineer who ships ReactJS with React Native. Rebuilds ReactJS for React Native teams.",
     );
   });
 
-  test("leaves the opening's facts and the title as they were", () => {
-    expect(openingFactsOf(input)).toEqual(
-      openingFactsOf({ ...input, rules: rulesOf() }),
+  test("says it in a job's description, but for the title", () => {
+    const text = "Rebuilt React for {title}s.";
+    const role = inputOf({
+      lines: [lineOf("role", "role", { workId: "a", text })],
+      read: readOf(asks),
+    });
+    const titled = { ...role, title: "React Engineer" };
+
+    expect(descriptionOf({ ...titled, rules: rulesOf(REACT_JS) }, "a")).toBe(
+      "Rebuilt ReactJS for React Engineers.",
     );
-    expect(openingFactsOf(input)?.frameworks).toEqual(["React"]);
   });
 
   test("keeps a job's position in the bank's words", () => {
@@ -447,7 +456,6 @@ describe("the skills section and the summary", () => {
       picked,
       read,
       rules,
-      grades: [],
     });
 
     expect(content.jobs[0].heading).toBe("React Engineer");
@@ -457,8 +465,10 @@ describe("the skills section and the summary", () => {
   });
 
   test("has nothing to change with no swap", () => {
-    expect(summaryOf({ ...input, rules: rulesOf(), title: TITLE })).toBe(
-      "A Senior Frontend Engineer who ships React with React Native. Rebuilt React for Senior Frontend Engineers.",
+    expect(
+      paragraphOf(topOf({ ...input, rules: rulesOf(), title: TITLE })),
+    ).toBe(
+      "A Senior Frontend Engineer who ships React with React Native. Rebuilds React for React Native teams.",
     );
   });
 });
