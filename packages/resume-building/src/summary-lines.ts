@@ -145,15 +145,13 @@ function contextOf({ read, rules }: SummaryInput): WordingContext {
 
 type Respell = (words: string) => string;
 
-const asWritten: Respell = (words) => words;
-
 // The line with its technology slots filled, its brackets settled by the names
 // alone, with no pair read, and then the title, which is never respelled.
 function wordedLine(
   { text }: SummaryLine,
   bullet: ResumeBullet | undefined,
   input: SummaryInput,
-  respell: Respell = asWritten,
+  respell: Respell,
 ): string {
   const { bank, title } = input;
   const names = slotNamesOf(input);
