@@ -22,8 +22,8 @@ import { pickedEndOf } from "../build-resume-handler.ts";
 import { fittedEndOf } from "../resume-pdf-step.ts";
 
 const STORED = {
-  version: 7,
-  sha256: "1a6bebc227341db0944fcdac9f7621164e8faf1e957681bf93d1596284af9872",
+  version: 8,
+  sha256: "c9c9eab40c1c3b997ff95f0b4237b57fa16177f77086328e2de8a9e10c240cb1",
 };
 const CHANGED =
   "A build's result changed. Raise PICKING_RULES_VERSION and store the new value here.";

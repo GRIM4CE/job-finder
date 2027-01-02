@@ -108,7 +108,6 @@ function builtWith(rules: TechnologyRules): BuiltResume {
       picked: rows,
       read,
       rules,
-      grades: [],
     }),
     bullets: rows.map((row) => ({
       id: row.bankBulletId,

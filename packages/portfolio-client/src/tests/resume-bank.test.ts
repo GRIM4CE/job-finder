@@ -97,6 +97,35 @@ describe("readResumeBank", () => {
     },
   );
 
+  it("reads the pieces of a resume's top, and an entry without their parts as before", () => {
+    const summaries = bankOf(FIRST).summaries;
+    const entry = (id: string) => summaries.find((each) => each.id === id);
+
+    expect(entry("intro")).toMatchObject({ kind: "intro" });
+    expect(entry("fit-mentoring")).toMatchObject({
+      kind: "fit",
+      asks: ["mentoring"],
+    });
+    expect(entry("proof-map-view")).toMatchObject({
+      kind: "proof",
+      bulletIds: ["keystone-map-view"],
+      requires: ["Vue"],
+    });
+    expect(entry("opening")).toEqual({
+      id: "opening",
+      kind: "opening",
+      groups: ["frontend"],
+      text: "UI engineer who turns rough ideas into shipped screens.",
+      isHeadline: true,
+    });
+  });
+
+  it("reads the asks of a proof line", () => {
+    const body = changed(["x-summaries", 0, "asks"], ["accessibility"]);
+
+    expect(bankOf(body).summaries[0].asks).toEqual(["accessibility"]);
+  });
+
   // A copy pulled before the owner's details were read.
   it("takes a file with no name, email, site or profile", () => {
     const bank = bankOf(changed(["basics", "name"], undefined));
@@ -212,6 +241,10 @@ describe("readResumeBank", () => {
     [["x-summaries", 0, "bulletId"], 7],
     [["x-summaries", 0, "requires"], "React"],
     [["x-summaries", 0, "headline"], "yes"],
+    [["x-summaries", 0, "asks"], "mentoring"],
+    [["x-summaries", 0, "asks"], [7]],
+    [["x-summaries", 0, "bulletIds"], "one-bullet"],
+    [["x-summaries", 0, "bulletIds"], [7]],
   ] as const)("refuses %j set to %j", (path, value) => {
     expect(readResumeBank(changed(path, value))).toEqual(WRONG_SHAPE);
   });

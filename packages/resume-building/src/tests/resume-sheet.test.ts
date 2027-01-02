@@ -62,6 +62,31 @@ describe("sheetOf", () => {
     });
   });
 
+  test("gives the paragraph of a resume stored before the top's pieces", () => {
+    const stored = `{
+      "summary": {
+        "text": "UI engineer who turns rough ideas into shipped screens.",
+        "opening": {
+          "jobGroup": "senior_frontend",
+          "frameworkLead": "react",
+          "frameworks": ["React"]
+        }
+      },
+      "jobs": [],
+      "projects": []
+    }`;
+
+    const content = JSON.parse(stored) as Parameters<typeof sheetOf>[0];
+
+    expect(sheetOf(content, undefined).sections).toEqual([
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: ["UI engineer who turns rough ideas into shipped screens."],
+      },
+    ]);
+  });
+
   test("puts the place before the links, as text", () => {
     const sheet = sheetOf(
       {

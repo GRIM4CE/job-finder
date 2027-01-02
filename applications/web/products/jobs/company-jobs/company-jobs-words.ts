@@ -1,7 +1,7 @@
 import type { ScoredCompanyJob } from "@job-finder/database/company-job-queries";
+import { listedNames } from "@job-finder/utilities/sentence-words";
 import { calendarDay } from "@job-finder/utilities/time-formatting";
 import { daysAgoText } from "../company-applications/application-line-text";
-import { listedNames } from "../resume-tab/bullet-notes";
 import { statusName } from "../views/jobs-views";
 
 const SCORES_ON_A_CARD = 3;

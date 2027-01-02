@@ -15,6 +15,10 @@ import {
   isRecentYear,
 } from "@job-finder/resume-building/bullet-line";
 import { compareAsks } from "@job-finder/resume-building/bullet-wording";
+import {
+  capitalizeFirstLetter,
+  listedNames,
+} from "@job-finder/utilities/sentence-words";
 import { LABEL_ROWS } from "../posting-asks/asks-state.ts";
 import { type BulletTags, missedWordsOf } from "./resume-gaps.ts";
 
@@ -54,14 +58,6 @@ export type NotesSources = {
   readonly tags: BulletTags;
 };
 
-// "React, Design systems and Testing".
-export function listedNames(names: readonly string[]): string {
-  const last = names.at(-1) ?? "";
-  return names.length > 1
-    ? `${names.slice(0, -1).join(", ")} and ${last}`
-    : last;
-}
-
 // What it proves, then what it comes close to, each in the order given.
 function spokenTextOf(asks: readonly AskNote[]): string {
   const parts = (
@@ -75,8 +71,7 @@ function spokenTextOf(asks: readonly AskNote[]): string {
       .map(({ name }) => name);
     return names.length === 0 ? [] : [`${verb} ${listedNames(names)}`];
   });
-  const text = parts.join(", ");
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  return capitalizeFirstLetter(parts.join(", "));
 }
 
 function askNotesOf(

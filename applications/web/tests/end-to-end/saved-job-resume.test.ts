@@ -56,7 +56,7 @@ const OTHER_PARTS = [
   "Sample Person",
   "Senior Frontend Engineer",
   "Springfield, IL",
-  "UI engineer who turns rough ideas into shipped screens. Doubled conversion on a song page.",
+  "Senior Frontend Engineer with 12 years of shipping web products, lately in React and TypeScript. Builds the components other teams start from, mentors the engineers on a small team and keeps page weight low as a product grows.",
   "Designer, Harbor Print",
   "Languages, frameworks and tools: React, TypeScript, Vue",
   "Technical skills: Mentoring, Testing, Performance",
