@@ -239,13 +239,23 @@ function usableResultsOf(input: TopInput) {
     .toSorted((first, second) => first.rank - second.rank);
 }
 
+// The duties and people skills a result line's own asks name, the heaviest
+// first.
+function dutiesNamedBy({ read }: TopInput, { asks }: ResultLine): AskRow[] {
+  const names = new Set(asks?.map((name) => name.toLowerCase()));
+  return weighedAsksOf(read.asks).filter(
+    ({ kind, name }) => kind !== "technology" && names.has(name.toLowerCase()),
+  );
+}
+
 // The ask a mark of a result line is bold for: the technology it names, where
 // the line stands on one, else the heaviest duty or people ask among its own.
 function askOfMark(
-  { bank, read, rules }: TopInput,
+  input: TopInput,
   line: ResultLine,
   mark: string,
 ): AskRow | undefined {
+  const { bank, read, rules } = input;
   const isMarked = (name: string) => isSameTechnology(name, mark, rules.swaps);
   const technologies = [
     ...bulletsOf(bank)
@@ -256,10 +266,7 @@ function askOfMark(
   if (technologies.some(isMarked)) {
     return askedTechnologiesOf(read.asks).find(({ name }) => isMarked(name));
   }
-  const names = new Set(line.asks?.map((name) => name.toLowerCase()));
-  return weighedAsksOf(read.asks).find(
-    ({ kind, name }) => kind !== "technology" && names.has(name.toLowerCase()),
-  );
+  return dutiesNamedBy(input, line).at(0);
 }
 
 function resultDraftOf(
@@ -273,7 +280,9 @@ function resultDraftOf(
     const ask = askOfMark(input, piece, words.slice(span.start, span.end));
     return ask === undefined ? [] : [spotOf(span, ask, RESULT_STEP)];
   });
-  return { id: piece.id, text, spots };
+  const draft = { id: piece.id, text, spots };
+  const askIds = dutiesNamedBy(input, piece).map(({ id }) => id);
+  return askIds.length === 0 ? draft : { ...draft, askIds };
 }
 
 // No two of them stand on one bullet.

@@ -11,6 +11,7 @@ import type {
   NewResumeBullet,
   ResumeContent,
   ResumeEntry,
+  TopPiece,
 } from "@job-finder/database/resume-queries";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";
 import { compareAsks, isWritten } from "./bullet-wording.ts";
@@ -64,6 +65,20 @@ function namingTextOf(
   };
 }
 
+// A result line, which holds the asks stored with it and the technologies its
+// top lines name.
+function resultTextOf(
+  input: TopThirdInput,
+  lines: readonly string[],
+  { askIds = [] }: Pick<TopPiece, "askIds"> = {},
+): Text {
+  const named = namingTextOf(input, lines);
+  return {
+    lines,
+    askIdsIn: (inTop) => [...askIds, ...named.askIdsIn(inTop)],
+  };
+}
+
 // The paragraph, which holds the asks of its pieces, then the result lines.
 function summaryTextsOf(
   input: TopThirdInput,
@@ -72,14 +87,20 @@ function summaryTextsOf(
   if (layout?.kind !== "paragraphs") {
     return [];
   }
-  const { sentence, fits = [] } = input.content.summary?.top ?? {};
+  const {
+    sentence,
+    fits = [],
+    results = [],
+  } = input.content.summary?.top ?? {};
   const pieces = sentence === undefined ? fits : [sentence, ...fits];
   const paragraphs = layout.paragraphs.map((lines) => ({
     lines,
     askIdsIn: () => pieces.flatMap(({ askIds = [] }) => askIds),
   }));
-  const results = layout.bullets ?? [];
-  return [...paragraphs, ...results.map((lines) => namingTextOf(input, lines))];
+  const resultTexts = (layout.bullets ?? []).map((lines, index) =>
+    resultTextOf(input, lines, results[index]),
+  );
+  return [...paragraphs, ...resultTexts];
 }
 
 // The description, then each bullet, which holds the asks it fully proves.

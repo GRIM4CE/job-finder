@@ -145,6 +145,60 @@ describe("a result line and a description", () => {
   });
 });
 
+describe("a result line stored with an ask it names", () => {
+  const content: ResumeContent = {
+    ...CONTENT,
+    summary: {
+      text: "",
+      top: {
+        fits: [],
+        results: [{ id: "proof", text: "Tested it.", askIds: [5] }],
+      },
+    },
+  };
+  const asks = [
+    askOf(5, "testing", { kind: "duty" }),
+    askOf(6, "leadership", { kind: "people" }),
+  ];
+
+  test("holds it when its first line is in", () => {
+    expect(topThirdWith(3, { content, asks }).held).toEqual([5]);
+  });
+
+  test("holds it with its bullet off the page", () => {
+    const picked = [rowOf(20, 5, { placement: "missed" })];
+
+    expect(topThirdWith(3, { content, asks, picked }).held).toEqual([5]);
+  });
+
+  test("does not hold it when the line is below the top third", () => {
+    const picked = [rowOf(11, 5)];
+
+    expect(topThirdWith(2, { content, asks, picked })).toEqual({
+      held: [],
+      lower: [5],
+    });
+  });
+
+  test("does not hold an ask that only a bullet proves", () => {
+    const picked = [rowOf(11, 6)];
+
+    expect(topThirdWith(3, { content, asks, picked })).toEqual({
+      held: [5],
+      lower: [6],
+    });
+  });
+});
+
+test("a result line stored without asks holds only what it names", () => {
+  const asks = [askOf(3, "TypeScript"), askOf(5, "testing", { kind: "duty" })];
+
+  expect(topThirdWith(4, { asks, picked: [rowOf(11, 5)] })).toEqual({
+    held: [3],
+    lower: [5],
+  });
+});
+
 describe("a bullet", () => {
   const asks = [
     askOf(5, "testing", { kind: "duty" }),
