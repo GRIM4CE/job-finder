@@ -194,7 +194,7 @@ describe("the seeded database", () => {
     ]);
   });
 
-  it("puts result lines under its summaries, but one with none to use", () => {
+  it("puts two result lines under each of its summaries", () => {
     const results = rowsOf(
       `SELECT posting.company,
               (SELECT json_group_array(json_extract(value, '$.id'))
@@ -205,17 +205,17 @@ describe("the seeded database", () => {
         WHERE resume.state = 'built'
         ORDER BY posting.company`,
     ).map(({ company, ids }) => [company, JSON.parse(String(ids)) as string[]]);
-    const two = ["proof-design-system", "proof-agent-portal"];
-    const one = ["proof-agent-portal"];
+    const songPage = ["proof-song-page", "proof-agent-portal"];
+    const designSystem = ["proof-design-system", "proof-agent-portal"];
 
     expect(results).toEqual([
-      ["Fairhaven Games", two],
-      ["Gladewater Systems", two],
-      ["Orchard Labs", one],
-      ["Pennyroyal Software", []],
-      ["Quillon Tools", one],
-      ["Stonebridge Data", one],
-      ["Tidewell Energy", two],
+      ["Fairhaven Games", songPage],
+      ["Gladewater Systems", songPage],
+      ["Orchard Labs", songPage],
+      ["Pennyroyal Software", songPage],
+      ["Quillon Tools", designSystem],
+      ["Stonebridge Data", designSystem],
+      ["Tidewell Energy", songPage],
     ]);
   });
 
@@ -230,7 +230,7 @@ describe("the seeded database", () => {
     );
 
     expect(row?.text).toBe(
-      "Created the design system four product teams build on and cut page weight by 40%.",
+      "Doubled conversion on the song page and raised its performance by cutting page weight 40%.",
     );
   });
 
@@ -259,13 +259,14 @@ describe("the seeded database", () => {
       "components",
       "mentors",
       "page weight",
-      "design system",
+      "performance",
     ]);
     expect(boldIn("Quillon Tools")).toEqual([
       title,
       "React",
       "TypeScript",
       "components",
+      "design system",
     ]);
   });
 

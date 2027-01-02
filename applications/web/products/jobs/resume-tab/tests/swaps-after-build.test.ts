@@ -106,6 +106,7 @@ function builtWith(rules: TechnologyRules): BuiltResume {
     content: resumeContentOf({
       bank: BANK,
       picked: rows,
+      matches: picking.matches,
       read,
       rules,
     }),

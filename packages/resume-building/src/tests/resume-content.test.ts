@@ -63,6 +63,7 @@ test("lists the jobs latest first, then the projects, each line once", () => {
   const content = resumeContentOf({
     bank,
     picked,
+    matches: picking.matches,
     read: readOf(),
     rules: technologyRulesOf([]),
   });
@@ -104,6 +105,7 @@ const contentOf = (
   resumeContentOf({
     bank,
     picked,
+    matches: new Map(),
     read,
     rules: technologyRulesOf([]),
   });
@@ -335,6 +337,7 @@ test("stores the spellings the swaps held, and nothing with no swap", () => {
     resumeContentOf({
       bank,
       picked: [],
+      matches: new Map(),
       read: readOf(),
       rules: technologyRulesOf([], swaps),
     });

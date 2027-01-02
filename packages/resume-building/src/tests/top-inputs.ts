@@ -5,8 +5,10 @@ import type {
   ResumeBullet,
 } from "@job-finder/portfolio-client/resume-bank";
 import { technologyRulesOf } from "@job-finder/posting-reading/technology-match";
+import type { LineMatch } from "../bullet-line.ts";
+import { weighedAsksOf } from "../bullet-wording.ts";
 import { type TopInput, topOf } from "../resume-top.ts";
-import { bankOf, jobOf, readOf } from "./small-bank.ts";
+import { bankOf, bulletOf, jobOf, readOf } from "./small-bank.ts";
 
 type Piece = ResumeBank["summaries"][number];
 type Row = TopInput["picked"][number];
@@ -41,18 +43,45 @@ export type Given = {
   readonly pieces: readonly Piece[];
   readonly read?: TopInput["read"];
   readonly rows?: readonly Row[];
-  // One job's, where the top reads their tags.
+  // One job's. Left out, one for each that a piece stands on.
   readonly bullets?: readonly ResumeBullet[];
   readonly skills?: readonly string[];
   readonly title?: string;
   readonly rules?: TopInput["rules"];
 };
 
+// A bullet for each one a piece stands on.
+function bulletsStoodOn(pieces: readonly Piece[]): ResumeBullet[] {
+  const ids = new Set(pieces.flatMap(({ bulletIds = [] }) => bulletIds));
+  return [...ids].map((id) => bulletOf(id, "Built it."));
+}
+
+// What the rows match, on the page or off it, as a pick says: a row that only
+// touches its ask matches nothing, and an ask only mentioned is matched by none.
+function matchesOf(
+  rows: readonly Row[],
+  { asks }: TopInput["read"],
+): TopInput["matches"] {
+  const weighed = weighedAsksOf(asks);
+  const byBullet = Map.groupBy(rows, ({ bulletKey }) => bulletKey);
+  return new Map(
+    [...byBullet].map(([bulletKey, own]) => [
+      bulletKey,
+      own.flatMap(({ askId, match, reason }): LineMatch[] => {
+        const ask = weighed.find(({ id }) => id === askId);
+        return ask === undefined || (match !== "full" && match !== "soft")
+          ? []
+          : [{ ask, match, reason }];
+      }),
+    ]),
+  );
+}
+
 export function topInputOf({
   pieces,
   read = readOf(),
   rows = [],
-  bullets = [],
+  bullets = bulletsStoodOn(pieces),
   skills = [],
   title = TITLE,
   rules = technologyRulesOf([]),
@@ -62,7 +91,8 @@ export function topInputOf({
     summaries: pieces,
     skills: [{ name: "Tools", keywords: skills }],
   };
-  return { bank, read, rules, title, picked: rows };
+  const matches = matchesOf(rows, read);
+  return { bank, read, rules, title, picked: rows, matches };
 }
 
 export const topFor = (given: Given) => topOf(topInputOf(given));
