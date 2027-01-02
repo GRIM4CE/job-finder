@@ -9,7 +9,6 @@ import type {
 } from "@job-finder/database/resume-queries";
 import { MissNote } from "@job-finder/design-system/miss-note";
 import { ResumePage, ResumeText } from "@job-finder/design-system/resume-text";
-import { Text } from "@job-finder/design-system/text";
 import { NotedBullet, NotedLines, NotedSummary } from "./noted-bullet";
 import { RemoveNote } from "./owner-notes";
 import type { Piece } from "./named-skills";
@@ -167,12 +166,13 @@ function Entry({
 
 type ParagraphsSection = Extract<SheetSection, { kind: "paragraphs" }>;
 
-// The muted line that notes put under a section, where they have one.
-function NoteLine({ words }: { readonly words: string | undefined }) {
+// What the app says of a section while the notes are on, where it has something
+// to say.
+function ApplicationNote({ words }: { readonly words: string | undefined }) {
   return words === undefined ? null : (
-    <Text as="p" variant="hint" className={styles.noteLine}>
+    <MissNote variant="app" label="App note">
       {words}
-    </Text>
+    </MissNote>
   );
 }
 
@@ -196,7 +196,7 @@ function ParagraphWords({
 }
 
 // With notes on, the summary opens a card too, its skills are marked and it has
-// its misses and line.
+// the app's note and its misses.
 function Paragraphs({
   section,
   layout,
@@ -228,8 +228,8 @@ function Paragraphs({
       ))}
       {isSummary ? (
         <>
+          <ApplicationNote words={notes?.summary.line} />
           <Misses misses={misses?.summary} />
-          <NoteLine words={notes?.summary.line} />
         </>
       ) : null}
     </>
@@ -268,7 +268,7 @@ function LabeledLines({
   ));
 }
 
-// The skills or the earlier roles. Only the skills have a line of the notes.
+// The skills or the earlier roles. Only the skills have a note of the app.
 function Rows({
   section,
   layout,
@@ -286,7 +286,7 @@ function Rows({
         layout={layout?.kind === "rows" ? layout.rows : undefined}
         className={`${styles.paragraph} ${styles.row}${skillRow}`}
       />
-      {isSkills ? <NoteLine words={notes?.skillsLine} /> : null}
+      {isSkills ? <ApplicationNote words={notes?.skillsLine} /> : null}
     </>
   );
 }

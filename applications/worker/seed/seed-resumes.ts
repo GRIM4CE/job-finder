@@ -43,12 +43,13 @@ const BEFORE_PDF_COMPANY = NO_GRADE_COMPANY;
 // Its built resume has a PDF and no kept lines, as one built before them.
 const BEFORE_LINES_COMPANY = "Stonebridge Data";
 const OVER_BUDGET_COMPANY = "Linden Row Software";
+const NO_COMMENT_COMPANY = "Quillon Tools";
 // Applied to with the resume it was sent, built on the first copy of the bank.
 const SENT_COMPANY = "Fairhaven Games";
 // Built resumes whose review has no comment to show, on jobs applied to before
 // a sent resume was kept.
 const REVIEW_ENDS: readonly (readonly [string, ReviewEnd])[] = [
-  ["Quillon Tools", { state: "done", findings: [] }],
+  [NO_COMMENT_COMPANY, { state: "done", findings: [] }],
   [BEFORE_LINES_COMPANY, { state: "failed" }],
   ["Tidewell Energy", { state: "over_budget" }],
 ];
@@ -202,6 +203,27 @@ function useFirstBankCopy(database: Database, resumeId: number): void {
     .run(resumeId);
 }
 
+// The fake client gives no ask this coverage, which the app's note under the
+// skills reads. With no name it takes every ask of the resume not proven.
+function showInSkillsOnly(
+  database: Database,
+  company: string,
+  askName: string | null,
+): void {
+  database
+    .prepare(
+      `UPDATE resume_ask SET coverage = 'skills_only'
+        WHERE coverage IN ('none', 'soft')
+          AND ask_id IN (SELECT id FROM ask WHERE name = coalesce(?, name))
+          AND resume_id IN (
+            SELECT resume.id FROM resume
+              JOIN saved_job ON saved_job.id = resume.saved_job_id
+              JOIN posting ON posting.id = saved_job.posting_id
+             WHERE posting.company = ?)`,
+    )
+    .run(askName, company);
+}
+
 function markApplied(
   database: Database,
   postings: readonly PostingRow[],
@@ -321,6 +343,9 @@ export async function seedResumes(
   );
   await runDueTasks(database, handlersWith(DAILY_CAP_DOLLARS));
   markApplied(database, savedPostings, SENT_COMPANY);
+  // A note under the skills with one name, and one with several.
+  showInSkillsOnly(database, BEFORE_LINES_COMPANY, "accessibility");
+  showInSkillsOnly(database, NO_COMMENT_COMPANY, null);
   await seedLongLines(database, GAPS_COMPANY);
   removeLayoutOf(database, BEFORE_LINES_COMPANY);
   removePdfOf(database, BEFORE_PDF_COMPANY);

@@ -20,7 +20,7 @@ export type ResumeNotes = {
   readonly lines: Readonly<Record<number, NotedLine>>;
   readonly summary: {
     readonly pieces: readonly Piece[];
-    // The muted line under it.
+    // The words of the app's note under it.
     readonly line: string | undefined;
   };
   readonly skillsLine: string | undefined;
