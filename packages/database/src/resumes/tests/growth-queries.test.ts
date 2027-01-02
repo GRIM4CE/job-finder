@@ -90,6 +90,7 @@ function build(
     grade: "D",
     bullets,
     asks: coverages.map(([askId, coverage]) => ({ askId, coverage })),
+    topGaps: [],
   });
   return resumeId;
 }

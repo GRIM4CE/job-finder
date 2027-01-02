@@ -45,6 +45,9 @@ erDiagram
   bank_bullet ||--o{ resume_bullet : "wording"
   ask |o--o{ resume_bullet : "picked for"
   resume ||--o{ resume_ask : "covers"
+  resume ||--o{ resume_top_gap : "lacks at its top"
+  ask |o--o{ resume_top_gap : "missing for"
+  bank_bullet |o--o{ resume_top_gap : "could carry"
   resume ||--o{ review_finding : "commented on"
   bank_bullet |o--o{ review_finding : "about"
   resume ||--o{ owner_note : "noted by the owner"
@@ -112,6 +115,7 @@ erDiagram
 | `resume_layout`        | The lines a built resume's PDF broke its text into, and the sizes it drew smaller. Written once, with the PDF                                            | [`resumes/resume-layout-queries.ts`](src/resumes/resume-layout-queries.ts)                                                 |
 | `resume_bullet`        | One bullet a built resume picked for the page, or one that came close and missed it, with how its brackets were settled                                  | [`resumes/resume-queries.ts`](src/resumes/resume-queries.ts)                                                               |
 | `resume_ask`           | How well a built resume covers one ask of the posting                                                                                                    | [`resumes/resume-queries.ts`](src/resumes/resume-queries.ts)                                                               |
+| `resume_top_gap`       | One thing the top of a built resume lacks, such as a result line for an ask. Written once, with the resume                                               | [`resumes/top-gap-queries.ts`](src/resumes/top-gap-queries.ts)                                                             |
 | `review_finding`       | One comment a model made on a built resume: its kind, what it is about and a note. Only `archive_id`, the batch it is archived in, changes               | [`resumes/review-finding-queries.ts`](src/resumes/review-finding-queries.ts)                                               |
 | `owner_note`           | One note the owner wrote on a built resume, its summary or a bullet. Added and removed, and only `archive_id` changes. Given to no model                 | [`resumes/owner-note-queries.ts`](src/resumes/owner-note-queries.ts)                                                       |
 | `review_archive`       | One "Archive all" on App quality's resume reviews: when it was pressed. The comments and notes in it name it in `archive_id`. Restore deletes it         | [`resumes/review-archive-queries.ts`](src/resumes/review-archive-queries.ts)                                               |

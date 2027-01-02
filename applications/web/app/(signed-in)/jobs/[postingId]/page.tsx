@@ -42,6 +42,7 @@ import {
   type StatusEventRow,
 } from "@job-finder/database/saved-job-queries";
 import { findFirstSightingSource } from "@job-finder/database/sighting-queries";
+import { findTopGaps } from "@job-finder/database/top-gap-queries";
 import { isUnread } from "@job-finder/database/unread-listing";
 import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import { readStoredBank } from "@job-finder/portfolio-client/stored-bank";
@@ -152,6 +153,7 @@ function builtFromOf(
 
 // The notes of the built resume.
 function notesOf(
+  database: Database,
   from: BuiltFrom | undefined,
   { description }: JobDetails,
   notes: ResumeAsked["notes"],
@@ -167,6 +169,7 @@ function notesOf(
     description: description ?? "",
     rules,
     topThird: layout?.topThird,
+    topGaps: findTopGaps(database, from.built.id),
   });
 }
 
@@ -256,7 +259,7 @@ function resumeOf(database: Database, job: JobDetails, asked: ResumeAsked) {
     newest: newestBuildOf(facts.newest),
     // Only a built resume stands alone.
     isOpen: asked.open === "resume" && state.kind === "built",
-    notes: notesOf(from, job, asked.notes, now.rules, sheet.layout),
+    notes: notesOf(database, from, job, asked.notes, now.rules, sheet.layout),
     // As the address has it, whether or not the resume has notes to show.
     hasNotesAsked: asked.notes === "on",
     isFullSize: isFullSizeOf(asked.size, sheet.layout),

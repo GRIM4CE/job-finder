@@ -4,6 +4,7 @@ import {
   type SectionLayout,
 } from "@job-finder/database/resume-layout-queries";
 import type { ResumeContent } from "@job-finder/database/resume-queries";
+import { findTopGaps } from "@job-finder/database/top-gap-queries";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtResumeIdOf } from "../seed-owner-notes.ts";
 import {
@@ -301,6 +302,37 @@ describe("the seeded database", () => {
     expect(topThirdOf("Gladewater Systems")).toBeDefined();
     expect(topThirdOf("Fairhaven Games")).toBeDefined();
     expect(topThirdOf("Stonebridge Data")).toBeUndefined();
+  });
+
+  it("keeps with each resume what its top lacks", () => {
+    const gapsOf = (company: string) =>
+      findTopGaps(database, builtResumeIdOf(database, company)).map((gap) =>
+        [gap.kind, gap.name, gap.bullet_key].filter(Boolean).join(" "),
+      );
+    const unproven = [
+      "no_bullet frontend development",
+      "no_bullet TypeScript",
+      "no_bullet accessibility",
+    ];
+    const noLineForTesting = [
+      ...unproven,
+      "no_fit_phrase testing",
+      "no_result_line testing lumen-release-suite",
+      "no_bullet problem solving",
+    ];
+    const unprovenAlone = [
+      ...unproven,
+      "no_bullet communication",
+      "no_bullet problem solving",
+    ];
+
+    expect(gapsOf("Quillon Tools")).toEqual(noLineForTesting);
+    expect(gapsOf("Stonebridge Data")).toEqual(noLineForTesting);
+    expect(gapsOf("Tidewell Energy")).toEqual(unprovenAlone);
+    expect(gapsOf("Gladewater Systems")).toEqual(unprovenAlone);
+    expect(gapsOf("Fairhaven Games")).toEqual(unprovenAlone);
+    expect(gapsOf("Orchard Labs")).toEqual([]);
+    expect(gapsOf("Pennyroyal Software")).toEqual([]);
   });
 
   it("keeps no lines for one resume with a PDF, and none for the one with no PDF", () => {

@@ -71,6 +71,7 @@ function notesWith(
     description: "",
     rules,
     topThird,
+    topGaps: [],
   });
 }
 
@@ -214,6 +215,7 @@ describe("the highlights and the owner's swaps", () => {
       bank: BANK,
       description: "",
       rules,
+      topGaps: [],
     });
 
     for (const pieces of [notes.lines[1].pieces, notes.summary.pieces]) {

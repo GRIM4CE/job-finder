@@ -12,6 +12,7 @@ import {
   BUILD_RESUME_TASK_KIND,
   findShownResume,
 } from "@job-finder/database/resume-queries";
+import { findTopGaps } from "@job-finder/database/top-gap-queries";
 import { savePosting } from "@job-finder/database/save-posting";
 import { openTestDatabase } from "@job-finder/database/test-database";
 import {
@@ -255,6 +256,9 @@ async function builtBy(make: MakeResumePdf, bank?: typeof BANK) {
     lines: bulletsOn(sheetOf(built.content, undefined)),
     pdfLines: pdf.split("\n"),
     layout: findResumeLayout(database, built.id),
+    gaps: findTopGaps(database, built.id).map(
+      (gap) => `${gap.kind} ${gap.name ?? ""} ${gap.bullet_key ?? ""}`,
+    ),
     onPage: rowKeys("page"),
     missed: rowKeys("missed"),
   };
@@ -514,6 +518,45 @@ test("a result line stays when the fit cuts the bullet it stands on", async () =
   ]);
   expect(resultLinesOn(sheetOf(built.content, undefined))).toEqual(lines);
 });
+
+// "panels" may lead, so it stands first of the two lines that prove React. It is
+// the older, and so the first of them to be cut.
+const LEADING_BANK = {
+  ...BANK,
+  work: [
+    jobOf("latest", "2022-01", [
+      bulletOf("react", REACT_LINE, "React"),
+      {
+        ...bulletOf("panels", LATEST_EXTRA_LINES[0], "React"),
+        year: 2022,
+        canLead: true,
+      },
+    ]),
+    jobOf("previous", "2018-01", [
+      bulletOf("typescript", TYPESCRIPT_LINE, "TypeScript"),
+    ]),
+  ],
+  projects: [],
+};
+
+test.each([
+  ["a page that keeps both", 3, ["panels", "react", "typescript"], "panels"],
+  ["a page the cut took one off", 2, ["react", "typescript"], "react"],
+])(
+  "the missing pieces are those of the pick that is kept: %s",
+  async (_case, mostLines, onPage, named) => {
+    const make = countingPages((count) => (count > mostLines ? 3 : 2));
+
+    const built = await builtBy(make, LEADING_BANK);
+
+    expect(built.onPage).toEqual(onPage);
+    expect(built.gaps).toEqual([
+      `no_result_line React ${named}`,
+      "no_result_line TypeScript typescript",
+      "few_result_lines  ",
+    ]);
+  },
+);
 
 // The bank with the first bullet naming the second as one it may not share a
 // page with.

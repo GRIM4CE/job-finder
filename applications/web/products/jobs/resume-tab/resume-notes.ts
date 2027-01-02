@@ -1,6 +1,7 @@
 // Whether a resume's notes are on, and all they add to its sheet. No database.
 import type { TopThird } from "@job-finder/database/resume-layout-queries";
 import type { BuiltResume } from "@job-finder/database/resume-queries";
+import type { TopGapRow } from "@job-finder/database/top-gap-queries";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";
 import {
   bulletsOf,
@@ -15,6 +16,7 @@ import { type BulletNotes, bulletNotesOf } from "./bullet-notes.ts";
 import { namedSkillsOf, type Piece } from "./named-skills.ts";
 import { tagsByBulletOf } from "./resume-gaps.ts";
 import { skillsLineOf, topThirdLineOf } from "./section-notes.ts";
+import { topGapLinesOf } from "./top-gap-lines.ts";
 
 export type NotedLine = BulletNotes & { readonly pieces: readonly Piece[] };
 
@@ -27,6 +29,8 @@ export type ResumeNotes = {
     readonly pieces: readonly Piece[];
     // The words of the app's note under it.
     readonly line: string | undefined;
+    // The note's list of what the top lacks.
+    readonly gapLines: readonly string[];
   };
   readonly skillsLine: string | undefined;
 };
@@ -53,7 +57,13 @@ type NotesInput = {
   readonly rules: TechnologyRules;
   // From the resume's layout, where its PDF was measured.
   readonly topThird?: TopThird;
+  // The rows stored with the resume.
+  readonly topGaps: readonly TopGapRow[];
 };
+
+function pageLinesOf({ content }: BuiltResume) {
+  return [...content.jobs, ...content.projects].flatMap((entry) => entry.lines);
+}
 
 function notedLinesOf({
   built,
@@ -66,11 +76,8 @@ function notedLinesOf({
   const keys = new Map(
     built.bullets.map((row) => [row.bank_bullet_id, row.bullet_key]),
   );
-  const lines = [...built.content.jobs, ...built.content.projects].flatMap(
-    (entry) => entry.lines,
-  );
   return Object.fromEntries(
-    lines.flatMap((line) => {
+    pageLinesOf(built).flatMap((line) => {
       const notes = bulletNotesOf(line, { built, years, description, tags });
       if (notes === undefined) {
         return [];
@@ -106,6 +113,7 @@ export function resumeNotesOf(input: NotesInput): ResumeNotes {
         rules,
       }),
       line: summaryLineOf(input),
+      gapLines: topGapLinesOf(input.topGaps, summary?.top, pageLinesOf(built)),
     },
     skillsLine: skillsLineOf(built.asks),
   };

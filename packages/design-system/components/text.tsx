@@ -64,7 +64,7 @@ const VARIANT_CLASS_NAMES: Readonly<Record<TextVariant, string>> = {
 };
 
 export type TextElement =
-  "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span";
+  "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "li" | "p" | "span";
 
 export type TextProps<Element extends TextElement> = Omit<
   ComponentPropsWithRef<Element>,

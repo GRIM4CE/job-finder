@@ -66,6 +66,7 @@
     "./resume-feedback-queries": "./src/resumes/resume-feedback-queries.ts",
     "./review-archive-queries": "./src/resumes/review-archive-queries.ts",
     "./sent-resume-queries": "./src/resumes/sent-resume-queries.ts",
+    "./top-gap-queries": "./src/resumes/top-gap-queries.ts",
     "./owner-note-queries": "./src/resumes/owner-note-queries.ts",
     "./bullet-grade-queries": "./src/resumes/bullet-grade-queries.ts",
     "./skill-rating-queries": "./src/resumes/skill-rating-queries.ts",

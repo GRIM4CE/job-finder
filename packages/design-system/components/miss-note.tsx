@@ -7,19 +7,51 @@ import { Text } from "./text.tsx";
 // action.
 type MissNoteProps = {
   readonly label: string;
-  readonly children: ReactNode;
 } & (
   | {
       readonly variant?: never;
+      readonly children: ReactNode;
+      readonly items?: never;
       readonly detail: string;
       readonly action?: ReactNode;
     }
   | {
       readonly variant: "app";
+      readonly children?: ReactNode;
+      // A bulleted list under the words.
+      readonly items?: readonly string[];
       readonly detail?: never;
       readonly action?: never;
     }
 );
+
+// The box's words, and its list under them.
+function Body({
+  words,
+  items = [],
+}: {
+  readonly words: ReactNode;
+  readonly items: readonly string[] | undefined;
+}) {
+  return (
+    <>
+      {words === undefined ? null : (
+        <Text as="p" variant="small-body" className={styles.words}>
+          {words}
+        </Text>
+      )}
+      {items.length === 0 ? null : (
+        <ul className={styles.items}>
+          {items.map((item) => (
+            <Text as="li" key={item} variant="small-body">
+              {item}
+            </Text>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
 
 // What is said about a part of a built resume, in a box the screen puts under
 // it: who says it, its kind or day, and the words. `action` stands at the right
@@ -30,6 +62,7 @@ export function MissNote({
   detail,
   action,
   children,
+  items,
 }: MissNoteProps) {
   const isApplication = variant === "app";
   return (
@@ -55,9 +88,7 @@ export function MissNote({
           <div className={styles.action}>{action}</div>
         )}
       </div>
-      <Text as="p" variant="small-body" className={styles.words}>
-        {children}
-      </Text>
+      <Body words={children} items={items} />
     </div>
   );
 }

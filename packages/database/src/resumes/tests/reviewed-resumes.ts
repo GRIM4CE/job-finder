@@ -99,6 +99,7 @@ function addReviewedTo(
     grade: null,
     bullets: [],
     asks: [],
+    topGaps: [],
   });
   finishReview(database, resumeId, { state: "done", findings });
   return resumeId;

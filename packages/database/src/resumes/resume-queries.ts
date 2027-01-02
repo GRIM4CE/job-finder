@@ -28,6 +28,7 @@ import {
 } from "./resume-layout-queries.ts";
 import { findSentResume, type SentResumeRow } from "./sent-resume-queries.ts";
 import { contentOf } from "./stored-resume-content.ts";
+import { insertTopGaps, type NewTopGap } from "./top-gap-queries.ts";
 
 // The payload is JSON: {"resumeId": <id>}, with "ignoreBudget": true when the
 // owner asked.
@@ -273,6 +274,7 @@ export type ResumeEnd =
       readonly grade: ResumeGrade | null;
       readonly bullets: readonly NewResumeBullet[];
       readonly asks: readonly NewResumeAsk[];
+      readonly topGaps: readonly NewTopGap[];
       readonly pdf: Uint8Array;
       readonly pageCount: number;
       // How the PDF set the text, kept with it.
@@ -531,8 +533,9 @@ function askForReview(database: Database, resumeId: number, now: Date): void {
   queueTask(database, REVIEW_RESUME_TASK_KIND, { resumeId }, now, now);
 }
 
-// The row's end, its PDF's layout, its bullets, its asks, the job's move and
-// the review's task, all or nothing. A row that is not building is left as it is.
+// The row's end, its PDF's layout, its bullets, its asks, its top's gaps, the
+// job's move and the review's task, all or nothing. A row that is not building
+// is left as it is.
 export function finishResume(
   database: Database,
   resumeId: number,
@@ -567,6 +570,7 @@ export function finishResume(
       insertResumeLayout(database, resumeId, end.layout);
       insertBullets(database, resumeId, end.bullets);
       insertAsks(database, resumeId, end.asks);
+      insertTopGaps(database, resumeId, end.topGaps);
       moveJobToReviewing(database, resume, at);
       askForReview(database, resumeId, now);
     }
