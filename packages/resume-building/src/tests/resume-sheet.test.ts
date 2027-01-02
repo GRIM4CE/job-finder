@@ -139,6 +139,25 @@ describe("sheetOf", () => {
     ]);
   });
 
+  const span = [{ start: 0, end: 2 }];
+
+  test("has the Summary's bold spans, by paragraph and by result line", () => {
+    const top = {
+      sentence: { id: "intro", text: "UI engineer.", bold: span },
+      fits: [],
+      results: [RESULTS[0], { ...RESULTS[1], bold: span }],
+    };
+    const content = {
+      summary: { text: "UI engineer.", top },
+      jobs: [],
+      projects: [],
+    };
+
+    expect(sheetOf(content, undefined).sections).toMatchObject([
+      { bold: { paragraphs: [span], bullets: [[], span] } },
+    ]);
+  });
+
   test("puts the place before the links, as text", () => {
     const sheet = sheetOf(
       {

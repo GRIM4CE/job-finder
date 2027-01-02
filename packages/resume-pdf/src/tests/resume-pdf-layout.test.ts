@@ -12,66 +12,19 @@ import { describe, expect, test } from "vitest";
 import { NO_SHAPING } from "../layout-measures.ts";
 import { type PdfLine, readPdfLines } from "../read-pdf-lines.ts";
 import { drawResumePdf } from "../resume-pdf-layout.ts";
+import {
+  CREATED_AT,
+  drawn,
+  madeOf,
+  PROJECTS,
+  sheetWith,
+  SKILL_NAMES,
+  SKILLS,
+} from "./sheet-inputs.ts";
 
-const CREATED_AT = "2026-01-15T12:00:00.000Z";
 const LEFT = 72;
 const RIGHT = 540;
 const BULLET_LEFT = 82.5;
-const RESULT_LEFT = 97.5;
-
-const SKILL_NAMES = Array.from(
-  { length: 30 },
-  (_, index) => `Invented tool ${String(index + 1)}`,
-).join(", ");
-
-const PROJECTS: SheetSection = {
-  kind: "entries",
-  heading: "Projects",
-  entries: [
-    {
-      heading: "Trail Map",
-      dates: null,
-      company: "Harbor Print, Springfield",
-      description: "An invented map of the trails.",
-      lines: [
-        { bankBulletId: 1, text: "Drew each trail." },
-        { bankBulletId: 2, text: "Marked each gate." },
-      ],
-    },
-    {
-      heading: "Bird Log",
-      dates: "2021 – 2022",
-      lines: [{ bankBulletId: 3, text: "Counted the birds." }],
-    },
-  ],
-};
-
-const SKILLS: SheetSection = {
-  kind: "skills",
-  heading: "Skills",
-  lines: [
-    { label: "Languages:", names: SKILL_NAMES },
-    { label: "Tools:", names: "Git, Vite" },
-  ],
-};
-
-function sheetWith(facts: Partial<ResumeSheet> = {}): ResumeSheet {
-  return {
-    name: "Sample Person",
-    title: "Senior Frontend Engineer",
-    contacts: ["Springfield, IL", "sample.person@example.com"],
-    sections: [PROJECTS, SKILLS],
-    ...facts,
-  };
-}
-
-async function drawn(sheet: ResumeSheet): Promise<Uint8Array> {
-  const result = await drawResumePdf({ sheet, createdAt: CREATED_AT });
-  if (result.kind !== "made") {
-    throw new Error(`The PDF was stopped: ${result.stop.reason}.`);
-  }
-  return result.pdf;
-}
 
 async function linesOf(sheet: ResumeSheet): Promise<readonly PdfLine[]> {
   const read = await readPdfLines(await drawn(sheet));
@@ -251,14 +204,6 @@ describe("a part that may not wrap", () => {
   });
 });
 
-async function madeOf(sheet: ResumeSheet) {
-  const result = await drawResumePdf({ sheet, createdAt: CREATED_AT });
-  if (result.kind !== "made") {
-    throw new Error(`The PDF was stopped: ${result.stop.reason}.`);
-  }
-  return result;
-}
-
 describe("the layout of a drawn sheet", () => {
   test("has a section for each of the sheet's, with its paragraphs, entries, bullets and rows", async () => {
     const summary: SheetSection = {
@@ -413,76 +358,6 @@ describe("the layout of a drawn sheet", () => {
         narrow?.company,
       ].filter((share) => share !== undefined),
     ).toEqual([]);
-  });
-});
-
-describe("the result lines under the summary", () => {
-  const LONG = Array.from(
-    { length: 30 },
-    (_, at) => `result ${String(at + 1)}`,
-  ).join(" ");
-  const PARAGRAPH = "Builds screens.";
-  const summaryOf = (paragraphs: readonly string[]): SheetSection => ({
-    kind: "paragraphs",
-    heading: "Summary",
-    paragraphs,
-    bullets: [LONG, "Replaced the portal."],
-  });
-
-  // The lines between two headings, and the layout's summary.
-  async function drawnWith(paragraphs: readonly string[]) {
-    const sections = [summaryOf(paragraphs), PROJECTS];
-    const { pdf, layout } = await madeOf(sheetWith({ sections }));
-    const { lines } = await readPdfLines(pdf);
-    const at = (text: string) => lines.findIndex((line) => line.text === text);
-    const between = lines.slice(at("SUMMARY") + 1, at("PROJECTS"));
-    const [summary] = layout.sections;
-    const heading = lines[at("SUMMARY")];
-    const next = lines[at("PROJECTS")];
-    return { heading, next, between, summary };
-  }
-
-  test("are drawn further in, below the paragraph and above the next heading", async () => {
-    const { next, between, summary } = await drawnWith([PARAGRAPH]);
-
-    const [paragraph, ...results] = between;
-    expect([paragraph.text, paragraph.left]).toEqual([PARAGRAPH, LEFT]);
-    expect(results.length).toBeGreaterThan(2);
-    for (const line of results) {
-      expect(Math.abs(line.left - RESULT_LEFT)).toBeLessThanOrEqual(0.5);
-      expect(line.baseline).toBeGreaterThan(paragraph.baseline);
-      expect(line.baseline).toBeLessThan(next.baseline);
-    }
-    const kept =
-      summary?.kind === "paragraphs" ? (summary.bullets ?? []) : undefined;
-    expect(kept).toHaveLength(2);
-    expect(kept?.[0].length).toBeGreaterThan(1);
-    expect(kept?.flat()).toEqual(results.map(({ text }) => text));
-  });
-
-  test("stand a job's bullet gap apart, and the next heading as far as after a paragraph", async () => {
-    const { next, between } = await drawnWith([PARAGRAPH]);
-
-    const gaps = between
-      .slice(1)
-      .map((line, at) => line.baseline - between[at].baseline);
-    const wraps = gaps.length - 2;
-    expect([gaps[0], ...gaps.slice(1, -1), gaps.at(-1)]).toEqual(
-      [19.81, ...Array.from({ length: wraps }, () => 15.81), 19.81].map(
-        (gap) => expect.closeTo(gap, 2) as number,
-      ),
-    );
-    expect(next.baseline - (between.at(-1)?.baseline ?? 0)).toBeCloseTo(
-      29.1,
-      2,
-    );
-  });
-
-  test("start where a paragraph would when there is none", async () => {
-    const { heading, between } = await drawnWith([]);
-
-    expect(between[0].left).toBeCloseTo(RESULT_LEFT, 2);
-    expect(between[0].baseline - heading.baseline).toBeCloseTo(26.36, 2);
   });
 });
 

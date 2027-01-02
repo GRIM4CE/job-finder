@@ -8,12 +8,7 @@ import {
   test,
   withDatabaseWhile,
 } from "./database-state.ts";
-import {
-  openJob,
-  resumeCard,
-  seedFullJob,
-  sheetContentOf,
-} from "./job-page-screen.ts";
+import { openJob, seedFullJob, sheetContentOf } from "./job-page-screen.ts";
 import {
   addResume,
   buildByWorker,
@@ -21,6 +16,7 @@ import {
   DESCRIPTION,
   downloadedFile,
   savedJobIdOf,
+  sheetSectionOf as sectionOf,
   unspaced,
 } from "./resumes.ts";
 import {
@@ -35,9 +31,15 @@ import {
 const PARAGRAPH =
   "Senior Frontend Engineer with 12 years of shipping web products, lately in React and TypeScript. Builds the components other teams start from, mentors the engineers on a small team and keeps page weight low as a product grows.";
 const RESULT_LINES = [
-  "Created the design system four product teams build on and cut page weight by 40%.",
+  "Doubled conversion on the song page and raised its performance by cutting page weight 40%.",
   "Led a team of four to replace the agent portal at Keystone Realty.",
 ];
+// Asks nothing about speed, so the page leaves off the page weight bullet, which
+// the fixture's strongest fitting line stands on.
+const NO_SPEED_DESCRIPTION = DESCRIPTION.split("\n")
+  .filter((line) => !line.includes("editor fast"))
+  .join("\n");
+const PAGE_WEIGHT_BULLET = "Cut page weight by 40% by splitting bundles.";
 // In the PDF's points: the sheet's text width, and how much further in than a
 // job's bullet a result line starts.
 const TEXT_WIDTH = 468;
@@ -64,12 +66,6 @@ const contentWith = (results: readonly string[]): ResumeContent => ({
   ],
   projects: [],
 });
-
-function sectionOf(page: Page, name: string): Locator {
-  return resumeCard(page)
-    .locator("section")
-    .filter({ has: page.getByRole("heading", { name, exact: true }) });
-}
 
 const paragraphOf = (page: Page) =>
   sectionOf(page, "Summary").locator("p").first();
@@ -104,10 +100,10 @@ async function expectResultLines(page: Page, indent: number): Promise<void> {
   expect(heading.y).toBeGreaterThanOrEqual(above);
 }
 
-async function builtJob(): Promise<number> {
+async function builtJob(description = DESCRIPTION): Promise<number> {
   seedProfileVersion();
   storeBank();
-  const { id } = seedFullJob({ description: DESCRIPTION });
+  const { id } = seedFullJob({ description });
   await buildByWorker(id);
   return id;
 }
@@ -148,6 +144,23 @@ test.describe(`the result lines at ${String(LAPTOP.width)} px wide`, () => {
     const words = lines.map(({ text }) => text).join("");
     const inOrder = [PARAGRAPH, ...RESULT_LINES, "PROFESSIONAL EXPERIENCE"];
     expect(unspaced(words)).toContain(unspaced(inOrder.join("")));
+  });
+
+  test("show a line whose bullet the page lacks, and a second one, also in the PDF @smoke", async ({
+    page,
+  }) => {
+    await openJob(page, await builtJob(NO_SPEED_DESCRIPTION), "?tab=resume");
+
+    await expect(resultsOf(page)).toHaveText(RESULT_LINES);
+    const experience = sectionOf(page, "Professional experience");
+    await expect(experience.getByRole("listitem")).not.toHaveCount(0);
+    await expect(experience).not.toContainText(PAGE_WEIGHT_BULLET);
+
+    const file = await downloadedFile(page);
+    const { lines } = await readPdfLines(new Uint8Array(file));
+    const words = unspaced(lines.map(({ text }) => text).join(""));
+    expect(words).toContain(unspaced(RESULT_LINES.join("")));
+    expect(words).not.toContain(unspaced(PAGE_WEIGHT_BULLET));
   });
 
   test("come before the Review box while the notes are on", async ({

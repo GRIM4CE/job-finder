@@ -4,6 +4,7 @@ import type {
   SectionLayout,
 } from "@job-finder/database/resume-layout-queries";
 import type {
+  BoldSpan,
   ResumeContent,
   ResumeEntry,
 } from "@job-finder/database/resume-queries";
@@ -11,6 +12,7 @@ import { MissNote } from "@job-finder/design-system/miss-note";
 import { ResumePage, ResumeText } from "@job-finder/design-system/resume-text";
 import { NotedBullet, NotedLines, NotedSummary } from "./noted-bullet";
 import { RemoveNote } from "./owner-notes";
+import { boldedPieces } from "./lined-pieces";
 import type { Piece } from "./named-skills";
 import { ResultLines } from "./result-lines";
 import type { ResumeNotes } from "./resume-notes";
@@ -178,22 +180,36 @@ function ApplicationNote({ words }: { readonly words: string | undefined }) {
   );
 }
 
-// A paragraph's words. `pieces` are a noted summary's, which opens a card.
-function ParagraphWords({
+// A paragraph with its bold words. `pieces` are a noted summary's, which opens
+// a card.
+function Paragraph({
   text,
   lines,
+  bold = [],
   pieces,
+  isPaged,
 }: {
+  readonly isPaged: boolean;
   readonly text: string;
   readonly lines: readonly string[] | undefined;
+  readonly bold: readonly BoldSpan[] | undefined;
   readonly pieces: readonly Piece[] | undefined;
 }) {
-  return pieces === undefined ? (
-    <PlainLines lines={lines} text={text} />
-  ) : (
-    <NotedSummary>
-      <SheetLines lines={lines} pieces={pieces} />
-    </NotedSummary>
+  return (
+    <ResumeText
+      as="p"
+      variant="body"
+      isPaged={isPaged}
+      className={styles.paragraph}
+    >
+      {pieces === undefined ? (
+        <PlainLines lines={lines} text={text} bold={bold} />
+      ) : (
+        <NotedSummary>
+          <SheetLines lines={lines} pieces={boldedPieces(pieces, bold)} />
+        </NotedSummary>
+      )}
+    </ResumeText>
   );
 }
 
@@ -214,22 +230,21 @@ function Paragraphs({
   return (
     <>
       {section.paragraphs.map((paragraph, index) => (
-        <ResumeText
+        <Paragraph
           key={paragraph}
-          as="p"
-          variant="body"
           isPaged={layout !== undefined}
-          className={styles.paragraph}
-        >
-          <ParagraphWords
-            text={paragraph}
-            lines={layout?.paragraphs[index]}
-            pieces={isSummary ? notes?.summary.pieces : undefined}
-          />
-        </ResumeText>
+          text={paragraph}
+          lines={layout?.paragraphs[index]}
+          bold={section.bold?.paragraphs[index]}
+          pieces={isSummary ? notes?.summary.pieces : undefined}
+        />
       ))}
       {section.bullets === undefined ? null : (
-        <ResultLines lines={section.bullets} kept={layout?.bullets} />
+        <ResultLines
+          lines={section.bullets}
+          kept={layout?.bullets}
+          bold={section.bold?.bullets}
+        />
       )}
       {isSummary ? (
         <>

@@ -76,6 +76,8 @@ export type PickInput = {
 export type Picking = {
   readonly bullets: PickedBullet[];
   readonly asks: PickedAsk[];
+  // What each bullet matches, on the page or off it, by its id in the file.
+  readonly matches: ReadonlyMap<string, readonly LineMatch[]>;
 };
 
 // What a row is picked for, or came closest to.
@@ -385,19 +387,22 @@ export function pageLinesOf(input: PickInput) {
     ),
   );
   const page = pageOfIds(layout, ids);
+  const lines = lists.flat();
   return {
     context,
     asks,
     facts,
+    // Each bullet's line as it was matched, before any page.
+    lines,
     page,
-    offPage: lists.flat().filter(({ bullet }) => !ids.has(bullet.id)),
+    offPage: lines.filter(({ bullet }) => !ids.has(bullet.id)),
     // Of this page.
     isNeverCut: (bulletId: string) => isNeverCut(layout, ids, bulletId),
   };
 }
 
 export function pickBullets(input: PickInput): Picking {
-  const { context, asks, facts, page, offPage } = pageLinesOf(input);
+  const { context, asks, facts, lines, page, offPage } = pageLinesOf(input);
   const posting = postingSpellingsOf(input.asks, input.rules.swaps);
   const spelled = (line: BulletLine) => withSwapTweaks(line, posting);
   return {
@@ -411,5 +416,6 @@ export function pickBullets(input: PickInput): Picking {
         askId: ask.id,
         coverage: coverageOf(ask, page.flat(), facts),
       })),
+    matches: new Map(lines.map((line) => [line.bullet.id, line.matches])),
   };
 }

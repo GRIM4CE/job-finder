@@ -1,6 +1,10 @@
+import type { ResumeContent } from "@job-finder/database/resume-queries";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { linedPieces, splitAtLastWord } from "../lined-pieces.ts";
+import { boldedPieces, linedPieces, splitAtLastWord } from "../lined-pieces.ts";
 import type { Piece } from "../named-skills.ts";
+import { ResumePaper } from "../resume-paper";
 
 const PIECES: readonly Piece[] = [
   { text: "Built a ", tone: undefined },
@@ -84,5 +88,91 @@ describe("splitAtLastWord", () => {
     ],
   ])("cuts %s", (_case, pieces, before, lastWord) => {
     expect(splitAtLastWord(pieces)).toEqual([before, lastWord]);
+  });
+});
+
+describe("boldedPieces", () => {
+  // "design", inside a marked skill, and "React", which is one whole.
+  const spans = [
+    { start: 8, end: 14 },
+    { start: 25, end: 30 },
+  ];
+
+  test("cuts at each span's ends and at the PDF's lines, a marked skill inside a span being both", () => {
+    const bolded = boldedPieces(PIECES, spans);
+
+    expect(linedPieces(bolded, ["Built a design", "system in React."])).toEqual(
+      [
+        [
+          { text: "Built a ", tone: undefined },
+          { text: "design", tone: "skill", isBold: true },
+        ],
+        [
+          { text: "system", tone: "skill" },
+          { text: " in ", tone: undefined },
+          { text: "React", tone: "technology", isBold: true },
+          { text: ".", tone: undefined },
+        ],
+      ],
+    );
+  });
+
+  test("cuts a plain text at a span's ends", () => {
+    const pieces = [{ text: "Ran the team.", tone: undefined }];
+
+    expect(boldedPieces(pieces, [{ start: 8, end: 12 }])).toEqual([
+      { text: "Ran the ", tone: undefined },
+      { text: "team", tone: undefined, isBold: true },
+      { text: ".", tone: undefined },
+    ]);
+  });
+
+  test("leaves the pieces as they are with no span", () => {
+    expect(boldedPieces(PIECES, [])).toEqual(PIECES);
+  });
+});
+
+// The sheet of a resume with this top, with no PDF's lines and the notes off.
+function sheetMarkupOf(top: NonNullable<ResumeContent["summary"]>["top"]) {
+  const content = {
+    summary: { text: "UI engineer.", top },
+    jobs: [],
+    projects: [],
+  };
+  return renderToStaticMarkup(
+    createElement(ResumePaper, {
+      content,
+      phone: undefined,
+      layout: undefined,
+      notes: undefined,
+      misses: undefined,
+      className: "",
+    }),
+  );
+}
+
+describe("a stored resume's summary", () => {
+  const sentence = { id: "intro", text: "UI engineer." };
+  const line = { id: "proof-feed", text: "Shipped a feed." };
+  const span = [{ start: 0, end: 2 }];
+
+  test("has nothing bold with no spans", () => {
+    const markup = sheetMarkupOf({ sentence, fits: [], results: [line] });
+
+    expect(markup).toContain("UI engineer.");
+    expect(markup).toContain("Shipped a feed.");
+    expect(markup).not.toContain("<b");
+  });
+
+  test("has the words of its spans bold", () => {
+    const markup = sheetMarkupOf({
+      sentence: { ...sentence, bold: span },
+      fits: [],
+      results: [{ ...line, bold: span }],
+    });
+
+    expect(
+      [...markup.matchAll(/<b [^>]*>([^<]*)<\/b>/g)].map(([, w]) => w),
+    ).toEqual(["UI", "Sh"]);
   });
 });

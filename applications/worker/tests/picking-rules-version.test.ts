@@ -22,8 +22,8 @@ import { pickedEndOf } from "../build-resume-handler.ts";
 import { fittedEndOf } from "../resume-pdf-step.ts";
 
 const STORED = {
-  version: 9,
-  sha256: "b77007f8f61e1673f8936f116e611eaf44217f202eaedea30c786dd1feaa0ce8",
+  version: 11,
+  sha256: "b82e34dfc962e903bdee6248a9cf489bcaa66f1a75f2dc8e95c70c245e39a2c5",
 };
 const CHANGED =
   "A build's result changed. Raise PICKING_RULES_VERSION and store the new value here.";
@@ -86,6 +86,22 @@ function jobOf(number: number) {
   };
 }
 
+function resultLineOf(name: string, bulletIds: string[]) {
+  const text = `The ${name} result of an invented bakery.`;
+  return { id: `proof-${name}`, kind: "proof", groups: [], text, bulletIds };
+}
+
+// In the file's order. Chosen: "critical", though the fit cuts one of its
+// bullets, then "close", which only comes close to an ask. "required" shares
+// a bullet with "critical", and "unmatched" stands on one that matches none.
+const RESULT_LINES = [
+  resultLineOf("unmatched", ["notes"]),
+  resultLineOf("close", ["mentoring"]),
+  resultLineOf("unknown", ["tool-2", "no-such-bullet"]),
+  resultLineOf("required", ["tool-13", "tool-6"]),
+  resultLineOf("critical", ["tool-3", "tool-13"]),
+];
+
 const BANK_FILE = {
   meta: { version: "1.0.0", lastModified: "2026-11-02" },
   basics: {
@@ -117,10 +133,17 @@ const BANK_FILE = {
           "Made a trail map in JavaScript that works offline.",
           ["JavaScript"],
         ),
+        bulletOf("notes", 2025, "Wrote up the notes of each week.", []),
       ],
     },
   ],
   "x-summaries": [
+    {
+      id: "intro",
+      kind: "intro",
+      groups: ["frontend"],
+      text: "{title} who builds with {technologies}.",
+    },
     {
       id: "opening",
       kind: "opening",
@@ -148,6 +171,7 @@ const BANK_FILE = {
       text: "I build the components other teams start from.",
       workId: "job-0",
     },
+    ...RESULT_LINES,
   ],
   skills: [
     { name: "Languages and tools", keywords: ["React", "K8s", "SQL", "Figma"] },

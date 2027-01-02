@@ -6,12 +6,21 @@ import type {
   ResumeLayout,
   SectionLayout,
 } from "@job-finder/database/resume-layout-queries";
+import type { BoldSpan } from "@job-finder/database/resume-queries";
 import type {
   ResumeSheet,
   SheetSection,
   SkillLine,
 } from "@job-finder/resume-building/resume-sheet";
 import PDFDocument from "pdfkit";
+import {
+  drawRuns,
+  type Pen,
+  type Run,
+  runsOf,
+  textOf,
+  widthOfRuns,
+} from "./bold-runs.ts";
 import {
   BULLET,
   contactLineOf,
@@ -150,37 +159,57 @@ function writeOneLine(
   return size === style.size ? undefined : size / style.size;
 }
 
+function penOf(drawing: Drawing): Pen {
+  return {
+    widthOf: (text, style) => widthOf(drawing, text, style),
+    write: (text, style, x) => {
+      write(drawing, text, style, { x });
+    },
+  };
+}
+
+type Wrapping = {
+  // That of the lines after the first.
+  readonly room?: number;
+  readonly spans?: readonly BoldSpan[];
+};
+
 // Word by word, as many on each line as its room takes.
 function wrap(
   drawing: Drawing,
   text: string,
   firstRoom: number,
-  room = firstRoom,
-): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const longer = line === "" ? word : `${line} ${word}`;
-    const lineRoom = lines.length === 0 ? firstRoom : room;
-    if (line !== "" && widthOf(drawing, longer, STYLES.body) > lineRoom) {
-      lines.push(line);
-      line = word;
+  { room = firstRoom, spans = [] }: Wrapping = {},
+): Run[][] {
+  const runsOfLine = (start: number, end: number) =>
+    runsOf(text, spans, start, end);
+  const pen = penOf(drawing);
+  const places: { readonly start: number; end: number }[] = [];
+  for (const { 0: word, index } of text.matchAll(/\S+/g)) {
+    const end = index + word.length;
+    const line = places.at(-1);
+    const lineRoom = places.length === 1 ? firstRoom : room;
+    if (
+      line !== undefined &&
+      widthOfRuns(runsOfLine(line.start, end), STYLES.body, pen) <= lineRoom
+    ) {
+      line.end = end;
     } else {
-      line = longer;
+      places.push({ start: index, end });
     }
   }
-  return line === "" ? lines : [...lines, line];
+  return places.map(({ start, end }) => runsOfLine(start, end));
 }
 
 // The first line is on the drawing's baseline. The later ones are at laterX.
 function writeLines(
   drawing: Drawing,
-  lines: readonly string[],
+  lines: readonly (readonly Run[])[],
   style: TextStyle,
   x: number = PAGE.left,
   laterX = x,
 ): void {
-  for (const [index, line] of lines.entries()) {
+  for (const [index, runs] of lines.entries()) {
     if (index > 0) {
       drawing.baseline += GAPS.wrappedLine;
     }
@@ -188,20 +217,25 @@ function writeLines(
     if (drawing.pageCount === 1 && drawing.baseline <= TOP_THIRD_BASELINE) {
       drawing.topThirdLines += 1;
     }
-    write(drawing, line, style, { x: index === 0 ? x : laterX });
+    drawRuns(runs, style, index === 0 ? x : laterX, penOf(drawing));
   }
 }
+
+type Wrapped = {
+  readonly x?: number;
+  readonly spans?: readonly BoldSpan[];
+};
 
 // Returns the lines it broke the text into.
 function writeWrapped(
   drawing: Drawing,
   text: string,
   style: TextStyle,
-  x: number = PAGE.left,
+  { x = PAGE.left, spans }: Wrapped = {},
 ): string[] {
-  const lines = wrap(drawing, text, PAGE.right - x);
+  const lines = wrap(drawing, text, PAGE.right - x, { spans });
   writeLines(drawing, lines, style, x);
-  return lines;
+  return lines.map(textOf);
 }
 
 function rule({ document }: Drawing, y: number, color: string): void {
@@ -288,11 +322,16 @@ function writeBullet(
   {
     textLeft,
     dotLeft,
-  }: { readonly textLeft: number; readonly dotLeft: number },
+    spans,
+  }: {
+    readonly textLeft: number;
+    readonly dotLeft: number;
+    readonly spans?: readonly BoldSpan[];
+  },
 ): string[] {
   fit(drawing);
   drawDot(drawing, dotLeft);
-  return writeWrapped(drawing, text, STYLES.body, textLeft);
+  return writeWrapped(drawing, text, STYLES.body, { x: textLeft, spans });
 }
 
 function drawBullets(drawing: Drawing, entry: Entry): string[][] {
@@ -342,9 +381,11 @@ function drawSkillRow(drawing: Drawing, { label, names }: SkillLine): string[] {
       widthOf(drawing, label, STYLES.groupName) +
       widthOf(drawing, " ", STYLES.body);
   }
-  const lines = wrap(drawing, names, PAGE.right - namesAt, TEXT_WIDTH);
+  const lines = wrap(drawing, names, PAGE.right - namesAt, {
+    room: TEXT_WIDTH,
+  });
   writeLines(drawing, lines, STYLES.body, namesAt, PAGE.left);
-  return lines;
+  return lines.map(textOf);
 }
 
 // Draws each of a section's items, its baseline a gap below the one before.
@@ -360,18 +401,22 @@ function drawEach<Item, Drawn>(
   });
 }
 
-function drawParagraph(drawing: Drawing, paragraph: string): string[] {
-  return writeWrapped(drawing, paragraph, STYLES.body);
-}
-
 // With no paragraph, the first result line stands where one would.
 function drawParagraphs(
   drawing: Drawing,
-  { paragraphs, bullets }: Extract<SheetSection, { kind: "paragraphs" }>,
+  { paragraphs, bullets, bold }: Extract<SheetSection, { kind: "paragraphs" }>,
 ): SectionLayout {
   const drawn = {
     kind: "paragraphs" as const,
-    paragraphs: drawEach(drawing, paragraphs, GAPS.paragraph, drawParagraph),
+    paragraphs: drawEach(
+      drawing,
+      paragraphs.map((text, index) => ({
+        text,
+        spans: bold?.paragraphs[index],
+      })),
+      GAPS.paragraph,
+      (on, { text, spans }) => writeWrapped(on, text, STYLES.body, { spans }),
+    ),
   };
   if (bullets === undefined) {
     return drawn;
@@ -379,7 +424,8 @@ function drawParagraphs(
   const lines = bullets.map((text, index) => {
     drawing.baseline +=
       index === 0 && paragraphs.length === 0 ? 0 : GAPS.bullet;
-    return writeBullet(drawing, text, RESULT_BULLET);
+    const spans = bold?.bullets[index];
+    return writeBullet(drawing, text, { ...RESULT_BULLET, spans });
   });
   return { ...drawn, bullets: lines };
 }

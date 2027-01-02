@@ -1,10 +1,10 @@
 // The app's note under a resume's summary, on the must-haves at the top of the
 // first page.
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { storeBank } from "./card-tags-screen.ts";
 import { seedProfileVersion, test } from "./database-state.ts";
 import { openJob, resumeCard, seedFullJob } from "./job-page-screen.ts";
-import { buildByWorker, DESCRIPTION } from "./resumes.ts";
+import { buildByWorker, DESCRIPTION, sheetSectionOf } from "./resumes.ts";
 import {
   boxOf,
   expectNoSidewaysScroll,
@@ -14,13 +14,6 @@ import {
 
 // The box's label, then a sentence that has React among what is held.
 const NOTE = /^App noteThe top third holds [^.]*: React/;
-
-const summaryOf = (page: Page): Locator =>
-  resumeCard(page)
-    .locator("section")
-    .filter({
-      has: page.getByRole("heading", { name: "Summary", exact: true }),
-    });
 
 async function builtJob(): Promise<number> {
   seedProfileVersion();
@@ -33,8 +26,8 @@ async function builtJob(): Promise<number> {
 // The box is the next thing after the result lines, which stand under the
 // summary's paragraph.
 async function expectNoteUnderSummary(page: Page): Promise<void> {
-  const results = summaryOf(page).locator("ul");
-  const note = summaryOf(page).locator("ul + *");
+  const results = sheetSectionOf(page, "Summary").locator("ul");
+  const note = sheetSectionOf(page, "Summary").locator("ul + *");
   await expect(note).toHaveText(NOTE);
   await page.evaluate(() => document.fonts.ready);
   const above = await boxOf(results);
@@ -55,7 +48,9 @@ test.describe(`the top third's note at ${String(LAPTOP.width)} px wide`, () => {
     await page.getByRole("link", { name: "Hide notes" }).click();
 
     await expect(page).not.toHaveURL(/notes=on/);
-    await expect(summaryOf(page).getByRole("listitem").first()).toBeVisible();
+    await expect(
+      sheetSectionOf(page, "Summary").getByRole("listitem").first(),
+    ).toBeVisible();
     await expect(resumeCard(page).getByText(/The top third/)).toHaveCount(0);
     await expect(resumeCard(page).getByText("App note")).toHaveCount(0);
   });

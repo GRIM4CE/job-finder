@@ -18,6 +18,7 @@ export type Piece = {
   readonly text: string;
   // Undefined for words that name no skill.
   readonly tone: SkillTone | undefined;
+  readonly isBold?: boolean;
 };
 
 export type SkillWords = {

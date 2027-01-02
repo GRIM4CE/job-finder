@@ -1,8 +1,6 @@
 // The keywords a piece of the bank marks as **words**. The browser reads this
-// too, so it imports nothing.
-
-// Counted in the characters of the plain words.
-export type BoldSpan = { readonly start: number; readonly end: number };
+// too, so it imports only types.
+import type { BoldSpan } from "@job-finder/database/resume-queries";
 
 // A pair around words on one line. One with no partner stays as written.
 const MARKED_WORDS = /\*\*(.+?)\*\*/g;
