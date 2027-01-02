@@ -29,6 +29,7 @@ const LAYOUT: ResumeLayout = {
     },
     { kind: "rows", rows: [["React"]] },
   ],
+  topThird: { held: [2], lower: [1] },
 };
 
 const BUILT: ResumeEnd = {
@@ -84,6 +85,15 @@ test("a layout stored before the result lines reads as before", () => {
   expect(findResumeLayout(database, resumeId)).toStrictEqual({
     sections: [{ kind: "paragraphs", paragraphs: [["Builds screens."]] }],
   });
+});
+
+test("a layout stored before the top third reads with none", () => {
+  const older = { title: LAYOUT.title, sections: LAYOUT.sections };
+  database
+    .prepare("INSERT INTO resume_layout (resume_id, layout) VALUES (?, ?)")
+    .run(resumeId, JSON.stringify(older));
+
+  expect(findResumeLayout(database, resumeId)).toStrictEqual(older);
 });
 
 test("a build that fails keeps no layout", () => {

@@ -24,6 +24,8 @@ export type PdfResult =
       readonly pdf: Uint8Array;
       readonly pageCount: number;
       readonly layout: ResumeLayout;
+      // How many of the layout's lines lie in the first page's top third.
+      readonly topThirdLines: number;
     }
   | { readonly kind: "stopped"; readonly stop: PdfStop };
 
@@ -33,9 +35,9 @@ const COMMAND = path.join(import.meta.dirname, "pdf-command.ts");
 // The command's two ends: code 0 with a made PDF, its bytes in base64, and
 // code 1 with a stop. Anything else is a failure.
 function resultOf(exitCode: unknown, output: string): PdfResult {
+  type Made = Extract<PdfResult, { kind: "made" }>;
   const result = JSON.parse(output) as
-    | { kind: "made"; pdf: string; pageCount: number; layout: ResumeLayout }
-    | { kind: "stopped"; stop: PdfStop };
+    (Omit<Made, "pdf"> & { pdf: string }) | { kind: "stopped"; stop: PdfStop };
   if (exitCode === 0 && result.kind === "made") {
     return { ...result, pdf: Buffer.from(result.pdf, "base64") };
   }

@@ -248,6 +248,24 @@ describe("the seeded database", () => {
     expect(job?.bullets.filter((lines) => lines.length >= 2)).toHaveLength(2);
   });
 
+  it("keeps with each layout which must-haves its top third holds", () => {
+    const topThirdOf = (company: string) =>
+      findResumeLayout(database, builtResumeIdOf(database, company))?.topThird;
+    const countsOf = (company: string) => {
+      const topThird = topThirdOf(company);
+      return [topThird?.held.length, topThird?.lower.length];
+    };
+    const nameOf = (askId: number) =>
+      rowsOf(`SELECT name FROM ask WHERE id = ${String(askId)}`)[0]?.name;
+
+    expect(countsOf("Orchard Labs")).toEqual([3, 0]);
+    expect(countsOf("Tidewell Energy")).toEqual([5, 0]);
+    expect(topThirdOf("Quillon Tools")?.lower.map(nameOf)).toEqual(["testing"]);
+    expect(topThirdOf("Gladewater Systems")).toBeDefined();
+    expect(topThirdOf("Fairhaven Games")).toBeDefined();
+    expect(topThirdOf("Stonebridge Data")).toBeUndefined();
+  });
+
   it("keeps no lines for one resume with a PDF, and none for the one with no PDF", () => {
     expect(
       rowsOf(

@@ -209,6 +209,7 @@ function makingPages(pagesOf: (lines: readonly string[]) => number) {
       pdf: new TextEncoder().encode(lines.join("\n")),
       pageCount: pagesOf(lines),
       layout: layoutOf(lines),
+      topThirdLines: 0,
     });
   });
 }
@@ -297,7 +298,12 @@ test("a build that was cut keeps the layout of the pass whose PDF it stored", as
   const built = await builtBy(make);
 
   expect(passesOf(make)).toEqual([6, 5, 4, 3, 2]);
-  expect(built.layout).toEqual(layoutOf(built.pdfLines));
+  // No line is counted in the top third, so both must-haves are lower.
+  const lower = [expect.any(Number), expect.any(Number)] as number[];
+  expect(built.layout).toEqual({
+    ...layoutOf(built.pdfLines),
+    topThird: { held: [], lower },
+  });
 });
 
 test("a build that still needs three pages when no bullet may be cut holds every bullet that fits three", async () => {
@@ -357,6 +363,7 @@ test("a PDF step that stops on a later pass ends the build with its reason", asy
     pdf: new Uint8Array(),
     pageCount: 3,
     layout: layoutOf([]),
+    topThirdLines: 0,
   });
   make.mockResolvedValueOnce({
     kind: "stopped",
@@ -457,6 +464,7 @@ test("a PDF that stops while the resume is being filled ends the build with its 
       pdf: new Uint8Array(),
       pageCount: 2,
       layout: layoutOf([]),
+      topThirdLines: 0,
     })
     .mockResolvedValueOnce({
       kind: "stopped",

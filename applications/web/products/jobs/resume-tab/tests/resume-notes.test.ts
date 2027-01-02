@@ -1,3 +1,4 @@
+import type { TopThird } from "@job-finder/database/resume-layout-queries";
 import type { ResumeContent } from "@job-finder/database/resume-queries";
 import type { ResumeBank } from "@job-finder/portfolio-client/resume-bank";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";
@@ -38,7 +39,11 @@ const NO_RULES: TechnologyRules = { pairs: [], swaps: [] };
 
 function notesWith(
   summary: ResumeContent["summary"],
-  { asked = "React", rules = NO_RULES } = {},
+  {
+    asked = "React",
+    rules = NO_RULES,
+    topThird = undefined as TopThird | undefined,
+  } = {},
 ) {
   const built = builtOf({
     content: {
@@ -60,7 +65,13 @@ function notesWith(
       askOf(2, "skills_only", { name: "Sass" }),
     ],
   });
-  return resumeNotesOf({ built, bank: BANK, description: "", rules });
+  return resumeNotesOf({
+    built,
+    bank: BANK,
+    description: "",
+    rules,
+    topThird,
+  });
 }
 
 describe("a resume's notes", () => {
@@ -113,6 +124,32 @@ describe("a resume's notes", () => {
       expect(notesWith(withOpening(jobGroup)).summary.line).toBeUndefined();
     },
   );
+});
+
+describe("the app's note under the summary", () => {
+  const topThird: TopThird = { held: [1], lower: [] };
+  const line = "The top third holds the one must-have: React.";
+  const results = [{ id: "proof", text: "Built the player." }];
+
+  test.each([
+    ["a paragraph", { text: "Builds in React." }],
+    ["result lines alone", { text: "", top: { fits: [], results } }],
+  ])("says what the top third holds under %s", (_case, summary) => {
+    expect(notesWith(summary, { topThird }).summary.line).toBe(line);
+  });
+
+  test("is not there for a layout with no top third", () => {
+    expect(
+      notesWith({ text: "Builds in React." }).summary.line,
+    ).toBeUndefined();
+  });
+
+  test.each([
+    ["none", undefined],
+    ["an empty one", { text: "", top: { fits: [], results: [] } }],
+  ])("is not there on a resume whose summary is %s", (_case, summary) => {
+    expect(notesWith(summary, { topThird }).summary.line).toBeUndefined();
+  });
 });
 
 describe("the highlights and the owner's pairs", () => {

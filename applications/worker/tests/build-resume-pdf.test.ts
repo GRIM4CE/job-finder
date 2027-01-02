@@ -1,5 +1,6 @@
 // The PDF step of a build.
 import type { Database } from "@job-finder/database/database-connection";
+import { findResumeLayout } from "@job-finder/database/resume-layout-queries";
 import { saveOwnerPhone } from "@job-finder/database/owner-contact-queries";
 import { findResumePdf } from "@job-finder/database/resume-pdf-queries";
 import {
@@ -69,6 +70,21 @@ test("a built resume keeps its PDF, its page count and the number saved at its b
   expect(read.lines.map((line) => line.text).join("\n")).toContain(PHONE);
   expect(findResume(database, resumeId)).toEqual(row);
   expect(findResumePdf(database, resumeId)).toEqual(pdf);
+});
+
+test("a built resume's stored layout says which must-haves its top third holds", async () => {
+  const job = save();
+  await drainTasks(database, models.handlers);
+  const resumeId = resumeOf(database, job.id)?.id ?? 0;
+
+  const topThird = findResumeLayout(database, resumeId)?.topThird;
+
+  // Performance is the one must-have the fixture's bullets prove, and the
+  // summary's fit phrase answers it.
+  const performance = database
+    .prepare("SELECT id FROM ask WHERE name = 'performance'")
+    .get();
+  expect(topThird).toEqual({ held: [performance?.id], lower: [] });
 });
 
 describe("a PDF step that stops", () => {

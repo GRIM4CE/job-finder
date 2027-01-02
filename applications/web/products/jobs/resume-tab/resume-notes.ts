@@ -1,15 +1,20 @@
 // Whether a resume's notes are on, and all they add to its sheet. No database.
+import type { TopThird } from "@job-finder/database/resume-layout-queries";
 import type { BuiltResume } from "@job-finder/database/resume-queries";
 import type { TechnologyRules } from "@job-finder/posting-reading/technology-match";
 import {
   bulletsOf,
   type ResumeBank,
 } from "@job-finder/portfolio-client/resume-bank";
+import {
+  sheetOf,
+  SUMMARY_HEADING,
+} from "@job-finder/resume-building/resume-sheet";
 import { listedSkillsOf } from "@job-finder/resume-building/skill-names";
 import { type BulletNotes, bulletNotesOf } from "./bullet-notes.ts";
 import { namedSkillsOf, type Piece } from "./named-skills.ts";
 import { tagsByBulletOf } from "./resume-gaps.ts";
-import { skillsLineOf } from "./section-notes.ts";
+import { skillsLineOf, topThirdLineOf } from "./section-notes.ts";
 
 export type NotedLine = BulletNotes & { readonly pieces: readonly Piece[] };
 
@@ -46,6 +51,8 @@ type NotesInput = {
   readonly description: string;
   // The owner's pairs and swaps as they are now, for the highlights.
   readonly rules: TechnologyRules;
+  // From the resume's layout, where its PDF was measured.
+  readonly topThird?: TopThird;
 };
 
 function notedLinesOf({
@@ -78,6 +85,14 @@ function notedLinesOf({
   );
 }
 
+// The app's note stands under the summary, so a sheet with none has none.
+function summaryLineOf({ built, topThird }: NotesInput): string | undefined {
+  const { sections } = sheetOf(built.content, undefined);
+  return sections.some(({ heading }) => heading === SUMMARY_HEADING)
+    ? topThirdLineOf(topThird, built.asks)
+    : undefined;
+}
+
 export function resumeNotesOf(input: NotesInput): ResumeNotes {
   const { built, bank, rules } = input;
   const { summary } = built.content;
@@ -90,7 +105,7 @@ export function resumeNotesOf(input: NotesInput): ResumeNotes {
         bankNames: listedSkillsOf(bank),
         rules,
       }),
-      line: undefined,
+      line: summaryLineOf(input),
     },
     skillsLine: skillsLineOf(built.asks),
   };

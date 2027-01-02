@@ -156,6 +156,7 @@ function notesOf(
   { description }: JobDetails,
   notes: ResumeAsked["notes"],
   rules: TechnologyRules,
+  layout: ResumeLayout | undefined,
 ) {
   const state = notesStateOf(notes, from?.built);
   if (state !== "on" || from === undefined) {
@@ -165,6 +166,7 @@ function notesOf(
     ...from,
     description: description ?? "",
     rules,
+    topThird: layout?.topThird,
   });
 }
 
@@ -254,7 +256,7 @@ function resumeOf(database: Database, job: JobDetails, asked: ResumeAsked) {
     newest: newestBuildOf(facts.newest),
     // Only a built resume stands alone.
     isOpen: asked.open === "resume" && state.kind === "built",
-    notes: notesOf(from, job, asked.notes, now.rules),
+    notes: notesOf(from, job, asked.notes, now.rules, sheet.layout),
     // As the address has it, whether or not the resume has notes to show.
     hasNotesAsked: asked.notes === "on",
     isFullSize: isFullSizeOf(asked.size, sheet.layout),

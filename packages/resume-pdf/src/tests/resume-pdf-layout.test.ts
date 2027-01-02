@@ -637,3 +637,29 @@ describe("a heading that would be alone at the foot of a page", () => {
     expect(Buffer.from(second).equals(Buffer.from(first))).toBe(true);
   });
 });
+
+test("counts the lines in the first page's top third, and no heading, role or company", async () => {
+  // With no header, two whole entries lie above 264 points.
+  const bare = { name: undefined, title: undefined, contacts: [] };
+  const paragraphs = Array.from(
+    { length: 40 },
+    (_, at) => `Note ${String(at)}.`,
+  );
+  const summary = { kind: "paragraphs", heading: "S", paragraphs } as const;
+
+  const entries = await madeOf(
+    sheetWith({ ...bare, sections: [PROJECTS, SKILLS] }),
+  );
+  const notes = await madeOf(sheetWith({ sections: [summary] }));
+
+  const first = await readPdfLines(entries.pdf);
+  const second = await readPdfLines(notes.pdf);
+  expect(placesOf(first.lines, ["Counted the birds."])).toEqual([[1, 261.18]]);
+  expect(placesOf(second.lines, ["Note 2.", "Note 3.", "Note 26."])).toEqual([
+    [1, 252.53],
+    [1, 272.33],
+    [2, 81.74],
+  ]);
+  // The description and three bullets, then three paragraphs of the first page.
+  expect([entries.topThirdLines, notes.topThirdLines]).toEqual([4, 3]);
+});
