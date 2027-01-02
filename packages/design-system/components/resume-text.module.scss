@@ -155,11 +155,13 @@ $wrapped-line: 15.81;
 .description {
   @include sheet-type($plex-sans, 400, 0.875rem, 1.6, var(--color-muted-text));
   @include page-wrapped($body-size);
+  text-wrap: pretty;
 }
 
 .body {
   @include sheet-type($plex-sans, 400, 0.875rem, 1.6, var(--color-body-text));
   @include page-wrapped($body-size);
+  text-wrap: pretty;
 }
 
 .bold {
