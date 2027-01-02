@@ -66,6 +66,8 @@ const SKILLS_NOTE = "Testing is only here. No bullet on the page proves it.";
 const SUMMARY_TEXT = "UI engineer who builds React screens and design systems.";
 const BULLET_COMMENT = "The result reads as an afterthought.";
 const SUMMARY_COMMENT = "The summary says little about design tools.";
+// The pale blue token, as the browser gives it.
+const PALE_BLUE = "rgb(220, 237, 241)";
 
 const BULLETS = [
   ["lumen-design-system", DESIGN_LINE],
@@ -238,7 +240,8 @@ for (const viewport of [PHONE, LAPTOP]) {
       const show = gapsCard(page).getByRole("link", { name: "Show notes" });
       await expect(noteDots(page)).toHaveCount(0);
 
-      await show.click();
+      // A click would leave a mouse resting over a bullet of a phone's page.
+      await (isPhone ? show.tap() : show.click());
 
       await expect(page).toHaveURL(/notes=on/);
       await expect(noteDots(page)).toHaveCount(3);
@@ -462,6 +465,9 @@ test("a reload keeps the notes on, and the job opened from Saved has them off", 
   const paper = resumeCard(page);
   await expect(paper.getByText(SUMMARY_NOTE)).toBeVisible();
   await expect(paper.getByText(SKILLS_NOTE)).toBeVisible();
+  const skills = boxHolding(page, SKILLS_NOTE);
+  await expect(skills).toHaveText(`App note${SKILLS_NOTE}`);
+  await expect(skills).toHaveCSS("background-color", PALE_BLUE);
 
   await page.reload();
 
@@ -474,6 +480,7 @@ test("a reload keeps the notes on, and the job opened from Saved has them off", 
   await expect(noteDots(page)).toHaveCount(0);
   await expect(paper.getByText(SUMMARY_NOTE)).toHaveCount(0);
   await expect(paper.getByText(SKILLS_NOTE)).toHaveCount(0);
+  await expect(page.getByText("App note")).toHaveCount(0);
 });
 
 // For each bullet with dots, whether its first dot is on the line of the last
@@ -539,8 +546,8 @@ for (const { resume, isBuiltBeforeLines } of [
   });
 }
 
-// The box that holds a comment's words, under a line of the sheet.
-function missBox(page: Page, words: string): Locator {
+// The box that holds these words, under a part of the sheet.
+function boxHolding(page: Page, words: string): Locator {
   return resumeCard(page).getByText(words, { exact: true }).locator("..");
 }
 
@@ -561,7 +568,7 @@ test.describe(`a comment under its line at ${String(LAPTOP.width)} px wide`, () 
 
     await gapsCard(page).getByRole("link", { name: "Show notes" }).click();
 
-    const box = missBox(page, BULLET_COMMENT);
+    const box = boxHolding(page, BULLET_COMMENT);
     await expect(box).toHaveText(`ReviewAwkward wording${BULLET_COMMENT}`);
     const [above, under, below] = [
       await boxOf(bullet(page, DESIGN_LINE)),
@@ -585,7 +592,7 @@ test.describe(`a comment under its line at ${String(LAPTOP.width)} px wide`, () 
     await expect(listed).toHaveText([`Awkward wording${BULLET_COMMENT}`]);
   });
 
-  test("Show notes puts a comment about the summary under it and above its muted line", async ({
+  test("Show notes puts the app's note under the summary, and a comment about the summary under that", async ({
     page,
   }) => {
     const id = await seedNotedJob(() => [commentOn(null, SUMMARY_COMMENT)]);
@@ -594,17 +601,24 @@ test.describe(`a comment under its line at ${String(LAPTOP.width)} px wide`, () 
     await gapsCard(page).getByRole("link", { name: "Show notes" }).click();
 
     const paper = resumeCard(page);
-    const box = missBox(page, SUMMARY_COMMENT);
+    const box = boxHolding(page, SUMMARY_COMMENT);
     await expect(box).toHaveText(`ReviewAwkward wording${SUMMARY_COMMENT}`);
-    const [paragraph, under, line] = [
+    const applicationBox = boxHolding(page, SUMMARY_NOTE);
+    await expect(applicationBox).toHaveText(`App note${SUMMARY_NOTE}`);
+    await expect(applicationBox).toHaveCSS("background-color", PALE_BLUE);
+    const [paragraph, applicationNote, under] = [
       await boxOf(
         paper.getByRole("paragraph").filter({ hasText: SUMMARY_TEXT }),
       ),
+      await boxOf(applicationBox),
       await boxOf(box),
-      await boxOf(paper.getByText(SUMMARY_NOTE)),
     ];
-    expect(under.y).toBeGreaterThanOrEqual(paragraph.y + paragraph.height);
-    expect(line.y).toBeGreaterThanOrEqual(under.y + under.height);
+    expect(applicationNote.y).toBeGreaterThanOrEqual(
+      paragraph.y + paragraph.height,
+    );
+    expect(under.y).toBeGreaterThanOrEqual(
+      applicationNote.y + applicationNote.height,
+    );
   });
 });
 
@@ -620,7 +634,7 @@ test.describe(`a comment under its line at ${String(PHONE.width)} px wide`, () =
 
     await openJob(page, id, "?tab=resume&open=resume&notes=on");
 
-    const box = missBox(page, BULLET_COMMENT);
+    const box = boxHolding(page, BULLET_COMMENT);
     await expect(box).toHaveText(`ReviewAwkward wording${BULLET_COMMENT}`);
     const above = await boxOf(bullet(page, DESIGN_LINE));
     const under = await boxOf(box);
