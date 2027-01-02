@@ -39,8 +39,10 @@ type TopThirdInput = {
 type Text = {
   // Its lines in the PDF.
   readonly lines: readonly string[];
-  // The asks it holds, given those of its lines that lie in the top third.
-  readonly askIdsIn: (inTop: readonly string[]) => readonly number[];
+  // All its lines count as the top, also those drawn below the third.
+  readonly isAlwaysTop?: boolean;
+  // The asks it holds, given those of its lines that count as the top.
+  readonly askIdsIn: (counted: readonly string[]) => readonly number[];
 };
 
 // The page rows of a bullet that fully proves their ask.
@@ -57,16 +59,16 @@ function namingTextOf(
 ): Text {
   return {
     lines,
-    askIdsIn: (inTop) =>
+    askIdsIn: (counted) =>
       asks
         .filter(({ kind }) => kind === "technology")
-        .filter(({ name }) => isWritten(inTop.join(" "), name, rules))
+        .filter(({ name }) => isWritten(counted.join(" "), name, rules))
         .map(({ id }) => id),
   };
 }
 
-// A result line, which holds the asks stored with it and the technologies its
-// top lines name.
+// A result line, which holds the asks stored with it and the technologies it
+// names, wherever it is drawn.
 function resultTextOf(
   input: TopThirdInput,
   lines: readonly string[],
@@ -75,7 +77,8 @@ function resultTextOf(
   const named = namingTextOf(input, lines);
   return {
     lines,
-    askIdsIn: (inTop) => [...askIds, ...named.askIdsIn(inTop)],
+    isAlwaysTop: true,
+    askIdsIn: (counted) => [...askIds, ...named.askIdsIn(counted)],
   };
 }
 
@@ -136,7 +139,8 @@ function textsOf(
     : [];
 }
 
-// The asks the first lines of the sheet hold, in the layout's order.
+// The asks held by the first lines of the sheet, in the layout's order, and by
+// its result lines.
 function heldIdsOf(input: TopThirdInput): ReadonlySet<number> {
   const { content, layout, topThirdLines } = input;
   const held = new Set<number>();
@@ -144,10 +148,11 @@ function heldIdsOf(input: TopThirdInput): ReadonlySet<number> {
   const texts = sheetOf(content, undefined).sections.flatMap((section, index) =>
     textsOf(input, section, layout.sections[index]),
   );
-  for (const { lines, askIdsIn } of texts) {
+  for (const { lines, isAlwaysTop = false, askIdsIn } of texts) {
     const inTop = lines.slice(0, left);
-    if (inTop.length > 0) {
-      askIdsIn(inTop).forEach((id) => held.add(id));
+    const counted = isAlwaysTop ? lines : inTop;
+    if (counted.length > 0) {
+      askIdsIn(counted).forEach((id) => held.add(id));
     }
     left -= inTop.length;
   }

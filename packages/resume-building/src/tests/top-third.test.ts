@@ -115,13 +115,13 @@ describe("a result line and a description", () => {
   const asks = [askOf(3, "TypeScript"), askOf(4, "GraphQL")];
 
   test.each([
-    [2, []],
-    [3, []],
+    [2, [3]],
+    [3, [3]],
     [4, [3]],
     [5, [3]],
     [6, [3, 4]],
   ])(
-    "hold a technology named in their lines among the first %d",
+    "hold what the result line names, and what a description names among the first %d",
     (count, held) => {
       expect(topThirdWith(count, { asks }).held).toEqual(held);
     },
@@ -152,7 +152,9 @@ describe("a result line stored with an ask it names", () => {
       text: "",
       top: {
         fits: [],
-        results: [{ id: "proof", text: "Tested it.", askIds: [5] }],
+        results: [
+          { id: "proof", text: "Moved the app to TypeScript.", askIds: [5] },
+        ],
       },
     },
   };
@@ -171,13 +173,20 @@ describe("a result line stored with an ask it names", () => {
     expect(topThirdWith(3, { content, asks, picked }).held).toEqual([5]);
   });
 
-  test("does not hold it when the line is below the top third", () => {
+  test("holds it, and the technology it names, wholly below the top third", () => {
+    const named = [askOf(3, "TypeScript"), ...asks];
     const picked = [rowOf(11, 5)];
 
-    expect(topThirdWith(2, { content, asks, picked })).toEqual({
-      held: [],
-      lower: [5],
+    expect(topThirdWith(2, { content, asks: named, picked })).toEqual({
+      held: [3, 5],
+      lower: [],
     });
+  });
+
+  test("holds a technology on a later line of it that the third cuts off", () => {
+    const named = [askOf(3, "TypeScript")];
+
+    expect(topThirdWith(3, { content, asks: named }).held).toEqual([3]);
   });
 
   test("does not hold an ask that only a bullet proves", () => {
@@ -187,6 +196,18 @@ describe("a result line stored with an ask it names", () => {
       held: [5],
       lower: [6],
     });
+  });
+});
+
+// The third ends inside the result line, and the description's first line holds
+// "player".
+test("a result line cut by the third brings in nothing after it", () => {
+  const asks = [askOf(4, "player"), askOf(6, "leadership", { kind: "people" })];
+  const picked = [rowOf(10, 4), rowOf(10, 6)];
+
+  expect(topThirdWith(3, { asks, picked })).toEqual({
+    held: [],
+    lower: [4, 6],
   });
 });
 
