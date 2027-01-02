@@ -36,6 +36,7 @@ import {
   STYLES,
   TEXT_WIDTH,
   type TextStyle,
+  TOP_THIRD_BASELINE,
 } from "./layout-measures.ts";
 import type {
   PdfInput,
@@ -66,6 +67,8 @@ type Drawing = {
   // That of the line drawn last, or of the one about to be drawn.
   baseline: number;
   pageCount: number;
+  // How many of the layout's lines lie in the first page's top third.
+  topThirdLines: number;
   readonly shouldKeepHeadings: boolean;
   // Whether a heading was drawn with no room under it for its first entry.
   hasLoneHeading: boolean;
@@ -237,6 +240,9 @@ function writeLines(
       drawing.baseline += GAPS.wrappedLine;
     }
     fit(drawing);
+    if (drawing.pageCount === 1 && drawing.baseline <= TOP_THIRD_BASELINE) {
+      drawing.topThirdLines += 1;
+    }
     drawRuns(runs, style, index === 0 ? x : laterX, penOf(drawing));
   }
 }
@@ -529,6 +535,7 @@ function drawOnce(input: PdfInput, shouldKeepHeadings: boolean) {
     document,
     baseline: PAGE.firstBaseline,
     pageCount: 1,
+    topThirdLines: 0,
     shouldKeepHeadings,
     hasLoneHeading: false,
   };
@@ -559,5 +566,6 @@ export async function drawResumePdf(input: PdfInput): Promise<PdfResult> {
   }
   const { drawing, pdf, layout } = chosen;
   drawing.document.end();
-  return { kind: "made", pdf: await pdf, pageCount: drawing.pageCount, layout };
+  const { pageCount, topThirdLines } = drawing;
+  return { kind: "made", pdf: await pdf, pageCount, layout, topThirdLines };
 }

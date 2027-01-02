@@ -616,6 +616,34 @@ describe("the words of a result line", () => {
   });
 });
 
+describe("the asks a result line is stored with", () => {
+  const read = readOf([
+    askOf(1, "testing", "preferred", "duty"),
+    askOf(2, "mentoring", "critical", "people"),
+    askOf(3, "React", "required"),
+    askOf(4, "hiring", "required", "people"),
+  ]);
+  const lineOf = (given: Partial<Given>, asks?: readonly string[]) =>
+    topFor({
+      pieces: [proofOf("line", ["a"], { asks })],
+      read,
+      ...given,
+    }).results?.[0];
+
+  test("are the duties and people skills its asks name, heaviest first, with its bullet off the page", () => {
+    const line = lineOf({}, ["Testing", "mentoring", "React"]);
+
+    expect(line?.askIds).toEqual([2, 1]);
+  });
+
+  test("leave out an ask that only its bullets prove", () => {
+    const given = { rows: [onPageOf("a", 4)] };
+
+    expect(lineOf(given, ["mentoring"])?.askIds).toEqual([2]);
+    expect(lineOf(given)).not.toHaveProperty("askIds");
+  });
+});
+
 test("a result line is no part of the paragraph", () => {
   const top = topFor({
     pieces: [proofOf("line", ["a"])],
