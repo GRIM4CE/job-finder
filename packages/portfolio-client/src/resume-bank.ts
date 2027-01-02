@@ -50,6 +50,8 @@ export type ResumeBank = {
     readonly workId?: string;
     readonly bulletId?: string;
     readonly requires?: readonly string[];
+    readonly asks?: readonly string[];
+    readonly bulletIds?: readonly string[];
     readonly isHeadline?: boolean;
   }[];
   readonly skills: readonly {
@@ -158,6 +160,8 @@ function readSummary(value: unknown): ResumeBank["summaries"][number] {
     workId: optional(text)(summary.workId),
     bulletId: optional(text)(summary.bulletId),
     requires: optional(texts)(summary.requires),
+    asks: optional(texts)(summary.asks),
+    bulletIds: optional(texts)(summary.bulletIds),
     isHeadline: optional(flag)(summary.headline),
   };
 }

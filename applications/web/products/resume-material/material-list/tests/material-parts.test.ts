@@ -248,6 +248,29 @@ describe("contentOfPart for the other parts", () => {
     });
   });
 
+  it("has the groups of the top's pieces, and prints a marked phrase without its asterisks", () => {
+    const pieces = [
+      ["intro", "{title}, lately in {technologies}."],
+      ["fit", "**mentors** the engineers on a **small team**"],
+      ["proof", "Cut **page weight** by 40%"],
+    ].map(([kind = "", text = ""]) => ({ id: kind, kind, groups: [], text }));
+    const content = contentOf("summaries", { ...BANK, summaries: pieces });
+    const group = (id: string, heading: string, text: string) => ({
+      id,
+      heading,
+      lines: [{ id, text }],
+    });
+
+    expect(content).toEqual({
+      kind: "summaries",
+      groups: [
+        group("intro", "Intro", "{title}, lately in {technologies}."),
+        group("fit", "Fit", "mentors the engineers on a small team"),
+        group("proof", "Proof", "Cut page weight by 40%"),
+      ],
+    });
+  });
+
   it("tags the first skills row as technologies and the second and third as skills", () => {
     expect(contentOf("skills")).toEqual({
       kind: "skills",

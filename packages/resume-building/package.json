@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./bold-spans": "./src/bold-spans.ts",
     "./build-fingerprint": "./src/build-fingerprint.ts",
     "./bullet-line": "./src/bullet-line.ts",
     "./bullet-wording": "./src/bullet-wording.ts",
@@ -12,6 +13,7 @@
     "./resume-content": "./src/resume-content.ts",
     "./resume-grade": "./src/resume-grade.ts",
     "./resume-sheet": "./src/resume-sheet.ts",
+    "./resume-top": "./src/resume-top.ts",
     "./review-kinds": "./src/review-kinds.ts",
     "./review-resume": "./src/review-resume.ts",
     "./skill-names": "./src/skill-names.ts",

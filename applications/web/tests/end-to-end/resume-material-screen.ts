@@ -14,7 +14,7 @@ export const PARTS = [
   "Lumen Audio 6",
   "Keystone Realty 2",
   "Projects 1",
-  "Summaries 6",
+  "Summaries 16",
   "Skills 17",
   "Education 1",
   "Location 1",

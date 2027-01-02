@@ -106,7 +106,7 @@ describe("a job's description", () => {
   });
 
   test("stands on the job's entry, and on no project's", () => {
-    const { bank, read, rules, grades } = inputOf({
+    const { bank, read, rules } = inputOf({
       lines: [companyOf("company")],
       bullets: [bulletOf("b", "Built apps.")],
     });
@@ -134,7 +134,6 @@ describe("a job's description", () => {
       picked,
       read,
       rules,
-      grades,
     });
 
     expect(content.jobs.map((job) => job.description)).toEqual([

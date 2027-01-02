@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { topOf } from "../resume-top.ts";
 import { skillNamesOf } from "../skill-names.ts";
-import { summaryOf } from "../summary-lines.ts";
+import { descriptionOf } from "../summary-lines.ts";
 import {
   askOf,
   bankOf,
@@ -14,6 +15,7 @@ import {
   rowsOf,
   rulesOf,
 } from "./small-bank.ts";
+import { pieceOf, topInputOf } from "./top-inputs.ts";
 
 // The row of the one bullet for the one ask.
 function rowFor(
@@ -264,77 +266,86 @@ describe("the brackets of a bullet beside pairs", () => {
   });
 });
 
-describe("the summary beside pairs", () => {
+const HELD_NAMES = ["React", "Vue", "Svelte"];
+
+describe("the first sentence beside pairs", () => {
+  test("names what the posting asks for, not what would prove it", () => {
+    const intro = pieceOf("intro", "intro", { text: "{technologies}." });
+    const sentenceFor = (asked: string) =>
+      topOf(
+        topInputOf({
+          pieces: [intro],
+          skills: HELD_NAMES,
+          read: readOf([askOf(1, asked, "required")]),
+          rules: rulesOf(proofOf("Svelte", "HTML")),
+        }),
+      ).sentence;
+
+    expect(sentenceFor("HTML")).toBeUndefined();
+    expect(sentenceFor("Svelte")?.text).toBe("Svelte.");
+  });
+});
+
+describe("a job's description beside pairs", () => {
   type Line = ReturnType<typeof bankOf>["summaries"][number];
   const lineOf = (
     kind: string,
     id: string,
     facts: Partial<Line> = {},
-  ): Line => ({ kind, id, groups: [], text: `The ${id} line.`, ...facts });
+  ): Line => ({
+    kind,
+    id,
+    groups: [],
+    text: `The ${id} line.`,
+    workId: "a",
+    ...facts,
+  });
 
-  // The paragraph for a posting that asks for one technology. Every bullet is
-  // on the page.
-  const paragraphFor = (
+  // The description for a posting that asks for one technology.
+  const descriptionFor = (
     asked: string,
     lines: readonly Line[],
     rules: ReturnType<typeof rulesOf>,
-    bullets: readonly ReturnType<typeof bulletOf>[] = [],
   ) =>
-    summaryOf({
-      bank: {
-        ...bankOf([jobOf("a", bullets)]),
-        summaries: lines,
-        skills: [{ name: "Tools", keywords: ["React", "Vue", "Svelte"] }],
+    descriptionOf(
+      {
+        bank: {
+          ...bankOf([jobOf("a", [])]),
+          summaries: lines,
+          skills: [{ name: "Tools", keywords: HELD_NAMES }],
+        },
+        read: readOf([askOf(1, asked, "required")], {
+          framework_lead: "neither",
+        }),
+        rules,
+        title: "Frontend Engineer",
       },
-      read: readOf([askOf(1, asked, "required")], {
-        framework_lead: "neither",
-      }),
-      rules,
-      grades: [],
-      pageIds: new Set(bullets.map(({ id }) => id)),
-      title: "Frontend Engineer",
-    });
+      "a",
+    );
 
   test("uses no line that requires what only a pair proves", () => {
     const lines = [
-      lineOf("result", "react", { requires: ["React"] }),
-      lineOf("result", "next", { requires: ["Next.js"] }),
+      lineOf("company", "react", { requires: ["React"] }),
+      lineOf("role", "next", { requires: ["Next.js"] }),
     ];
     const rules = rulesOf(proofOf("Next.js", "React"));
 
-    expect(paragraphFor("Next.js", lines, rules)).toBe("The next line.");
-  });
-
-  test("orders its results by the match each bullet has through the pairs", () => {
-    const bullets = [
-      bulletOf("led", "Led a team.", { technology: ["Figma"] }),
-      bulletOf("react", "Built forms in React.", { technology: ["React"] }),
-    ];
-    const lines = bullets.map(({ id }) =>
-      lineOf("result", id, { bulletId: id }),
-    );
-
-    expect(paragraphFor("HTML", lines, rulesOf(), bullets)).toBe(
-      "The led line. The react line.",
-    );
-    expect(
-      paragraphFor("HTML", lines, rulesOf(REACT_PROVES_HTML), bullets),
-    ).toBe("The react line. The led line.");
+    expect(descriptionFor("Next.js", lines, rules)).toBe("The next line.");
   });
 
   test("fills a slot with what the posting names, not what would prove it", () => {
-    const lines = [lineOf("opening", "slot", { text: "{framework}." })];
+    const lines = [lineOf("role", "slot", { text: "{framework}." })];
     const rules = rulesOf(proofOf("Svelte", "HTML"));
 
-    expect(paragraphFor("HTML", lines, rules)).toBe("Vue.");
+    expect(descriptionFor("HTML", lines, rules)).toBe("Vue.");
   });
 
   test("keeps no phrase that names only what would prove an ask", () => {
     const lines = [
-      lineOf("opening", "phrase", { text: "Ships screens [in React]." }),
+      lineOf("role", "phrase", { text: "Ships screens [in React]." }),
     ];
     const rules = rulesOf(REACT_PROVES_HTML);
 
-    expect(paragraphFor("HTML", lines, rules)).toBe("Ships screens.");
+    expect(descriptionFor("HTML", lines, rules)).toBe("Ships screens.");
   });
 });
