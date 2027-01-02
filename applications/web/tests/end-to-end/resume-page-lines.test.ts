@@ -45,6 +45,9 @@ const DESIGN_BULLET =
   "Created the design system four product teams build on, with React components, tokens for color and type and a review step that caught accessibility faults before release.";
 const FEED_BULLET =
   "Built a video feed that doubled conversion on the song page, then ran the test that proved it across twelve markets and wrote up the result for the growth team.";
+const RESULT_LINE =
+  "Halved the time a listening screen took to appear by splitting what it loads.";
+const SKILL_GROUP = "Languages, frameworks and tools";
 
 const contentOf = (lines: ResumeContent["jobs"][number]["lines"]) => ({
   header: { name: NAME, links: ["sample.person@example.com"] },
@@ -62,7 +65,7 @@ const contentOf = (lines: ResumeContent["jobs"][number]["lines"]) => ({
   projects: [],
   skillGroups: [
     {
-      name: "Languages, frameworks and tools",
+      name: SKILL_GROUP,
       skills: Array.from(
         { length: 16 },
         (_, at) => `Invented tool ${String(at + 1)}`,
@@ -207,6 +210,29 @@ test.describe(`a resume with kept lines at ${String(PHONE.width)} px wide`, () =
     await expect(textOf(page, "p", SUMMARY)).toHaveCSS("font-size", "14px");
     const { isScrolling } = await sheetContentOf(page, NAME);
     expect(isScrolling).toBe(false);
+    await expectNoSidewaysScroll(page, PHONE.width);
+  });
+
+  test("asks the browser for no short last line in the text that wraps", async ({
+    page,
+  }) => {
+    const result = { id: "proof-0", text: RESULT_LINE };
+    const summary = { text: SUMMARY, top: { fits: [], results: [result] } };
+    const id = await seedBuiltJob({ ...CONTENT, summary });
+    await openJob(page, id, "?tab=resume&open=resume");
+
+    const blockOf = (start: string) =>
+      textOf(page, "li", start).locator("span").first();
+    const texts = [
+      textOf(page, "p", SUMMARY),
+      blockOf(RESULT_LINE),
+      textOf(page, "p", DESCRIPTION),
+      blockOf(DESIGN_BULLET),
+      textOf(page, "p", SKILL_GROUP),
+    ];
+    for (const text of texts) {
+      await expect(text).toHaveCSS("text-wrap", "pretty");
+    }
     await expectNoSidewaysScroll(page, PHONE.width);
   });
 });
