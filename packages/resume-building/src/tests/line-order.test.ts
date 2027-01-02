@@ -110,6 +110,17 @@ describe("a line that repeats the one above", () => {
     ]);
   });
 
+  test("still matches in full the ask of the phrase it dropped", () => {
+    const bank = jobWith(
+      ["first", "Built the editor in React.", ["React"]],
+      ["second", "Built the inbox [in React].", ["React"]],
+    );
+
+    expect(pick(bank, [REACT]).matches.get("second")).toMatchObject([
+      { ask: REACT, match: "full" },
+    ]);
+  });
+
   test("changes places with the next when it has no phrase to drop", () => {
     const bank = jobWith(
       ["first", "Built the editor in React.", ["React"]],

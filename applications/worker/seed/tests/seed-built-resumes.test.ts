@@ -3,6 +3,7 @@ import {
   findResumeLayout,
   type SectionLayout,
 } from "@job-finder/database/resume-layout-queries";
+import type { ResumeContent } from "@job-finder/database/resume-queries";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtResumeIdOf } from "../seed-owner-notes.ts";
 import {
@@ -193,7 +194,7 @@ describe("the seeded database", () => {
     ]);
   });
 
-  it("puts result lines under its summaries, but one with none to use", () => {
+  it("puts two result lines under each of its summaries", () => {
     const results = rowsOf(
       `SELECT posting.company,
               (SELECT json_group_array(json_extract(value, '$.id'))
@@ -204,17 +205,17 @@ describe("the seeded database", () => {
         WHERE resume.state = 'built'
         ORDER BY posting.company`,
     ).map(({ company, ids }) => [company, JSON.parse(String(ids)) as string[]]);
-    const two = ["proof-design-system", "proof-agent-portal"];
-    const one = ["proof-agent-portal"];
+    const songPage = ["proof-song-page", "proof-agent-portal"];
+    const designSystem = ["proof-design-system", "proof-agent-portal"];
 
     expect(results).toEqual([
-      ["Fairhaven Games", two],
-      ["Gladewater Systems", two],
-      ["Orchard Labs", one],
-      ["Pennyroyal Software", []],
-      ["Quillon Tools", one],
-      ["Stonebridge Data", one],
-      ["Tidewell Energy", two],
+      ["Fairhaven Games", songPage],
+      ["Gladewater Systems", songPage],
+      ["Orchard Labs", songPage],
+      ["Pennyroyal Software", songPage],
+      ["Quillon Tools", designSystem],
+      ["Stonebridge Data", designSystem],
+      ["Tidewell Energy", songPage],
     ]);
   });
 
@@ -229,8 +230,44 @@ describe("the seeded database", () => {
     );
 
     expect(row?.text).toBe(
-      "Created the design system four product teams build on and cut page weight by 40%.",
+      "Doubled conversion on the song page and raised its performance by cutting page weight 40%.",
     );
+  });
+
+  it("has the title and the posting's keywords bold at the top of its resumes", () => {
+    // The bold words of each piece with any, in the order they are read.
+    const boldIn = (company: string) => {
+      const [row] = rowsOf(
+        `SELECT resume.content FROM resume
+           JOIN saved_job ON saved_job.id = resume.saved_job_id
+           JOIN posting ON posting.id = saved_job.posting_id
+          WHERE resume.state = 'built' AND posting.company = '${company}'`,
+      );
+      const { summary } = JSON.parse(String(row?.content)) as ResumeContent;
+      const { sentence, fits = [], results = [] } = summary?.top ?? {};
+      return [...(sentence ? [sentence] : []), ...fits, ...results].flatMap(
+        ({ text, bold = [] }) =>
+          bold.map(({ start, end }) => text.slice(start, end)),
+      );
+    };
+    const title = "Senior Frontend Engineer";
+
+    expect(boldIn("Gladewater Systems")).toEqual([
+      title,
+      "React",
+      "TypeScript",
+      "components",
+      "mentors",
+      "page weight",
+      "performance",
+    ]);
+    expect(boldIn("Quillon Tools")).toEqual([
+      title,
+      "React",
+      "TypeScript",
+      "components",
+      "design system",
+    ]);
   });
 
   it("has one resume whose summary, role, description and two bullets the PDF broke or shrank", () => {

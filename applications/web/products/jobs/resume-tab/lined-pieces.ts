@@ -1,5 +1,6 @@
-// A text's pieces cut at its words: by the lines the PDF broke it into, and
-// before its last word. No database.
+// A text's pieces cut at the ends of its bold spans, and at its words: by the
+// lines the PDF broke it into, and before its last word. No database.
+import type { BoldSpan } from "@job-finder/database/resume-queries";
 import type { Piece } from "./named-skills.ts";
 
 const WORD = /\S+/g;
@@ -11,12 +12,32 @@ function piecesWithin(
   end: number,
 ): Piece[] {
   let at = 0;
-  return pieces.flatMap(({ text, tone }) => {
+  return pieces.flatMap((piece) => {
+    const { text } = piece;
     const from = at;
     at += text.length;
     const part = text.slice(Math.max(start - from, 0), Math.max(end - from, 0));
-    return part === "" ? [] : [{ text: part, tone }];
+    return part === "" ? [] : [{ ...piece, text: part }];
   });
+}
+
+// The pieces with those inside a span bold. The spans are in reading order.
+export function boldedPieces(
+  pieces: readonly Piece[],
+  spans: readonly BoldSpan[],
+): Piece[] {
+  let written = 0;
+  const upToLast = spans.flatMap(({ start, end }) => {
+    const before = piecesWithin(pieces, written, start);
+    written = end;
+    const inside = piecesWithin(pieces, start, end).map((piece) => ({
+      ...piece,
+      isBold: true,
+    }));
+    return [...before, ...inside];
+  });
+  const length = pieces.map((piece) => piece.text).join("").length;
+  return [...upToLast, ...piecesWithin(pieces, written, length)];
 }
 
 export function splitAtLastWord(pieces: readonly Piece[]): [Piece[], Piece[]] {

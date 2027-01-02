@@ -491,23 +491,20 @@ function resultLinesOn({ sections }: ResumeSheet): readonly string[] {
   );
 }
 
-test("a result line goes with the bullet the fit cuts, and the other stays", async () => {
+test("a result line stays when the fit cuts the bullet it stands on", async () => {
   const make = countingPages((count) => (count > 2 ? 3 : 2));
 
   const built = await builtBy(make, RESULT_BANK);
 
+  const lines = ["The react result.", "The menus result."];
   const [[{ sheet: uncut }]] = make.mock.calls;
-  expect(resultLinesOn(uncut)).toEqual([
-    "The react result.",
-    "The menus result.",
-  ]);
+  expect(resultLinesOn(uncut)).toEqual(lines);
   expect(built.lines).toEqual([REACT_LINE, TYPESCRIPT_LINE]);
   expect(built.content.summary?.top?.results).toEqual([
     { id: "proof-react", text: "The react result." },
+    { id: "proof-menus", text: "The menus result." },
   ]);
-  expect(resultLinesOn(sheetOf(built.content, undefined))).toEqual([
-    "The react result.",
-  ]);
+  expect(resultLinesOn(sheetOf(built.content, undefined))).toEqual(lines);
 });
 
 // The bank with the first bullet naming the second as one it may not share a

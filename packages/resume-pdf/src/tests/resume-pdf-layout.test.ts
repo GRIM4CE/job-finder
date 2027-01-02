@@ -12,6 +12,7 @@ import { describe, expect, test } from "vitest";
 import { NO_SHAPING } from "../layout-measures.ts";
 import { type PdfLine, readPdfLines } from "../read-pdf-lines.ts";
 import { drawResumePdf } from "../resume-pdf-layout.ts";
+import { fontsOfPdf } from "./pdf-fonts.ts";
 
 const CREATED_AT = "2026-01-15T12:00:00.000Z";
 const LEFT = 72;
@@ -535,6 +536,34 @@ function streamsHashOf(pdf: Uint8Array): string {
   }
   return hash.digest("hex");
 }
+
+test("draws a span's words in the semibold font, and those around it in the regular one", async () => {
+  const text = "Lately in React, and more.";
+  const span = [{ start: 10, end: 15 }];
+  const pdf = await drawn(
+    sheetWith({
+      sections: [
+        {
+          kind: "paragraphs",
+          heading: "Summary",
+          paragraphs: [text],
+          bullets: [text],
+          bold: { paragraphs: [span], bullets: [span] },
+        },
+      ],
+    }),
+  );
+  const fonts = await fontsOfPdf(pdf);
+  const line = [
+    ["Lately in", "IBMPlexSans"],
+    ["React", "IBMPlexSans-SmBld"],
+    [", and more.", "IBMPlexSans"],
+  ];
+
+  expect(
+    fonts.slice(fonts.findIndex(([word]) => word === "SUMMARY") + 1),
+  ).toEqual([...line, ...line]);
+});
 
 describe("a heading that would be alone at the foot of a page", () => {
   const sections = [notes("Summary"), PROJECTS, SKILLS];

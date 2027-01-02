@@ -118,6 +118,9 @@ export type ResumeHeader = {
   readonly links: readonly string[];
 };
 
+// Counted in the characters of the plain words.
+export type BoldSpan = { readonly start: number; readonly end: number };
+
 // A piece of the bank chosen for the top of a resume.
 export type TopPiece = {
   // Its entry's id in the file.
@@ -126,6 +129,8 @@ export type TopPiece = {
   readonly text: string;
   // The posting's asks it answers.
   readonly askIds?: readonly number[];
+  // The spans drawn in bold, in reading order. Absent with none.
+  readonly bold?: readonly BoldSpan[];
 };
 
 export type ResumeTop = {

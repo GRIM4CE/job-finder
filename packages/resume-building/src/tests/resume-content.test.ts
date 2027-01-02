@@ -63,6 +63,7 @@ test("lists the jobs latest first, then the projects, each line once", () => {
   const content = resumeContentOf({
     bank,
     picked,
+    matches: picking.matches,
     read: readOf(),
     rules: technologyRulesOf([]),
   });
@@ -104,6 +105,7 @@ const contentOf = (
   resumeContentOf({
     bank,
     picked,
+    matches: new Map(),
     read,
     rules: technologyRulesOf([]),
   });
@@ -297,12 +299,17 @@ test("has the paragraph and the pieces it was made of, and no opening", () => {
         id: "intro",
         text: "Senior Frontend Engineer who works in React.",
         askIds: [1],
+        bold: [
+          { start: 0, end: 24 },
+          { start: 38, end: 43 },
+        ],
       },
       fits: [
         {
           id: "fit-mentoring",
           text: "mentors the engineers on a small team",
           askIds: [2],
+          bold: [{ start: 0, end: 7 }],
         },
       ],
       results: [],
@@ -330,6 +337,7 @@ test("stores the spellings the swaps held, and nothing with no swap", () => {
     resumeContentOf({
       bank,
       picked: [],
+      matches: new Map(),
       read: readOf(),
       rules: technologyRulesOf([], swaps),
     });

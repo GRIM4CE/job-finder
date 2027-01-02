@@ -132,6 +132,7 @@ describe("a job's description", () => {
     const content = resumeContentOf({
       bank: { ...bank, projects: [project] },
       picked,
+      matches: new Map(),
       read,
       rules,
     });

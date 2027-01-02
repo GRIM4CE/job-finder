@@ -372,7 +372,8 @@ test("gives a missed row the posting's spelling and its Tweak, and the page's wo
   expect(wordsOf(text, missed.tweaks, technology, spellingsIn(rules))).toBe(
     "Tuned in ReactJS React Native lists.",
   );
-  const content = resumeContentOf({ bank, picked, read, rules });
+  const { matches } = picking;
+  const content = resumeContentOf({ bank, picked, matches, read, rules });
   expect(content.jobs[0].lines.map((line) => line.text)).toEqual([
     "Built 4 ReactJS screens.",
     "Wrote ReactJS hooks.",
@@ -421,7 +422,7 @@ describe("the skills section and the summary", () => {
   });
 
   test("says it in the summary, but for the title and a longer listed name", () => {
-    expect(paragraphOf(topOf(input))).toBe(
+    expect(paragraphOf(topOf(input)).text).toBe(
       "A React Engineer who ships ReactJS with React Native. Rebuilds ReactJS for React Native teams.",
     );
   });
@@ -446,14 +447,13 @@ describe("the skills section and the summary", () => {
     ]);
     const read = readOf(asks, { clean_title: "Senior React Engineer" });
     const rules = rulesOf(REACT_JS);
-    const picked = pick(titled, asks, [], rules).bullets.map((row) => ({
-      ...row,
-      bankBulletId: 1,
-    }));
+    const { bullets, matches } = pick(titled, asks, [], rules);
+    const picked = bullets.map((row) => ({ ...row, bankBulletId: 1 }));
 
     const content = resumeContentOf({
       bank: titled,
       picked,
+      matches,
       read,
       rules,
     });
@@ -466,7 +466,7 @@ describe("the skills section and the summary", () => {
 
   test("has nothing to change with no swap", () => {
     expect(
-      paragraphOf(topOf({ ...input, rules: rulesOf(), title: TITLE })),
+      paragraphOf(topOf({ ...input, rules: rulesOf(), title: TITLE })).text,
     ).toBe(
       "A Senior Frontend Engineer who ships React with React Native. Rebuilds React for React Native teams.",
     );
