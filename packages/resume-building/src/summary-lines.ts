@@ -34,6 +34,8 @@ export type SummaryInput = {
 };
 
 type SummaryLine = ResumeBank["summaries"][number];
+// What says which lines a posting may use.
+type UseInput = Pick<SummaryInput, "bank" | "read" | "rules">;
 
 const NOT_A_LETTER = /[^\p{L}]+/u;
 const NOT_A_WORD = /[^\p{L}\p{N}]+/u;
@@ -78,7 +80,7 @@ export function isAiAllowed(
 }
 
 // Everything the line requires is asked for by name.
-function isUsable(line: SummaryLine, { read, rules }: SummaryInput): boolean {
+function isUsable(line: SummaryLine, { read, rules }: UseInput): boolean {
   const asked = read.asks
     .filter(({ label }) => label !== "mentioned")
     .map(({ name }) => name);
@@ -89,7 +91,7 @@ function isUsable(line: SummaryLine, { read, rules }: SummaryInput): boolean {
   );
 }
 
-export function linesOfKind(input: SummaryInput, kind: string): SummaryLine[] {
+export function linesOfKind(input: UseInput, kind: string): SummaryLine[] {
   return input.bank.summaries.filter(
     (line) => line.kind === kind && isUsable(line, input),
   );

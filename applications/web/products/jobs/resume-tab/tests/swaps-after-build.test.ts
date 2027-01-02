@@ -139,7 +139,13 @@ function builtWith(rules: TechnologyRules): BuiltResume {
 // The page as it is loaded with these swaps. The Gaps card shows a bullet left
 // off when no line on the sheet comes close, so its rows are those alone.
 function pageWith(built: BuiltResume, rules: TechnologyRules) {
-  const notes = resumeNotesOf({ built, bank: BANK, description: "", rules });
+  const notes = resumeNotesOf({
+    built,
+    bank: BANK,
+    description: "",
+    rules,
+    topGaps: [],
+  });
   const missed = built.bullets.filter((row) => row.placement === "missed");
   const gaps = resumeGapsOf(
     { ...built, bullets: missed },

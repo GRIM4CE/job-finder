@@ -15,7 +15,7 @@ import type { ResumeNotes } from "../resume-notes";
 const NOTES: ResumeNotes = {
   resumeId: 1,
   lines: {},
-  summary: { pieces: [], line: undefined },
+  summary: { pieces: [], line: undefined, gapLines: [] },
   skillsLine: undefined,
 };
 

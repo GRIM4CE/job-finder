@@ -33,6 +33,7 @@ const BUILT: ResumeEnd = {
   grade: "B",
   bullets: [],
   asks: [],
+  topGaps: [],
 };
 
 let database: Database;

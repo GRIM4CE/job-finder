@@ -74,6 +74,7 @@ function build(savedJobId: number, header?: ResumeHeader): void {
     grade: null,
     bullets: [],
     asks: [],
+    topGaps: [],
     pdf: new TextEncoder().encode(PDF),
     pageCount: 1,
     layout: { sections: [] },

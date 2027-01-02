@@ -172,11 +172,30 @@ type ParagraphsLayout = Extract<SectionLayout, { kind: "paragraphs" }>;
 
 // What the app says of a section while the notes are on, where it has something
 // to say.
-function ApplicationNote({ words }: { readonly words: string | undefined }) {
-  return words === undefined ? null : (
-    <MissNote variant="app" label="App note">
+function ApplicationNote({
+  words,
+  items = [],
+}: {
+  readonly words: string | undefined;
+  readonly items?: readonly string[];
+}) {
+  return words === undefined && items.length === 0 ? null : (
+    <MissNote variant="app" label="App note" items={items}>
       {words}
     </MissNote>
+  );
+}
+
+// What stands last under the summary: the app's note, then its misses.
+function SummaryEnd({ notes, misses }: Noted & Missed) {
+  return (
+    <>
+      <ApplicationNote
+        words={notes?.summary.line}
+        items={notes?.summary.gapLines}
+      />
+      <Misses misses={misses?.summary} />
+    </>
   );
 }
 
@@ -246,12 +265,7 @@ function Paragraphs({
           bold={section.bold?.bullets}
         />
       )}
-      {isSummary ? (
-        <>
-          <ApplicationNote words={notes?.summary.line} />
-          <Misses misses={misses?.summary} />
-        </>
-      ) : null}
+      {isSummary ? <SummaryEnd notes={notes} misses={misses} /> : null}
     </>
   );
 }

@@ -26,7 +26,8 @@ async function builtJob(): Promise<number> {
 // The box is the next thing after the result lines, which stand under the
 // summary's paragraph.
 async function expectNoteUnderSummary(page: Page): Promise<void> {
-  const results = sheetSectionOf(page, "Summary").locator("ul");
+  // The note has a list of its own, below the result lines.
+  const results = sheetSectionOf(page, "Summary").locator("ul").first();
   const note = sheetSectionOf(page, "Summary").locator("ul + *");
   await expect(note).toHaveText(NOTE);
   await page.evaluate(() => document.fonts.ready);

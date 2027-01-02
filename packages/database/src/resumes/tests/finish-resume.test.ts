@@ -19,6 +19,7 @@ import {
   type ResumeEnd,
   startResume,
 } from "../resume-queries.ts";
+import { findTopGaps, type NewTopGap } from "../top-gap-queries.ts";
 import {
   A_PDF,
   addBank,
@@ -52,7 +53,10 @@ function build(): number {
   return findBuildingResume(database, job.posting_id)?.id ?? 0;
 }
 
-function builtEnd(bankBulletId?: number): ResumeEnd {
+function builtEnd(
+  bankBulletId?: number,
+  topGaps: readonly NewTopGap[] = [],
+): ResumeEnd {
   const [bullet] = findOrAddBankBullets(database, {
     bankVersionId,
     bullets: [{ key: "lumen-feed", text: "Built a feed [in React]." }],
@@ -85,6 +89,7 @@ function builtEnd(bankBulletId?: number): ResumeEnd {
       },
     ],
     asks: [{ askId, coverage: "proven" }],
+    topGaps,
   };
 }
 
@@ -226,6 +231,31 @@ describe("finishResume", () => {
 
     expect(findShownResume(database, job.id)?.newest.state).toBe("building");
     expect(rowsOf(database, "resume_bullet")).toEqual([]);
+    expect(rowsOf(database, "resume_ask")).toEqual([]);
+    expect(statusNow()).toBe("saved");
+  });
+
+  test("writes the top's missing pieces with the resume", () => {
+    const resumeId = build();
+    const gap = { kind: "no_bullet", askId, bankBulletId: null } as const;
+
+    finishResume(database, resumeId, builtEnd(undefined, [gap]), NOW);
+
+    expect(findTopGaps(database, resumeId)).toMatchObject([
+      { kind: "no_bullet", ask_id: askId, name: "React" },
+    ]);
+  });
+
+  test("saves nothing when a missing piece cannot be written", () => {
+    const resumeId = build();
+    const gap = { kind: "no_bullet", askId: 999, bankBulletId: null } as const;
+
+    expect(() => {
+      finishResume(database, resumeId, builtEnd(undefined, [gap]), NOW);
+    }).toThrow(/FOREIGN KEY/);
+
+    expect(findShownResume(database, job.id)?.newest.state).toBe("building");
+    expect(rowsOf(database, "resume_top_gap")).toEqual([]);
     expect(rowsOf(database, "resume_ask")).toEqual([]);
     expect(statusNow()).toBe("saved");
   });

@@ -42,6 +42,10 @@ import {
 import { resumeContentOf } from "@job-finder/resume-building/resume-content";
 import { resumeGradeOf } from "@job-finder/resume-building/resume-grade";
 import { skillNamesOf } from "@job-finder/resume-building/skill-names";
+import {
+  type TopGapInput,
+  topGapsOf,
+} from "@job-finder/resume-building/top-gaps";
 import { isFilled } from "@job-finder/utilities/text-checks";
 import {
   type GradingDependencies,
@@ -145,6 +149,14 @@ function gradeOf(asks: readonly AskRow[], coverages: Picking["asks"]) {
   );
 }
 
+// The top's missing pieces, each bullet named by its wording's id.
+function topGapRowsOf(ids: ReadonlyMap<string, number>, input: TopGapInput) {
+  return topGapsOf(input).map(({ bulletKey, ...gap }) => ({
+    ...gap,
+    bankBulletId: bulletKey === null ? null : (ids.get(bulletKey) ?? 0),
+  }));
+}
+
 // The resume's end for one pick, before its PDF is made.
 export function pickedEndOf(
   read: PostingRead,
@@ -166,9 +178,13 @@ export function pickedEndOf(
     picking.asks,
     skillNamesOf(bank, read.asks, rules).askIds,
   );
+  const content = resumeContentOf({ ...made, picked: page });
+  const top = content.summary?.top;
+  const gapInput = { ...made, picked: page, asks: picking.asks, top };
   return {
     state: "built",
-    content: resumeContentOf({ ...made, picked: page }),
+    content,
+    topGaps: topGapRowsOf(ids, gapInput),
     grade: gradeOf(read.asks, asks),
     bullets: picked,
     asks,

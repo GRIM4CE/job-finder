@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { Database } from "@job-finder/database/database-connection";
 import { getNewestBankVersion } from "@job-finder/database/bank-version-queries";
 import { findJobDetails } from "@job-finder/database/job-details-queries";
+import type { TopThird } from "@job-finder/database/resume-layout-queries";
 import { readTechnologyRules } from "@job-finder/posting-reading/technology-match";
 import { buildFingerprintOf } from "@job-finder/resume-building/build-fingerprint";
 import {
@@ -20,6 +21,7 @@ import {
   REVIEW_RESUME_TASK_KIND,
   type ReviewEnd,
 } from "@job-finder/database/review-finding-queries";
+import type { NewTopGap } from "@job-finder/database/top-gap-queries";
 import { makeResumePdf } from "@job-finder/resume-pdf/make-resume-pdf";
 import { sheetOf } from "@job-finder/resume-building/resume-sheet";
 import { storeBank } from "./card-tags-screen.ts";
@@ -112,11 +114,14 @@ type SeededResume = {
   readonly savedJobId: number;
   // "built" when left out.
   readonly state?: ResumeState;
-  // These four are a built one's.
+  // These six are a built one's.
   readonly content?: ResumeContent;
   readonly grade?: ResumeGrade;
   readonly bullets?: readonly NewResumeBullet[];
   readonly asks?: readonly NewResumeAsk[];
+  // What its top lacks, and which must-haves its top third holds.
+  readonly topGaps?: readonly NewTopGap[];
+  readonly topThird?: TopThird;
   // The number its PDF drew.
   readonly phone?: string;
   // As a resume built before the app made PDFs.
@@ -215,9 +220,10 @@ async function finishBuilt(
     grade: resume.grade ?? null,
     bullets: resume.bullets ?? [],
     asks: resume.asks ?? [],
+    topGaps: resume.topGaps ?? [],
     pdf: result.pdf,
     pageCount: result.pageCount,
-    layout: result.layout,
+    layout: { ...result.layout, topThird: resume.topThird },
     phone: phone ?? null,
     builtFrom: buildFingerprintOf(readTechnologyRules(database)),
   });

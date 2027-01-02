@@ -18,6 +18,7 @@
     "./review-resume": "./src/review-resume.ts",
     "./skill-names": "./src/skill-names.ts",
     "./skill-ratings": "./src/skill-ratings.ts",
+    "./top-gaps": "./src/top-gaps.ts",
     "./top-third": "./src/top-third.ts"
   },
   "scripts": {

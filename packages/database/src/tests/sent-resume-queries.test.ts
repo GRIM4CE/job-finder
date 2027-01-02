@@ -64,6 +64,7 @@ function build(job: SavedJobRow, phone: string | null = BUILT_WITH): number {
     grade: "A",
     bullets: [],
     asks: [],
+    topGaps: [],
   });
   return resumeId;
 }

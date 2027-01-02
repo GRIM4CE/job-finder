@@ -177,7 +177,10 @@ function sentenceOf(input: TopInput, respell: Respell): Draft | undefined {
 }
 
 // The asks that the bullets on the page fully prove, the heaviest first.
-function provenOnPageOf({ read, picked }: TopInput) {
+export function provenOnPageOf({
+  read,
+  picked,
+}: Pick<TopInput, "read" | "picked">) {
   const proven = new Set(
     picked
       .filter((row) => row.placement === "page" && row.match === "full")
@@ -223,7 +226,9 @@ function matchRankOf(match: LineMatch): number {
 
 // The result lines that may be used, the one with the best match first, its
 // bullets on the page or off it; the sort keeps the file's order among equals.
-function usableResultsOf(input: TopInput) {
+export function usableResultsOf(
+  input: Pick<TopInput, "bank" | "read" | "rules" | "matches">,
+) {
   const held = new Set(bulletsOf(input.bank).map(({ id }) => id));
   return linesOfKind(input, "proof")
     .flatMap((piece) => {
