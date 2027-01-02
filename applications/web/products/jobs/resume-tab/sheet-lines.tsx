@@ -1,6 +1,7 @@
+import type { BoldSpan } from "@job-finder/database/resume-queries";
 import { ResumeTextLine } from "@job-finder/design-system/resume-text";
 import { Fragment, type ReactNode } from "react";
-import { linedPieces, splitAtLastWord } from "./lined-pieces";
+import { boldedPieces, linedPieces, splitAtLastWord } from "./lined-pieces";
 import { NamedPieces } from "./named-pieces";
 import type { Piece } from "./named-skills";
 import styles from "./resume-tab.module.scss";
@@ -64,9 +65,12 @@ export function SheetLines({
 export function PlainLines({
   lines,
   text,
+  bold = [],
 }: {
   readonly lines: readonly string[] | undefined;
   readonly text: string;
+  readonly bold?: readonly BoldSpan[];
 }) {
-  return <SheetLines lines={lines} pieces={[{ text, tone: undefined }]} />;
+  const pieces = boldedPieces([{ text, tone: undefined }], bold);
+  return <SheetLines lines={lines} pieces={pieces} />;
 }

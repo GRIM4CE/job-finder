@@ -128,7 +128,7 @@ function entriesOf(
 
 function summaryWithTop(input: TopInput): ResumeContent["summary"] {
   const top = topOf(input);
-  return { text: paragraphOf(top), top };
+  return { text: paragraphOf(top).text, top };
 }
 
 export function resumeContentOf({

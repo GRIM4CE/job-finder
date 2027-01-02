@@ -1,7 +1,12 @@
 // The command, as a build runs it. What the command is given to import changes
 // what it can read and what it does.
+import type {
+  ResumeSheet,
+  SheetSection,
+} from "@job-finder/resume-building/resume-sheet";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { makeResumePdf, type PdfInput } from "../make-resume-pdf.ts";
+import { checkPdfText } from "../pdf-check.ts";
 import { readPdfLines } from "../read-pdf-lines.ts";
 
 const INPUT: PdfInput = {
@@ -71,6 +76,83 @@ describe("makeResumePdf", () => {
         sections: [{ kind: "paragraphs", paragraphs: [["Builds UI."]] }],
       },
     });
+  });
+
+  const LONG =
+    "Builds the screens that people read without any help, and keeps each of them fast as the product grows over many years of work.";
+  const summaryWith = (
+    facts: Partial<Extract<SheetSection, { kind: "paragraphs" }>>,
+  ): ResumeSheet => ({
+    ...INPUT.sheet,
+    sections: [
+      {
+        kind: "paragraphs",
+        heading: "Summary",
+        paragraphs: [LONG, "Lately in React, and TypeScript."],
+        bullets: [LONG, "Replaced the portal."],
+        ...facts,
+      },
+    ],
+  });
+
+  async function linesOf(sheet: ResumeSheet) {
+    const result = await makeResumePdf({ ...INPUT, sheet });
+    if (result.kind !== "made") {
+      throw new Error("No PDF was made.");
+    }
+    const { lines } = await readPdfLines(result.pdf);
+    return lines;
+  }
+
+  test("passes the check with a comma right after a bold word", async () => {
+    const spans = [
+      { start: 10, end: 15 },
+      { start: 21, end: 31 },
+    ];
+    const sheet = summaryWith({
+      bold: {
+        paragraphs: [[{ start: 0, end: 6 }], spans],
+        bullets: [[{ start: 11, end: 18 }], []],
+      },
+    });
+    const lines = await linesOf(sheet);
+
+    expect(lines.map(({ text }) => text)).toContain("React, and");
+    expect(checkPdfText(sheet, lines)).toBeUndefined();
+  });
+
+  // Read from the renderer as it was before bold.
+  test("gives a sheet with no span the lines it gave before bold", async () => {
+    const lines = await linesOf(
+      summaryWith({ paragraphs: [LONG, "Builds UI."] }),
+    );
+
+    expect(
+      lines.map(({ text, left, baseline }) => [
+        text,
+        Number(left.toFixed(2)),
+        Number(baseline.toFixed(2)),
+      ]),
+    ).toEqual([
+      ["Sample Person", 72, 98],
+      ["Senior Frontend Engineer", 72, 128.18],
+      ["Springfield, IL • sample.person@example.com", 72, 148.8],
+      ["SUMMARY", 72, 186.57],
+      [
+        "Builds the screens that people read without any help, and keeps each of them fast as the product grows over",
+        72,
+        212.93,
+      ],
+      ["many years of work.", 72, 228.74],
+      ["Builds UI.", 72, 248.54],
+      [
+        "Builds the screens that people read without any help, and keeps each of them fast as the product grows",
+        97.5,
+        268.35,
+      ],
+      ["over many years of work.", 97.5, 284.16],
+      ["Replaced the portal.", 97.5, 303.97],
+    ]);
   });
 
   test("gives the stop of a line that is too wide", async () => {

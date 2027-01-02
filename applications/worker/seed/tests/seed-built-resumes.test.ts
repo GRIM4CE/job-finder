@@ -3,6 +3,7 @@ import {
   findResumeLayout,
   type SectionLayout,
 } from "@job-finder/database/resume-layout-queries";
+import type { ResumeContent } from "@job-finder/database/resume-queries";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtResumeIdOf } from "../seed-owner-notes.ts";
 import {
@@ -231,6 +232,41 @@ describe("the seeded database", () => {
     expect(row?.text).toBe(
       "Created the design system four product teams build on and cut page weight by 40%.",
     );
+  });
+
+  it("has the title and the posting's keywords bold at the top of its resumes", () => {
+    // The bold words of each piece with any, in the order they are read.
+    const boldIn = (company: string) => {
+      const [row] = rowsOf(
+        `SELECT resume.content FROM resume
+           JOIN saved_job ON saved_job.id = resume.saved_job_id
+           JOIN posting ON posting.id = saved_job.posting_id
+          WHERE resume.state = 'built' AND posting.company = '${company}'`,
+      );
+      const { summary } = JSON.parse(String(row?.content)) as ResumeContent;
+      const { sentence, fits = [], results = [] } = summary?.top ?? {};
+      return [...(sentence ? [sentence] : []), ...fits, ...results].flatMap(
+        ({ text, bold = [] }) =>
+          bold.map(({ start, end }) => text.slice(start, end)),
+      );
+    };
+    const title = "Senior Frontend Engineer";
+
+    expect(boldIn("Gladewater Systems")).toEqual([
+      title,
+      "React",
+      "TypeScript",
+      "components",
+      "mentors",
+      "page weight",
+      "design system",
+    ]);
+    expect(boldIn("Quillon Tools")).toEqual([
+      title,
+      "React",
+      "TypeScript",
+      "components",
+    ]);
   });
 
   it("has one resume whose summary, role, description and two bullets the PDF broke or shrank", () => {

@@ -8,12 +8,7 @@ import {
   test,
   withDatabaseWhile,
 } from "./database-state.ts";
-import {
-  openJob,
-  resumeCard,
-  seedFullJob,
-  sheetContentOf,
-} from "./job-page-screen.ts";
+import { openJob, seedFullJob, sheetContentOf } from "./job-page-screen.ts";
 import {
   addResume,
   buildByWorker,
@@ -21,6 +16,7 @@ import {
   DESCRIPTION,
   downloadedFile,
   savedJobIdOf,
+  sheetSectionOf as sectionOf,
   unspaced,
 } from "./resumes.ts";
 import {
@@ -64,12 +60,6 @@ const contentWith = (results: readonly string[]): ResumeContent => ({
   ],
   projects: [],
 });
-
-function sectionOf(page: Page, name: string): Locator {
-  return resumeCard(page)
-    .locator("section")
-    .filter({ has: page.getByRole("heading", { name, exact: true }) });
-}
 
 const paragraphOf = (page: Page) =>
   sectionOf(page, "Summary").locator("p").first();

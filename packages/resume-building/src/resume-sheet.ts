@@ -1,9 +1,12 @@
 // What the sheet of a built resume holds, in its order. A part the resume does
 // not have is left out, its heading too.
 import type {
+  BoldSpan,
   ResumeContent,
   ResumeEntry,
+  ResumeTop,
 } from "@job-finder/database/resume-queries";
+import { paragraphOf } from "./resume-top.ts";
 
 // The two sections that notes add to.
 export const SUMMARY_HEADING = "Summary";
@@ -18,6 +21,12 @@ export type SkillLine = {
   readonly names: string;
 };
 
+// The spans drawn in bold: those of each paragraph and of each result line.
+type SheetBold = {
+  readonly paragraphs: readonly (readonly BoldSpan[])[];
+  readonly bullets: readonly (readonly BoldSpan[])[];
+};
+
 export type SheetSection =
   | {
       readonly kind: "paragraphs";
@@ -25,6 +34,8 @@ export type SheetSection =
       readonly paragraphs: readonly string[];
       // The result lines under them. Only the Summary has any.
       readonly bullets?: readonly string[];
+      // Only the Summary has any.
+      readonly bold?: SheetBold;
     }
   | {
       readonly kind: "entries";
@@ -61,9 +72,31 @@ function paragraphs(
   heading: string,
   lines: readonly string[] = [],
   bullets: readonly string[] = [],
-): SheetSection {
+): Extract<SheetSection, { kind: "paragraphs" }> {
   const section = { kind: "paragraphs", heading, paragraphs: lines } as const;
   return bullets.length === 0 ? section : { ...section, bullets };
+}
+
+// Undefined for a top with no span, such as one built before them.
+function boldOf(top: ResumeTop | undefined): SheetBold | undefined {
+  if (top === undefined) {
+    return undefined;
+  }
+  const { text, bold } = paragraphOf(top);
+  const paragraphs = text === "" ? [] : [bold];
+  const bullets = (top.results ?? []).map((line) => line.bold ?? []);
+  const isBold = [...paragraphs, ...bullets].some((spans) => spans.length > 0);
+  return isBold ? { paragraphs, bullets } : undefined;
+}
+
+function summaryOf({ summary }: ResumeContent): SheetSection {
+  const section = paragraphs(
+    SUMMARY_HEADING,
+    filled(summary?.text),
+    summary?.top?.results?.map(({ text }) => text),
+  );
+  const bold = boldOf(summary?.top);
+  return bold === undefined ? section : { ...section, bold };
 }
 
 function isFilledSection(section: SheetSection): boolean {
@@ -119,11 +152,7 @@ function closingSectionsOf({
 
 function sectionsOf(content: ResumeContent): SheetSection[] {
   const sections: SheetSection[] = [
-    paragraphs(
-      SUMMARY_HEADING,
-      filled(content.summary?.text),
-      content.summary?.top?.results?.map(({ text }) => text),
-    ),
+    summaryOf(content),
     {
       kind: "entries",
       heading: "Professional experience",

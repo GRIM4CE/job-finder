@@ -421,7 +421,7 @@ describe("the skills section and the summary", () => {
   });
 
   test("says it in the summary, but for the title and a longer listed name", () => {
-    expect(paragraphOf(topOf(input))).toBe(
+    expect(paragraphOf(topOf(input)).text).toBe(
       "A React Engineer who ships ReactJS with React Native. Rebuilds ReactJS for React Native teams.",
     );
   });
@@ -466,7 +466,7 @@ describe("the skills section and the summary", () => {
 
   test("has nothing to change with no swap", () => {
     expect(
-      paragraphOf(topOf({ ...input, rules: rulesOf(), title: TITLE })),
+      paragraphOf(topOf({ ...input, rules: rulesOf(), title: TITLE })).text,
     ).toBe(
       "A Senior Frontend Engineer who ships React with React Native. Rebuilds React for React Native teams.",
     );
